@@ -28,7 +28,7 @@ final class LiteHistory {
         /** The user's message added while the agent worked (a note): part of the exchange it came in. */
         NOTE,
         /**
-         * A notification rule's run (someone else's message, shown in the chat as Buddy's line): an exchange whose
+         * A notification rule's run (someone else's message, shown in the chat as Orion's line): an exchange whose
          * message is left out, as it holds that other person's words; only what the agent answered to it is kept.
          */
         RULE,
@@ -37,11 +37,11 @@ final class LiteHistory {
         /** A team member's answer (who: its name). */
         MEMBER,
         /**
-         * A step of the agent (a tool call, as the chat shows it), or a line that cut its work off (an error, Buddy's
+         * A step of the agent (a tool call, as the chat shows it), or a line that cut its work off (an error, Orion's
          * Stopped): what the agent said before it narrates a step, often with element ids, and isn't an answer.
          */
         STEP,
-        /** Anything else in the chat (Buddy's notes): never in the history, and no end of what was said before it. */
+        /** Anything else in the chat (Orion's notes): never in the history, and no end of what was said before it. */
         OTHER
     }
 
@@ -64,7 +64,7 @@ final class LiteHistory {
     /** The history to put before the new message, or "" when there is none. */
     static String of(List<Item> items) {
         // exchanges: each user's message with what follows it, up to the next one (anything before the first is
-        // Buddy's own and stays out)
+        // Orion's own and stays out)
         List<List<Item>> ex = new ArrayList<>();
         for (Item it : items) {
             if (it.kind == Kind.RULE || it.kind == Kind.USER) {

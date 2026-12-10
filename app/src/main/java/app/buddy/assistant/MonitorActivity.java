@@ -67,7 +67,7 @@ public class MonitorActivity extends Screen implements ChatHub.MonitorListener {
         head.addView(sub);
         list.addView(head, full());
 
-        // a shell in Buddy's Linux
+        // a shell in Orion's Linux
         LinearLayout tc = row(this);
         tc.setPaddingRelative(dp(this, 16), dp(this, 14), dp(this, 12), dp(this, 14));
         tc.setBackground(rounded(this, CARD, 20));
@@ -90,7 +90,7 @@ public class MonitorActivity extends Screen implements ChatHub.MonitorListener {
         tp.setMargins(dp(this, 16), dp(this, 12), dp(this, 16), 0);
         list.addView(tc, tp);
 
-        // sessions from outside Buddy (a paired computer, this phone's terminal) at work on the phone: what they see,
+        // sessions from outside Orion (a paired computer, this phone's terminal) at work on the phone: what they see,
         // and Stop. Shown only while there is one
         outsideBox = column(this);
         TextView ol = sectionLabel(this, getString(R.string.monitor_outside));

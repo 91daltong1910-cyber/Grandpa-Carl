@@ -11,14 +11,14 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Bubble conversations. Each has its own brain (claude/codex), history and agent session in Buddy's Linux.
+ * Bubble conversations. Each has its own brain (claude/codex), history and agent session in Orion's Linux.
  * Each chat is its own file (files/chats/&lt;id&gt;.json), so a message rewrites only its chat; the list's order and
  * the current chat are in the buddy_sessions settings. There's no limit on how many chats there are: archiving
  * hides one from the list instead.
  */
 final class Sessions {
     /**
-     * How much of a chat Buddy keeps (the agent has its own record of all of it). It was 150 until 2.2.28, which a long
+     * How much of a chat Orion keeps (the agent has its own record of all of it). It was 150 until 2.2.28, which a long
      * task fills in one go: the start of the conversation was gone from the screen.
      */
     static final int MAX_MESSAGES = 2000;
@@ -32,12 +32,12 @@ final class Sessions {
         final List<String> files;
         /** Files in the chat's Linux tools this message is about (their paths there): chips, like attachments. */
         List<String> linux = new ArrayList<>();
-        /** A user message Buddy sent on its own at a scheduled time (see Schedules): the chat marks it so. */
+        /** A user message Orion sent on its own at a scheduled time (see Schedules): the chat marks it so. */
         boolean scheduled;
         /** A notification rule's run (see Triggers): its line holds someone else's message (lite history leaves it out). */
         boolean rule;
         /**
-         * An error that ended the agent's run (its engine's, or Buddy giving up on it): what the agent said just before
+         * An error that ended the agent's run (its engine's, or Orion giving up on it): what the agent said just before
          * it narrated a step it never got to, not an answer (a lite chat's history leaves it out). Saved.
          */
         boolean cut;
@@ -56,7 +56,7 @@ final class Sessions {
         boolean direct;
         /** A member's answer the leader has had: from the team tool while it waited, or in its next turn's digest. */
         boolean heard;
-        /** Not saved: Buddy's own line that started a turn of the leader (Team.carryOn): a turn begins here, as at a user's message. */
+        /** Not saved: Orion's own line that started a turn of the leader (Team.carryOn): a turn begins here, as at a user's message. */
         boolean turn;
 
         /**
@@ -68,7 +68,7 @@ final class Sessions {
         }
 
         /**
-         * A step Buddy refused or that failed (no such element, a BLOCKED or DENIED answer, an error): the chat marks it
+         * A step Orion refused or that failed (no such element, a BLOCKED or DENIED answer, an error): the chat marks it
          * as not done. Saved.
          */
         boolean notDone;
@@ -136,9 +136,9 @@ final class Sessions {
         String actualModel = "";
         /** How much of the model's context the conversation fills, and its size, in tokens (0: the agent hasn't said). */
         long ctxUsed, ctxWindow;
-        /** Android closed Buddy while the agent was working: the chat offers to continue (see ChatHub.resume). */
+        /** Android closed Orion while the agent was working: the chat offers to continue (see ChatHub.resume). */
         boolean interrupted;
-        /** Incognito: deleted, with what the agent kept of it, when Buddy starts again (see ChatHub). */
+        /** Incognito: deleted, with what the agent kept of it, when Orion starts again (see ChatHub). */
         boolean incognito;
         /** This run may end quietly (a scheduled task's "only tell me when there's news"); quietSaid: it did. Runtime. */
         boolean quietRun, quietSaid;
@@ -152,15 +152,15 @@ final class Sessions {
          */
         String folder = "";
         /**
-         * The folder is this chat's own: Buddy made it for the chat (work/chats/<name>, see FilePlaces.ownName), no
+         * The folder is this chat's own: Orion made it for the chat (work/chats/<name>, see FilePlaces.ownName), no
          * other chat was given it, and it may go with the chat. A project folder the user picked never has this.
          */
         boolean ownFolder;
         /** A new chat that gets a folder of its own with its first message (before that it has no name to give it). */
         boolean wantsOwn;
-        /** The copy Buddy keeps of a chat as it was before a message was edited: it doesn't hold the chat's folder. */
+        /** The copy Orion keeps of a chat as it was before a message was edited: it doesn't hold the chat's folder. */
         boolean editCopy;
-        /** The own folder Buddy once made for this chat ("" when none): going back to "its own folder" returns there. */
+        /** The own folder Orion once made for this chat ("" when none): going back to "its own folder" returns there. */
         String madeFolder = "";
         /** Files sent to Linux tools (LinuxFiles) stay, in ~/.buddy/work/incoming, when the chat is deleted. */
         boolean keepFiles = true;
@@ -173,7 +173,7 @@ final class Sessions {
         /** Chat options → Tools: this chat's own on or off for a tool; the rest follow Settings (see ToolSwitch). */
         final java.util.Map<String, Boolean> tools = new java.util.concurrent.ConcurrentHashMap<>();
         /**
-         * Its start may be missing: it had hit the 150 messages Buddy kept until 2.2.28. The chat then offers to load
+         * Its start may be missing: it had hit the 150 messages Orion kept until 2.2.28. The chat then offers to load
          * the earlier ones from its agent's own record (see ChatHub.restoreEarlier), once.
          */
         boolean cut;
@@ -222,7 +222,7 @@ final class Sessions {
         /** A team's chat, not saved: until when its leader is about to carry on by itself (Team.carryOnSoon); 0: not. */
         long carrySoonUntil;
         /**
-         * Not saved, this run's team steps (see ChatHub.ownStep): the ones Buddy showed when the call came in and the
+         * Not saved, this run's team steps (see ChatHub.ownStep): the ones Orion showed when the call came in and the
          * agent hasn't reported yet, and the ones the agent reported whose call hasn't come in yet. A step shows once.
          */
         final List<String> stepsShown = new ArrayList<>(), stepsReported = new ArrayList<>();
@@ -517,7 +517,7 @@ final class Sessions {
     }
 
     /**
-     * Stops saving until Buddy restarts: a restore has put the backup's chats and settings in place, and nothing from
+     * Stops saving until Orion restarts: a restore has put the backup's chats and settings in place, and nothing from
      * the chats in memory may write over them.
      */
     void freeze() {

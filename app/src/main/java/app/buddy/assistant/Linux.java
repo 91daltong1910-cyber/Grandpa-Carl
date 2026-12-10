@@ -22,14 +22,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.zip.GZIPInputStream;
 
 /**
- * Buddy's built-in Linux: an Alpine root filesystem in the app's storage, run through proot.
+ * Orion's built-in Linux: an Alpine root filesystem in the app's storage, run through proot.
  * proot and its loader ship inside the APK as native libraries (lib*.so), because Android only lets
  * apps targeting SDK 29+ execute files from the APK's library folder, not from their own storage.
  */
 final class Linux {
     /** After the server's address (see Mirrors.alpine): the same file on Alpine's own servers and on every mirror. */
     static final String ALPINE_PATH = "/v3.24/releases/aarch64/alpine-minirootfs-3.24.2-aarch64.tar.gz";
-    /** The DNS servers Buddy's Linux asks unless a mirror is chosen (resolv.conf). */
+    /** The DNS servers Orion's Linux asks unless a mirror is chosen (resolv.conf). */
     static final String DNS = "nameserver 8.8.8.8\nnameserver 1.1.1.1\n";
     static final String ALPINE_SHA256 = "9bf70a7f18ea44094cbb5f70c58f9af129c8214745743db0e68e5502cc2ce773";
 
@@ -79,8 +79,8 @@ final class Linux {
                 "--kill-on-exit", "--link2symlink", "-0",
                 "-r", root(c).getAbsolutePath(),
                 "-b", "/dev", "-b", "/proc", "-b", "/sys",
-                // one sound card, "Buddy microphone" (Android hides its own): programs then try to record, and
-                // recording goes through Buddy's stand-in arecord/rec (MicServer)
+                // one sound card, "Orion microphone" (Android hides its own): programs then try to record, and
+                // recording goes through Orion's stand-in arecord/rec (MicServer)
                 "-b", root(c).getAbsolutePath() + "/etc/buddy/asound-cards:/proc/asound/cards",
                 "-w", "/root"));
         // the phone's own fonts, for every script and emoji: the background browser shows pages in any language
@@ -134,7 +134,7 @@ final class Linux {
 
     /**
      * Ends a command that ran out of time, with everything it started. Ending proot alone leaves the programs it ran
-     * going: on a phone whose kernel hangs them, one kept a CPU core busy until Buddy was force-stopped (issue #111),
+     * going: on a phone whose kernel hangs them, one kept a CPU core busy until Orion was force-stopped (issue #111),
      * and a package install left that way holds apk's lock (issue #107).
      */
     static void killTree(Process p) {
@@ -151,7 +151,7 @@ final class Linux {
             File[] procs = new File("/proc").listFiles();
             for (File d : procs == null ? new File[0] : procs) {
                 if (!d.getName().matches("\\d+")) continue;
-                try { // (only Buddy's own processes can be read: the rest aren't ours to end anyway)
+                try { // (only Orion's own processes can be read: the rest aren't ours to end anyway)
                     String stat = new String(java.nio.file.Files.readAllBytes(new File(d, "stat").toPath()), StandardCharsets.UTF_8);
                     String[] after = stat.substring(stat.lastIndexOf(')') + 1).trim().split(" ");
                     parent.put(Integer.parseInt(d.getName()), Integer.parseInt(after[1]));
@@ -182,7 +182,7 @@ final class Linux {
     }
 
     /**
-     * "apk " that waits up to that many seconds for another install in Buddy's Linux to end. apk takes one install at
+     * "apk " that waits up to that many seconds for another install in Orion's Linux to end. apk takes one install at
      * a time and otherwise fails at once with "Unable to lock database" (the background browser's Chromium, an agent's
      * tools or an agent's own apk add may be at it: issue #107). Keep the wait under the caller's own time limit.
      */

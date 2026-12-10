@@ -24,13 +24,13 @@ import org.json.JSONObject;
 import static app.buddy.assistant.Ui.*;
 
 /**
- * Settings → Routines: the routines agents saved (see Routines). Run one here, without an agent: Buddy does its steps
+ * Settings → Routines: the routines agents saved (see Routines). Run one here, without an agent: Orion does its steps
  * on the screen, with the usual approval cards, and says how it went in a notification; when a step doesn't fit, that
  * notification opens a new chat with what's left, for an agent to finish. Tap one to see its steps.
  */
 public class RoutinesActivity extends Screen {
     private static final String CHANNEL = "routines", TAG = "routine";
-    /** The routine Buddy is doing now from this page (one at a time: they'd share the screen). */
+    /** The routine Orion is doing now from this page (one at a time: they'd share the screen). */
     // (the routine running now: Routines.RUNNING, shared with the page for other devices)
     private LinearLayout body;
     private final Runnable refresh = this::render;
@@ -361,7 +361,7 @@ public class RoutinesActivity extends Screen {
                 .setStyle(new Notification.BigTextStyle().bigText(why))
                 .setAutoCancel(true);
         if (!ok) {
-            // the agent gets what Buddy did and the steps left; the user sends it (or doesn't)
+            // the agent gets what Orion did and the steps left; the user sends it (or doesn't)
             String draft = "The routine \"" + name + "\" stopped before it was done. Finish it from where it stopped, "
                     + "on the screen as it is now.\n\n" + result;
             n.setContentIntent(PendingIntent.getActivity(c, name.hashCode(), new Intent(c, RoutinesActivity.class)
@@ -381,7 +381,7 @@ public class RoutinesActivity extends Screen {
         }
     }
 
-    /** The line of the step it stopped at, as Buddy wrote it (the original words, not rewritten). */
+    /** The line of the step it stopped at, as Orion wrote it (the original words, not rewritten). */
     private static String reason(String result) {
         String last = null;
         for (String line : result.split("\n")) {

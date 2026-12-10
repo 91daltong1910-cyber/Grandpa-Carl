@@ -759,13 +759,13 @@ final class ManualMic {
 
     private static final long EDIT_GAP = 1500;
     private final java.util.ArrayList<Edit> edits = new java.util.ArrayList<>();
-    /** The box is being written by Buddy (words heard, Undo), not by the user. */
+    /** The box is being written by Orion (words heard, Undo), not by the user. */
     private boolean self;
     private android.widget.EditText watched;
     private String beforeChange = "";
     private int selBeforeChange;
 
-    /** Buddy's own writing in the box (not one of the user's changes). */
+    /** Orion's own writing in the box (not one of the user's changes). */
     private void put(String text) {
         self = true;
         try {

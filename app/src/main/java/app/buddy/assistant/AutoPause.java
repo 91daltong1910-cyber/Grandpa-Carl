@@ -25,7 +25,7 @@ import java.util.Set;
  */
 final class AutoPause {
     static final String ACTION_RESUME = "app.buddy.assistant.RESUME";
-    /** MotionEvent.FLAG_IS_ACCESSIBILITY_EVENT (hidden, Android 12+): an accessibility service made it (Buddy's own taps). */
+    /** MotionEvent.FLAG_IS_ACCESSIBILITY_EVENT (hidden, Android 12+): an accessibility service made it (Orion's own taps). */
     private static final int FLAG_FROM_ACCESSIBILITY = 0x800;
     private static final long POLL_MS = 700;
     private static final int CALL_ENDED_ID = 9;
@@ -35,7 +35,7 @@ final class AutoPause {
     private final BuddyService svc;
     private View watcher;
     private boolean watching, inCall, pausedForCall;
-    /** Until then (uptime ms) Buddy's own gesture may be touching the screen. */
+    /** Until then (uptime ms) Orion's own gesture may be touching the screen. */
     private volatile long ownUntil;
     private final Runnable poll = this::check;
 
@@ -77,12 +77,12 @@ final class AutoPause {
         c.getSystemService(NotificationManager.class).cancel(CALL_ENDED_ID);
     }
 
-    /** Buddy is about to touch the screen itself for this long (tool thread). */
+    /** Orion is about to touch the screen itself for this long (tool thread). */
     void ownGesture(long ms) {
         ownUntil = SystemClock.uptimeMillis() + ms + 600;
     }
 
-    /** Something that happened then (uptime ms) may have been Buddy's own touch. */
+    /** Something that happened then (uptime ms) may have been Orion's own touch. */
     boolean own(long uptime) {
         return uptime <= ownUntil;
     }
@@ -110,10 +110,10 @@ final class AutoPause {
     }
 
     private void onOutside(MotionEvent e) {
-        // Buddy's own taps come here too: Android 12+ marks them, and they come while one runs
+        // Orion's own taps come here too: Android 12+ marks them, and they come while one runs
         if ((e.getFlags() & FLAG_FROM_ACCESSIBILITY) != 0 || e.getEventTime() <= ownUntil) return;
-        // Android only says where a touch landed when it's on one of Buddy's own windows (the bubble, a card): that's
-        // the user talking to Buddy, not taking the phone. Elsewhere every axis reads 0, the pressure too.
+        // Android only says where a touch landed when it's on one of Orion's own windows (the bubble, a card): that's
+        // the user talking to Orion, not taking the phone. Elsewhere every axis reads 0, the pressure too.
         if (e.getPressure() != 0f || e.getTouchMajor() != 0f) return;
         svc.mainHandler().post(svc::onScreenTouched); // not from inside the watcher's own event: pausing removes it
     }

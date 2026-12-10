@@ -29,8 +29,8 @@ import java.util.regex.Pattern;
 
 /**
  * Replies read aloud with an ElevenLabs voice (issue #98: Claude's own voice isn't offered to other apps), from the
- * user's own ElevenLabs account. Signing in runs ElevenLabs' own command-line tool in Buddy's Linux (its "onboard init",
- * made for this: the user approves on ElevenLabs' page, and it creates an API key); Buddy then keeps that key in its
+ * user's own ElevenLabs account. Signing in runs ElevenLabs' own command-line tool in Orion's Linux (its "onboard init",
+ * made for this: the user approves on ElevenLabs' page, and it creates an API key); Orion then keeps that key in its
  * encrypted store and deletes the tool's copy, so no agent can read it. A key can also be pasted.
  */
 final class ElevenLabs {
@@ -84,8 +84,8 @@ final class ElevenLabs {
     /** ElevenLabs' tool signs in and makes a key; its approval page opens on the user's screen. Not the main thread. */
     /**
      * Until when a key on the clipboard is taken as this sign-in's: ElevenLabs' approval page copies the new key to the
-     * clipboard for its tool to read, and the tool in Buddy's Linux can't reach the phone's ("You're signed in, but no
-     * key reached this command"); Buddy takes it from there when the user comes back, and clears it as the tool would.
+     * clipboard for its tool to read, and the tool in Orion's Linux can't reach the phone's ("You're signed in, but no
+     * key reached this command"); Orion takes it from there when the user comes back, and clears it as the tool would.
      */
     private static volatile long clipboardUntil;
     /** The whole clip, an ElevenLabs key ("sk_" then letters and digits): not part of another service's ("gsk_…"). */
@@ -105,7 +105,7 @@ final class ElevenLabs {
         return !signedIn(BuddyApp.context()) && System.currentTimeMillis() < clipboardUntil;
     }
 
-    /** The new key from the clipboard, if it's there (only while Buddy is in front: Android allows no other). */
+    /** The new key from the clipboard, if it's there (only while Orion is in front: Android allows no other). */
     static boolean takeFromClipboard(Context c) {
         if (!awaitingKey()) return false;
         android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
@@ -193,7 +193,7 @@ final class ElevenLabs {
             }
             if (!p.waitFor(20, TimeUnit.MINUTES)) p.destroyForcibly();
             out = said.toString().trim();
-            // the approval page was used and the tool is done: Buddy's Voice settings come back to the front by
+            // the approval page was used and the tool is done: Orion's Voice settings come back to the front by
             // themselves (the user isn't left on the browser's "You're signed in"), where the key the page copied is
             // taken from the clipboard
             if (opened && signing == p) {
@@ -218,7 +218,7 @@ final class ElevenLabs {
             }
         } catch (Exception ignored) {
         } finally {
-            host.delete(); // (the key lives in Buddy's encrypted store only)
+            host.delete(); // (the key lives in Orion's encrypted store only)
         }
         if (key == null || key.isEmpty()) {
             if (signedIn(c)) return null; // (taken from the clipboard meanwhile)

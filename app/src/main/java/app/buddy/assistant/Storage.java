@@ -10,11 +10,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What Buddy keeps on the phone, measured for the Storage page (issue #85), and the few things it can free. No UI.
+ * What Orion keeps on the phone, measured for the Storage page (issue #85), and the few things it can free. No UI.
  * <p>
  * Each part is measured on its own known folders (FilePlaces.tally: links are never followed). The header's total comes
- * from Android (StorageStatsManager, as App info shows it); "Buddy's Linux and the rest" is that total minus what the
- * rows measured, so nothing is walked twice. A chat's parts are found from what Buddy knows of it (snapshot, taken on
+ * from Android (StorageStatsManager, as App info shows it); "Orion's Linux and the rest" is that total minus what the
+ * rows measured, so nothing is walked twice. A chat's parts are found from what Orion knows of it (snapshot, taken on
  * the main thread) and the ids its agent's records go by (sessions/&lt;id&gt;/*-session, read here, checked as the
  * helper checks them). Agent records and step pictures sit in shared rows too: a chat's "counted" bytes leave them
  * out, so the rest isn't short by them twice.
@@ -42,7 +42,7 @@ final class Storage {
     /** The download caches Clear empties (inside Linux's root). */
     static final String[] CACHES = {"root/.npm/_cacache", "root/.cache/pip"};
 
-    // ------------------------------------------------------------------ what Buddy knows of a chat (main thread)
+    // ------------------------------------------------------------------ what Orion knows of a chat (main thread)
 
     /** One chat, as read on the main thread: the measuring never touches Sessions. */
     static final class Chat {
@@ -138,7 +138,7 @@ final class Storage {
         return sum[1] == 0 ? 0 : Math.max(1, sum[0]);
     }
 
-    /** Buddy's size as Android counts it (the app and its data), or -1 when Android doesn't say. */
+    /** Orion's size as Android counts it (the app and its data), or -1 when Android doesn't say. */
     static long total(Context c) {
         try {
             android.app.usage.StorageStatsManager m = c.getSystemService(android.app.usage.StorageStatsManager.class);

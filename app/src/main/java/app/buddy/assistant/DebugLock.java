@@ -18,9 +18,9 @@ import android.provider.Settings;
 /**
  * "Keep Wireless debugging on" (Settings → Background mode): the phone switches Wireless debugging off by itself (a
  * Wi-Fi change, a timeout, some phones now and then), and without it background mode's helper can't be started again,
- * nor do what needs it (putting Buddy's accessibility back, phone commands). When it goes off while background mode
- * is set up, Buddy turns it straight back on: itself where the phone gave it the right, else through the helper while
- * that still runs (as the shell user, it may). It needs Wi-Fi, so with none Buddy waits for Wi-Fi to come back. When
+ * nor do what needs it (putting Orion's accessibility back, phone commands). When it goes off while background mode
+ * is set up, Orion turns it straight back on: itself where the phone gave it the right, else through the helper while
+ * that still runs (as the shell user, it may). It needs Wi-Fi, so with none Orion waits for Wi-Fi to come back. When
  * neither can (the helper ended with it), a notification says so once, with the way to start it again.
  */
 final class DebugLock {
@@ -109,7 +109,7 @@ final class DebugLock {
     /**
      * Is Wireless debugging on? When the app's own read says no, the helper is asked too, if it runs: the shell user
      * reads the real value. A Pixel on Android 17 answers 0 to apps with it on (as it does for Developer options,
-     * issue #29), and Buddy then said "Wireless debugging is off" on a phone that was connected (issue #105).
+     * issue #29), and Orion then said "Wireless debugging is off" on a phone that was connected (issue #105).
      * Blocks: not for the main thread.
      */
     static boolean reallyOn(Context c) {
@@ -161,7 +161,7 @@ final class DebugLock {
             String[] r = Background.execIfRunning(svc, "settings put global adb_wifi_enabled 1 2>&1; echo \"exit $?\"", 10);
             done = r != null && (r[0] + " " + r[1]).contains("exit 0");
             why = r == null ? "the helper isn't running" : ("helper: " + (r[0] + " " + r[1]).trim());
-        } else why = "set by Buddy";
+        } else why = "set by Orion";
         boolean asks = false;
         if (done) {
             try {

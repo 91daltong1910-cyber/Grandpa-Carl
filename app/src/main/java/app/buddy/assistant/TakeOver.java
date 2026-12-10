@@ -411,7 +411,7 @@ final class TakeOver {
             String a;
             try {
                 McpServer.CALLER_CHAT.set(s.chat);
-                // (closed by Buddy itself once the user decides another way, on the bar or the team's screens)
+                // (closed by Orion itself once the user decides another way, on the bar or the team's screens)
                 a = svc.askQuestion(svc.getString(R.string.takeover_reminder, s.name), java.util.Arrays.asList(give, more, stop),
                         false, () -> s.outcome != null ? "decided" : null);
             } catch (InterruptedException e) {

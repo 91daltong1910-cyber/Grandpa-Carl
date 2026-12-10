@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  * Events that start a chat's scheduled message (see Schedules): the charger connected or disconnected, Wi-Fi connected
  * (to any network or a named one) or disconnected, a Bluetooth device connected (any or a named one), and the phone
  * unlocked for the first time in the day. Android delivers none of these to a receiver in the manifest any more except
- * Bluetooth's, and a run needs Buddy's service anyway, so all of them are registered by the service while it runs.
+ * Bluetooth's, and a run needs Orion's service anyway, so all of them are registered by the service while it runs.
  *
  * A chat's runs from events are capped per day (Plan.cap, 5 unless the user sets 1 to 20) and come at least 10 minutes
  * apart, so a flapping Wi-Fi or a loose charger cable can't spend the user's plan. Main thread.
@@ -101,7 +101,7 @@ final class Events {
             }
         } catch (Exception ignored) {
         }
-        // with location info: the network's name, when Buddy may read it (fine location, location on)
+        // with location info: the network's name, when Orion may read it (fine location, location on)
         wifiCallback = Build.VERSION.SDK_INT >= 31
                 ? new ConnectivityManager.NetworkCallback(ConnectivityManager.NetworkCallback.FLAG_INCLUDE_LOCATION_INFO) {
                     @Override
@@ -159,7 +159,7 @@ final class Events {
             fire(c, WIFI_ON, ssid);
             return;
         }
-        // Android kept the name from Buddy (no location access in the background): background mode's helper can
+        // Android kept the name from Orion (no location access in the background): background mode's helper can
         // read it, when it runs. Unknown, it never matches a named network.
         new Thread(() -> {
             String[] r = Background.execIfRunning(c, "cmd wifi status", 5);
@@ -181,7 +181,7 @@ final class Events {
         fire(c, WIFI_OFF, null);
     }
 
-    /** The name without Android's quotes; null when Buddy may not read it. */
+    /** The name without Android's quotes; null when Orion may not read it. */
     static String ssid(String raw) {
         if (raw == null || raw.isEmpty() || "<unknown ssid>".equals(raw)) return null;
         if (raw.length() >= 2 && raw.startsWith("\"") && raw.endsWith("\"")) return raw.substring(1, raw.length() - 1);
@@ -263,7 +263,7 @@ final class Events {
         return b.toString();
     }
 
-    /** Can Buddy see Bluetooth devices connect (Android 12+ asks the user for Nearby devices)? */
+    /** Can Orion see Bluetooth devices connect (Android 12+ asks the user for Nearby devices)? */
     static boolean bluetoothAllowed(Context c) {
         return Build.VERSION.SDK_INT < 31
                 || c.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;

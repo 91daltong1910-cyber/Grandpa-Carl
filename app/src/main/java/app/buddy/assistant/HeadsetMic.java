@@ -10,9 +10,9 @@ import android.os.Handler;
 import android.os.Looper;
 
 /**
- * The microphone of the Bluetooth headset or car whose voice button started Buddy (issue #119): Android's headset
- * profile switches to it with startVoiceRecognition, as it does for the phone's own assistant, so Buddy hears the
- * car's microphone and not the phone's in a pocket. Switched back once Buddy has stopped listening (whichever engine
+ * The microphone of the Bluetooth headset or car whose voice button started Orion (issue #119): Android's headset
+ * profile switches to it with startVoiceRecognition, as it does for the phone's own assistant, so Orion hears the
+ * car's microphone and not the phone's in a pocket. Switched back once Orion has stopped listening (whichever engine
  * listened: it watches Voice.listening()). Without the Nearby devices permission, or with no headset connected, the
  * phone's microphone listens as before.
  */

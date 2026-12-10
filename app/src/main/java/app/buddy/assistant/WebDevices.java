@@ -21,9 +21,9 @@ import org.json.JSONObject;
  * this phone over Tailscale (no server, no account). Off until the user turns it on (Settings → Other devices).
  *
  * A device pairs from the page: the user approves it on a card on the phone, which shows the code the page shows.
- * It then gets a key of its own; Buddy keeps only that key's hash (so a copy of Buddy's files doesn't let anyone in),
+ * It then gets a key of its own; Orion keeps only that key's hash (so a copy of Orion's files doesn't let anyone in),
  * and the user removes the device in Settings. Connections from the phone itself are refused: an agent working in
- * Buddy's Linux, or the background browser, shares the phone's network and must never answer its own cards.
+ * Orion's Linux, or the background browser, shares the phone's network and must never answer its own cards.
  *
  * The page (assets/web/index.html) asks for /web/* on the Tailscale address; McpServer hands those here.
  */
@@ -186,16 +186,16 @@ final class WebDevices {
         int pt = in.optInt("port", 22);
         if (n.isEmpty() || n.length() > 40 || !Computers.validHost(h) || !Computers.validUser(u) || pt < 1 || pt > 65535)
             return new JSONObject().put("error", "Fill in a name, the computer's address and your user name there.");
-        if (!Linux.installed(c)) return new JSONObject().put("error", "Adding a computer needs Buddy's Linux: install it on the phone first.");
+        if (!Linux.installed(c)) return new JSONObject().put("error", "Adding a computer needs Orion's Linux: install it on the phone first.");
         BuddyService svc = BuddyService.get();
-        if (svc == null) return new JSONObject().put("error", "Buddy's accessibility isn't on on the phone.");
+        if (svc == null) return new JSONObject().put("error", "Orion's accessibility isn't on on the phone.");
         if (!adding.compareAndSet(false, true)) return new JSONObject().put("error", "Another computer is being added: answer that card first.");
         try {
             Computers.Computer m = new Computers.Computer(Computers.newId(), n, h, u, pt, "each");
             String answer = askOnPhone(svc, c.getString(R.string.web_card_computer, n, m.where()));
             if (!answer.startsWith("APPROVED")) return new JSONObject().put("error", "Not added: it wasn't allowed on the phone.");
             String why = Computers.check(c, m);
-            if (why != null) return new JSONObject().put("error", "Buddy couldn't get in: " + why);
+            if (why != null) return new JSONObject().put("error", "Orion couldn't get in: " + why);
             Computers.add(c, m);
             changed();
             return new JSONObject().put("ok", true);
@@ -291,7 +291,7 @@ final class WebDevices {
         Runnable r = () -> {
             try {
                 began.set(true);
-                // (told "Buddy didn't answer" already: a message sent now would come as a second one)
+                // (told "Orion didn't answer" already: a message sent now would come as a second one)
                 if (!gaveUp.get()) out.set(work.call());
             } catch (Exception ignored) {
             } finally {
@@ -347,7 +347,7 @@ final class WebDevices {
         }
     }
 
-    /** Is this connection from the phone itself (an agent in Buddy's Linux, the background browser)? */
+    /** Is this connection from the phone itself (an agent in Orion's Linux, the background browser)? */
     static boolean fromPhone(InetAddress from, InetAddress local) {
         return from == null || from.isLoopbackAddress() || from.isAnyLocalAddress() || from.equals(local) || own(from);
     }
@@ -370,7 +370,7 @@ final class WebDevices {
                         String host, Runnable authed, java.io.InputStream raw, long rawLength) throws Exception {
         if (!on(c)) return error(404, "off");
         // only a device on the tailnet, asking for the phone by its Tailscale address: a web page open on that device
-        // can't reach Buddy through a name of its own (DNS rebinding)
+        // can't reach Orion through a name of its own (DNS rebinding)
         InetAddress at = Tailnet.address(c);
         if (from == null || !Tailnet.inRange(from) || at == null || host == null
                 || !host.equals(at.getHostAddress() + ":" + McpServer.PORT)) return error(403, "not here");
@@ -429,8 +429,8 @@ final class WebDevices {
                 Computers.remove(c, new JSONObject(new String(body, StandardCharsets.UTF_8)).optString("id"));
                 return json(new JSONObject());
             }
-            case "/web/computer-key": { // Buddy's public key for computers (made the first time): to paste on the computer
-                if (!Linux.installed(c)) return json(new JSONObject().put("error", "Adding a computer needs Buddy's Linux: install it on the phone first."));
+            case "/web/computer-key": { // Orion's public key for computers (made the first time): to paste on the computer
+                if (!Linux.installed(c)) return json(new JSONObject().put("error", "Adding a computer needs Orion's Linux: install it on the phone first."));
                 try {
                     return json(new JSONObject().put("key", Computers.publicKey(c)));
                 } catch (Exception e) {
@@ -505,7 +505,7 @@ final class WebDevices {
                     Background.close(c, s.id);
                     return "";
                 });
-                return json(why == null || !why.isEmpty() ? new JSONObject().put("error", why == null ? "Buddy didn't answer" : why) : new JSONObject());
+                return json(why == null || !why.isEmpty() ? new JSONObject().put("error", why == null ? "Orion didn't answer" : why) : new JSONObject());
             }
             case "/web/shot": { // a picture of a screen, to look at (never to touch)
                 String which = param(query, "id");
@@ -529,7 +529,7 @@ final class WebDevices {
             }
             case "/web/new": {
                 JSONObject f = fresh(c, param(query, "agent"));
-                return json(f == null ? new JSONObject().put("error", "Buddy didn't answer") : f);
+                return json(f == null ? new JSONObject().put("error", "Orion didn't answer") : f);
             }
             case "/web/set": return json(set(c, new JSONObject(new String(body, StandardCharsets.UTF_8))));
             case "/web/team": return json(team(c, new JSONObject(new String(body, StandardCharsets.UTF_8))));
@@ -548,7 +548,7 @@ final class WebDevices {
                     String e = hub.edit(s, in.optInt("index", -1), in.optString("text"));
                     return e == null ? "" : e;
                 });
-                return json(said == null || !said.isEmpty() ? new JSONObject().put("error", said == null ? "Buddy didn't answer" : said) : new JSONObject());
+                return json(said == null || !said.isEmpty() ? new JSONObject().put("error", said == null ? "Orion didn't answer" : said) : new JSONObject());
             }
             case "/web/delete": { // the page asked "Delete this chat?" first; a working chat is stopped on the phone before
                 JSONObject in = new JSONObject(new String(body, StandardCharsets.UTF_8));
@@ -560,7 +560,7 @@ final class WebDevices {
                     hub.delete(s);
                     return "";
                 });
-                return json(said == null || !said.isEmpty() ? new JSONObject().put("error", said == null ? "Buddy didn't answer" : said) : new JSONObject());
+                return json(said == null || !said.isEmpty() ? new JSONObject().put("error", said == null ? "Orion didn't answer" : said) : new JSONObject());
             }
             case "/web/fork": {
                 JSONObject in = new JSONObject(new String(body, StandardCharsets.UTF_8));
@@ -686,7 +686,7 @@ final class WebDevices {
                 hub.sessions.save(s);
                 hub.changed();
             } else if (in.has("dev")) { // (the next message has them, as on the phone)
-                if (in.optBoolean("dev") && !Linux.installed(c)) return "Buddy's Linux isn't installed on the phone";
+                if (in.optBoolean("dev") && !Linux.installed(c)) return "Orion's Linux isn't installed on the phone";
                 hub.setDev(s, in.optBoolean("dev"));
             } else if (in.has("background")) {
                 if (in.optBoolean("background") && !Prefs.backgroundPaired(c)) return "background mode isn't set up on the phone";
@@ -697,7 +697,7 @@ final class WebDevices {
             } else return "nothing to change";
             return "";
         });
-        return err == null || !err.isEmpty() ? new JSONObject().put("error", err == null ? "Buddy didn't answer" : err) : new JSONObject();
+        return err == null || !err.isEmpty() ? new JSONObject().put("error", err == null ? "Orion didn't answer" : err) : new JSONObject();
     }
 
     /** A team's member's chat: its team's chat (the leader's), while the member is in the team; else null. Main thread. */
@@ -898,7 +898,7 @@ final class WebDevices {
             hub.startTeamWhenFree(s, t, ask, s.backend, s.model == null ? "" : s.model);
             return "";
         });
-        return err == null ? new JSONObject().put("error", "Buddy didn't answer") : err.isEmpty() ? new JSONObject() : new JSONObject().put("error", err);
+        return err == null ? new JSONObject().put("error", "Orion didn't answer") : err.isEmpty() ? new JSONObject() : new JSONObject().put("error", err);
     }
 
     /** A message from the page: into its chat, or a new chat with the default agent. */
@@ -959,7 +959,7 @@ final class WebDevices {
             return e == null ? "" : e;
         });
         JSONObject o = new JSONObject().put("chat", chat[0] == null ? JSONObject.NULL : chat[0]);
-        if (err == null || !err.isEmpty()) o.put("error", err == null ? "Buddy didn't answer" : err);
+        if (err == null || !err.isEmpty()) o.put("error", err == null ? "Orion didn't answer" : err);
         return o;
     }
 
@@ -977,7 +977,7 @@ final class WebDevices {
             return "";
         });
         JSONObject o = new JSONObject();
-        if (result == null || !result.isEmpty()) o.put("error", result == null ? "Buddy didn't answer" : result);
+        if (result == null || !result.isEmpty()) o.put("error", result == null ? "Orion didn't answer" : result);
         return o;
     }
 

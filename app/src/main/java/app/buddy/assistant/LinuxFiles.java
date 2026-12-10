@@ -31,8 +31,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Files for Buddy's Linux (issue #76): a file picked or shared for the shell rather than the model, of any size. It is
- * streamed straight from the other app into a folder of Buddy's Linux, in one pass: no copy in Buddy's attachments
+ * Files for Orion's Linux (issue #76): a file picked or shared for the shell rather than the model, of any size. It is
+ * streamed straight from the other app into a folder of Orion's Linux, in one pass: no copy in Orion's attachments
  * first, no download by the helper. Two ways in: the Files screen uploads into the folder it shows (FilesActivity), and
  * a file too big to attach in a chat goes to that chat's own folder (sessions/&lt;chat&gt;/incoming), where the agent
  * gets its path with the message, never the file in its request. One file at a time, with a notification that shows
@@ -41,9 +41,9 @@ import java.util.concurrent.Executors;
 final class LinuxFiles {
     static final String ACTION_CANCEL = "app.buddy.assistant.CANCEL_LINUX_FILES";
     private static final String TAG = "linux_files";
-    /** Room left over on the phone after a file whose size is known: Android and Buddy need some too. */
+    /** Room left over on the phone after a file whose size is known: Android and Orion need some too. */
     private static final long SPARE = 64L * 1024 * 1024;
-    /** How a copy still being written ends (".name.buddy-part"): a name of Buddy's own, never one of a project's files. */
+    /** How a copy still being written ends (".name.buddy-part"): a name of Orion's own, never one of a project's files. */
     private static final String PART = ".buddy-part";
 
     static final class Job {
@@ -88,7 +88,7 @@ final class LinuxFiles {
     private LinuxFiles() {
     }
 
-    /** The chat's folder for them, as Buddy sees it. */
+    /** The chat's folder for them, as Orion sees it. */
     static File dir(Context c, String chat) {
         return new File(Linux.root(c), "root/.buddy/sessions/" + chat + "/incoming");
     }
@@ -263,17 +263,17 @@ final class LinuxFiles {
             try {
                 dest = FilePlaces.folder(c, null, to); // (a link an agent put there would lead out of the workspace)
             } catch (IOException e) {
-                android.util.Log.w("Buddy", "not keeping " + k + ": " + e.getMessage());
+                android.util.Log.w("Orion", "not keeping " + k + ": " + e.getMessage());
                 return;
             }
-            if (!k.renameTo(unique(dest, k.getName()))) android.util.Log.w("Buddy", "couldn't keep " + k);
+            if (!k.renameTo(unique(dest, k.getName()))) android.util.Log.w("Orion", "couldn't keep " + k);
         }
     }
 
     // ------------------------------------------------------------------ the copy
 
     /**
-     * A copy cut short when Buddy was closed left its part behind, hidden and perhaps gigabytes: Buddy notes which
+     * A copy cut short when Orion was closed left its part behind, hidden and perhaps gigabytes: Orion notes which
      * part it is writing (one at a time), and removes the one noted before when the next copy starts or Files opens.
      */
     static void sweep(Context c) {
@@ -325,7 +325,7 @@ final class LinuxFiles {
                 sweepNoted(c);
                 Prefs.setLinuxPart(c, part.getPath());
             }
-            part.delete(); // (only a part of Buddy's own from before has this name)
+            part.delete(); // (only a part of Orion's own from before has this name)
             IOException readErr = null;
             Exception writeErr = null;
             long shown = 0;

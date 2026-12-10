@@ -23,7 +23,7 @@ final class ToolSwitch {
     /** Read through background mode's helper: not offered while background mode isn't set up (the switch stays). */
     private static final Set<String> NEEDS_HELPER = new HashSet<>(Arrays.asList("call_log", "sms_list"));
 
-    /** {group, its tools}, as the screen shows them; every tool Buddy has is in one. */
+    /** {group, its tools}, as the screen shows them; every tool Orion has is in one. */
     static final String[][] GROUPS = {
             {"screen", "read_screen", "screenshot", "tap", "long_press", "type_text", "scroll", "swipe", "press",
                     "find", "collect", "do_steps", "routine", "wait", "wait_for", "point_out"},
@@ -64,7 +64,7 @@ final class ToolSwitch {
         return on(c, tool, chat) && (!NEEDS_HELPER.contains(tool) || Background.setUp(c));
     }
 
-    /** For the agent calling now: its chat's choice, or Settings for a session outside Buddy. */
+    /** For the agent calling now: its chat's choice, or Settings for a session outside Orion. */
     static boolean onForCaller(Context c, String tool) {
         return on(c, tool, caller(c));
     }
@@ -91,7 +91,7 @@ final class ToolSwitch {
 
     /** What an agent is told when it calls a tool that is off. */
     static String refusal(String tool) {
-        return "The user turned the " + tool + " tool off (Buddy's Settings → Tools and connections → Tools, or this chat's "
+        return "The user turned the " + tool + " tool off (Orion's Settings → Tools and connections → Tools, or this chat's "
                 + "Chat options → Tools). Do the task without it if you can; otherwise tell them it needs that tool.";
     }
 }

@@ -18,15 +18,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * One agent (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot, Pi, Mistral Vibe or Muse Code) inside Buddy's
+ * One agent (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot, Pi, Mistral Vibe or Muse Code) inside Orion's
  * built-in Linux: install it, sign in, check the account. Claude Code's and Antigravity's sign-ins show a one-time
- * code in the browser; Buddy reads it off the screen (accessibility), the clipboard, or a paste box. Codex's sign-in returns to a local address inside
+ * code in the browser; Orion reads it off the screen (accessibility), the clipboard, or a paste box. Codex's sign-in returns to a local address inside
  * Linux by itself; Grok's is a device code the user confirms in the browser, Copilot's one they type on GitHub's page.
  * OpenCode needs no sign-in (its free models work right away); from 2.3 on it signs in to an OpenCode account (for Go's
  * and Zen's models) with a device code as Grok does, and takes an OpenCode Go key (OpenCodeGo). Other providers are
  * connected in the terminal, as they are for Pi, which has no models of its own. Mistral Vibe runs on a Mistral
- * API key the user pastes in Buddy; Muse Code on a Meta account (a device code, as Grok's) or a Meta API key pasted
- * in Buddy.
+ * API key the user pastes in Orion; Muse Code on a Meta account (a device code, as Grok's) or a Meta API key pasted
+ * in Orion.
  */
 final class Account {
     enum Step { CHECKING, NEED_INSTALL, INSTALLING, SIGNED_OUT, WAITING_BROWSER, FINISHING, SIGNED_IN, ERROR }
@@ -52,7 +52,7 @@ final class Account {
                 : "vibe".equals(agent) ? VIBE : "muse".equals(agent) ? MUSE : CLAUDE;
     }
 
-    /** Is this one of Buddy's agents ("claude", "codex", "opencode", "agy", "grok", "copilot", "pi", "vibe" or "muse")? */
+    /** Is this one of Orion's agents ("claude", "codex", "opencode", "agy", "grok", "copilot", "pi", "vibe" or "muse")? */
     static boolean known(String agent) {
         return of(agent).agent.equals(agent);
     }
@@ -86,7 +86,7 @@ final class Account {
     volatile String version = "";
     /**
      * OpenCode 2.3+: signed in to an OpenCode account (OpenCode Console, its credentials' labels: the organization's
-     * name), an OpenCode Go key there (the user's own or Buddy's), and Buddy's own among them (OpenCodeGo.ID). As
+     * name), an OpenCode Go key there (the user's own or Orion's), and Orion's own among them (OpenCodeGo.ID). As
      * `opencode auth list` last said; a list that timed out leaves them as they were.
      */
     volatile boolean consoleIn, goIn, goBuddy;
@@ -105,11 +105,11 @@ final class Account {
      */
     volatile boolean token;
     /**
-     * Claude Code, Codex or Pi can use a service saved in Buddy (Settings → Agents and models), with or without its
+     * Claude Code, Codex or Pi can use a service saved in Orion (Settings → Agents and models), with or without its
      * own sign-in. (For Pi, planIn says it has a provider of its own: a plan or a key it was signed in to.)
      */
     volatile boolean apiKey;
-    /** Copilot is signed in only through the GitHub CLI's login (Settings > GitHub), which it uses too: Buddy's
+    /** Copilot is signed in only through the GitHub CLI's login (Settings > GitHub), which it uses too: Orion's
      *  sign-out can't end that one. */
     volatile boolean viaGh;
     /** A failed install's own output, behind Details when detail says it in plain words ("" otherwise). */
@@ -158,12 +158,12 @@ final class Account {
         return "muse".equals(agent);
     }
 
-    /** Signs in with an API key pasted in Buddy (useKey): Mistral Vibe always, Muse Code instead of its Meta sign-in. */
+    /** Signs in with an API key pasted in Orion (useKey): Mistral Vibe always, Muse Code instead of its Meta sign-in. */
     boolean takesKey() {
         return vibe() || muse();
     }
 
-    /** Signs in to providers in its own screen (Buddy's terminal), not through Buddy: OpenCode and Pi. */
+    /** Signs in to providers in its own screen (Orion's terminal), not through Orion: OpenCode and Pi. */
     boolean connectsInTerminal() {
         return opencode() || pi();
     }
@@ -230,8 +230,8 @@ final class Account {
         return "free models".equals(plan) ? BuddyApp.str(R.string.onboarding_agent_free_models) : plan;
     }
 
-    /** OpenCode signs in to an OpenCode account and takes a Go key through Buddy: OpenCode 2 from 2.3 on, the version
-     *  whose commands (auth login --method, auth import, auth list --format json) Buddy was checked against. */
+    /** OpenCode signs in to an OpenCode account and takes a Go key through Orion: OpenCode 2 from 2.3 on, the version
+     *  whose commands (auth login --method, auth import, auth list --format json) Orion was checked against. */
     boolean signsInOpencode() {
         return opencode() && opencode2 && atLeast(version, "2.3.0");
     }
@@ -313,11 +313,11 @@ final class Account {
 
     /**
      * refresh, unless it was looked at in the last minute and nothing is under way: what a screen does each time it
-     * comes back (each look starts the agent's own program in Buddy's Linux).
+     * comes back (each look starts the agent's own program in Orion's Linux).
      */
     void refreshIfStale(Context c) {
         // (only a signed-in one waits: one signed out or not installed is looked at again each time, as the user may
-        // have just signed it in or installed it in Buddy's Linux)
+        // have just signed it in or installed it in Orion's Linux)
         boolean settled = step == Step.SIGNED_IN;
         if (settled && refreshedAt != 0 && android.os.SystemClock.elapsedRealtime() - refreshedAt < 60_000) return;
         refresh(c);
@@ -362,7 +362,7 @@ final class Account {
                         return;
                     }
                     JSONObject j = new JSONObject(out.substring(from, to + 1));
-                    // signed in = the plan, or a service saved in Buddy that it can use (or both)
+                    // signed in = the plan, or a service saved in Orion that it can use (or both)
                     // a token (in Claude Code's settings, see useToken) signs it in for chats only
                     token = j.optBoolean("loggedIn") && "oauth_token".equals(j.optString("authMethod"));
                     planIn = j.optBoolean("loggedIn") && !"api_key".equals(j.optString("authMethod")) && !token;
@@ -461,7 +461,7 @@ final class Account {
                         }
                     }
                 } else if (agy()) {
-                    // signed in = its saved Google login (a file: Buddy's Linux has no keyring)
+                    // signed in = its saved Google login (a file: Orion's Linux has no keyring)
                     String out = Linux.exec(app, "[ -x " + AGY_BIN + " ] || { echo NOTINSTALLED; exit 0; }; "
                             + "[ -s " + AGY_TOKEN + " ] && echo AGY_SIGNED; echo VER=$(" + AGY_BIN + " --version 2>/dev/null)", 60);
                     version = ver(out);
@@ -537,7 +537,7 @@ final class Account {
                 } else if (pi()) {
                     // ready once a provider is connected: a login or key in its auth.json (/login in its own screen), or a
                     // provider of the user's own in its models.json. Those are shown as the plan. Or, as for Claude Code
-                    // and Codex, with a service saved in Buddy that it can use: then its chats run on that.
+                    // and Codex, with a service saved in Orion that it can use: then its chats run on that.
                     String out = Linux.exec(app, "command -v pi >/dev/null || { echo NOTINSTALLED; exit 0; }; "
                             + "echo PI_TYPES=$(jq -r 'to_entries[] | \"\\(.key):\\(.value.type // \"\")\"' " + PI_DIR
                             + "/auth.json 2>/dev/null | paste -sd, -); "
@@ -744,7 +744,7 @@ final class Account {
         }).start();
     }
 
-    /** Installs Buddy's Linux (4 MB) if needed, then the agent: Claude Code (~230 MB) or Codex. */
+    /** Installs Orion's Linux (4 MB) if needed, then the agent: Claude Code (~230 MB) or Codex. */
     void install(Context c) {
         app = c.getApplicationContext();
         if (busy()) return;
@@ -788,7 +788,7 @@ final class Account {
                     // xAI's installer fetches one static binary (it runs on Alpine as it is) into ~/.grok/bin and links it
                     // in ~/.local/bin, but only when that folder exists already; otherwise it links in /usr/local/bin.
                     // With Grok as the first agent nothing had made ~/.local/bin yet (Claude Code's installer does), so
-                    // Buddy makes it first, and links the binary there itself should the installer not have.
+                    // Orion makes it first, and links the binary there itself should the installer not have.
                     String o = Linux.exec(app, "mkdir -p /root/.local/bin"
                             + " && curl -fsSL https://x.ai/cli/install.sh -o /tmp/grok-install.sh"
                             + " && bash /tmp/grok-install.sh 2>&1 | tail -5"
@@ -803,7 +803,7 @@ final class Account {
                     if (!o.contains("AGENT_OK")) throw new IOException(tail(o));
                 } else if (vibe()) {
                     set(Step.INSTALLING, app.getString(R.string.account_downloading, name()));
-                    // Buddy's script (linux/buddy-vibe): Vibe's glibc build on Alpine, in a folder of its own
+                    // Orion's script (linux/buddy-vibe): Vibe's glibc build on Alpine, in a folder of its own
                     String o = Linux.exec(app, "mkdir -p /root/.local/bin && /root/bin/buddy-vibe --buddy-install"
                             + " 2>&1 | tail -8 && ln -sf /root/bin/buddy-vibe " + VIBE_BIN + " && " + VIBE_BIN
                             + " --version && echo AGENT_OK", 2400);
@@ -847,7 +847,7 @@ final class Account {
     }
 
     /**
-     * Removes OpenCode (2 or 1.x) before npm installs it again. Its install hard-links the binary, and Buddy's
+     * Removes OpenCode (2 or 1.x) before npm installs it again. Its install hard-links the binary, and Orion's
      * Linux fakes hard links with symlinks (proot --link2symlink): when npm replaces an installed copy and
      * deletes the old links, the new binary goes with them ("opencode: not found"). A fresh install is fine.
      * Twice: the first rm can leave the binary behind as a hidden .l2s file (~200 MB).
@@ -856,7 +856,7 @@ final class Account {
             + " /usr/local/lib/node_modules/@opencode/.cli-* /usr/local/lib/node_modules/opencode-ai"
             + " /usr/local/bin/opencode /usr/local/bin/opencode2 2>/dev/null; done;";
 
-    /** npm also fetches OpenCode's glibc build; Buddy's Alpine only runs the musl one, so drop the other (~200 MB). */
+    /** npm also fetches OpenCode's glibc build; Orion's Alpine only runs the musl one, so drop the other (~200 MB). */
     private static final String OC_GLIBC = " rm -rf /usr/local/lib/node_modules/@opencode/cli/node_modules/@opencode/cli-linux-arm64;";
 
     private static final String AGY_BIN = "/root/.local/bin/agy";
@@ -869,9 +869,9 @@ final class Account {
     private static volatile boolean grokModelsBusy;
     private static volatile long grokModelsAt;
 
-    /** Buddy's script (linux/buddy-vibe), linked here once Mistral Vibe is installed: Vibe's own build is for glibc. */
+    /** Orion's script (linux/buddy-vibe), linked here once Mistral Vibe is installed: Vibe's own build is for glibc. */
     private static final String VIBE_BIN = "/root/.local/bin/vibe";
-    /** Where Vibe reads its API key (MISTRAL_API_KEY=…) when there's no keyring, as in Buddy's Linux. */
+    /** Where Vibe reads its API key (MISTRAL_API_KEY=…) when there's no keyring, as in Orion's Linux. */
     private static final String VIBE_ENV = "/root/.vibe/.env";
     /** The line buddy-vibe --buddy-sign-in puts above the key it got from the account's sign-in (a pasted key has none). */
     private static final String VIBE_MARK = "# buddy: signed in with a Mistral account";
@@ -919,7 +919,7 @@ final class Account {
     private static volatile boolean piModelsBusy;
     private static volatile long piModelsAt;
 
-    /** Buddy's wrapper (linux/buddy-copilot), linked here once Copilot is installed: npm's copilot doesn't run here. */
+    /** Orion's wrapper (linux/buddy-copilot), linked here once Copilot is installed: npm's copilot doesn't run here. */
     private static final String COPILOT_BIN = "/root/.local/bin/copilot";
     /** Its saved login (and its comment lines, which jq can't read); the GitHub CLI's, which it also signs in with. */
     private static final String COPILOT_CONFIG = "/root/.copilot/config.json";
@@ -934,7 +934,7 @@ final class Account {
 
     /**
      * npm's copilot is a single-file executable that fails under proot ("Node-API symbol ... has not been loaded"). Run
-     * once (any command but --version), it unpacks its JavaScript package into Copilot's cache, which Buddy's wrapper
+     * once (any command but --version), it unpacks its JavaScript package into Copilot's cache, which Orion's wrapper
      * runs on Node. Then the executable (~200 MB) and the other unpacked versions (~250 MB each) go.
      */
     private static final String COPILOT_UNPACK = " g=$(npm root -g)/@github; v=$(jq -r .version $g/copilot/package.json 2>/dev/null);"
@@ -946,7 +946,7 @@ final class Account {
             + " for d in $p/*/; do [ \"$d\" = \"$p/$v/\" ] || rm -rf \"$d\"; done;"
             + " else echo \"Copilot $v did not unpack into $p\"; fi;";
 
-    /** Copilot keeps its login in the system keychain, which Buddy's Linux hasn't got; without this setting it signs in
+    /** Copilot keeps its login in the system keychain, which Orion's Linux hasn't got; without this setting it signs in
      *  but saves nothing ("the token was not saved"). The file is the user's settings: only this one key is set. */
     private static final String COPILOT_PLAINTEXT = "f=/root/.copilot/settings.json; mkdir -p /root/.copilot;"
             + " if [ -s $f ]; then sed '/^ *\\/\\//d' $f | jq '.storeTokenPlaintext = true' > $f.new && mv $f.new $f;"
@@ -990,7 +990,7 @@ final class Account {
                             + " || npm install -g --ignore-scripts " + PI_PACKAGE + "@$v >>/tmp/npm.log 2>&1;"
                             + " tail -3 /tmp/npm.log; echo VER=$(PI_SKIP_VERSION_CHECK=1 pi --version)", 1800);
                 } else if (vibe()) {
-                    // Buddy's script brings it to PyPI's newest (Vibe's own updater runs uv, which isn't here)
+                    // Orion's script brings it to PyPI's newest (Vibe's own updater runs uv, which isn't here)
                     o = Linux.exec(app, "/root/bin/buddy-vibe --buddy-install 2>&1 | tail -3; echo VER=$(" + VIBE_BIN
                             + " --version)", 2400);
                 } else if (muse()) {
@@ -1146,7 +1146,7 @@ final class Account {
                 // nothing printed: the exit code is all there is to show why
                 if (exit != 0 && out.toString().trim().isEmpty()) out.append("exit ").append(exit);
                 if (exit == 0) {
-                    // signed in: bring Buddy back from the browser
+                    // signed in: bring Orion back from the browser
                     main.post(() -> {
                         try {
                             app.startActivity(new android.content.Intent(app, SignInActivity.class).putExtra("agent", agent)
@@ -1216,7 +1216,7 @@ final class Account {
 
     /**
      * Signs Claude Code in with a token from `claude setup-token` (issue #19): Claude Code reads it from the env part of
-     * its own settings file, in chats and in the terminal alike. It lives in Buddy's Linux, as the full sign-in's
+     * its own settings file, in chats and in the terminal alike. It lives in Orion's Linux, as the full sign-in's
      * credentials do.
      */
     void useToken(Context c, final String t) {
@@ -1240,7 +1240,7 @@ final class Account {
 
     /**
      * Signs Mistral Vibe or Muse Code in with an API key the user pasted: Vibe's goes in its own .env (as `vibe --setup`
-     * keeps it where there's no keyring), Muse's through its own `muse auth set`, into its auth.json. Both in Buddy's
+     * keeps it where there's no keyring), Muse's through its own `muse auth set`, into its auth.json. Both in Orion's
      * Linux, as the other agents' sign-ins are. The key goes in on the command's input, never on a command line.
      * done gets null when it's saved, else what went wrong (on a background thread).
      */
@@ -1293,14 +1293,14 @@ final class Account {
         }).start();
     }
 
-    /** Signs out of the plan (or the account). Services saved in Buddy stay (Settings → Agents and models). */
+    /** Signs out of the plan (or the account). Services saved in Orion stay (Settings → Agents and models). */
     void logout(Context c) {
         final Context app = c.getApplicationContext();
         new Thread(() -> {
             try {
                 if (agy()) Linux.exec(app, "rm -f " + AGY_TOKEN, 60); // agy only signs out from its own screen (/logout)
                 else if (grok()) Linux.exec(app, GROK_BIN + " logout", 60);
-                // (its own command: the key or the account's tokens go; a META_API_KEY of the user's shell isn't Buddy's)
+                // (its own command: the key or the account's tokens go; a META_API_KEY of the user's shell isn't Orion's)
                 else if (muse()) Linux.exec(app, "MUSE_NO_AUTO_UPDATE=1 " + MUSE_BIN + " logout", 60);
                 // Vibe has no sign-out command for a key: its line in Vibe's .env goes, anything else there stays
                 else if (vibe()) Linux.exec(app, "f=" + VIBE_ENV + "; [ -f $f ] && grep -v -e '^MISTRAL_API_KEY=' -e '^"
@@ -1320,7 +1320,7 @@ final class Account {
     }
 
     /**
-     * Signs OpenCode out of every OpenCode account it has (Buddy's sign-in and one added in the terminal alike: the
+     * Signs OpenCode out of every OpenCode account it has (Orion's sign-in and one added in the terminal alike: the
      * screen says so). Its Go key and other providers stay. OpenCode's own words when it didn't finish.
      */
     void logoutOpencode(Context c) {
@@ -1348,7 +1348,7 @@ final class Account {
         }).start();
     }
 
-    /** One line of at most max characters: text from outside (an organization's name) on Buddy's screens. */
+    /** One line of at most max characters: text from outside (an organization's name) on Orion's screens. */
     static String oneLine(String s, int max) {
         s = s == null ? "" : s.replaceAll("\\\\[ntr]", " ").replaceAll("[\\p{Cntrl}\\s]+", " ").trim();
         return s.length() > max ? s.substring(0, max - 1).trim() + "…" : s;
@@ -1376,7 +1376,7 @@ final class Account {
     }
 
     /** Can run notification rules? A rule's run works for someone else's message and gets no shell, files or web;
-     *  Buddy can't yet hold Antigravity to that (only its allow list is known), so its chats are for the user only. */
+     *  Orion can't yet hold Antigravity to that (only its allow list is known), so its chats are for the user only. */
     boolean runsRules() {
         return !agy();
     }

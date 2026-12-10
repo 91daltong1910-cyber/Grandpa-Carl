@@ -19,7 +19,7 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Backup and move (Settings): chats, settings, rules, pictures, skills, projects and what the agents keep of each
- * conversation, in one file in Downloads/Buddy, to restore on this phone or another. Sign-ins and API keys stay out:
+ * conversation, in one file in Downloads/Orion, to restore on this phone or another. Sign-ins and API keys stay out:
  * they're secrets, and the keys can't leave this phone's keystore anyway.
  *
  * OpenCode 2 keeps its conversations and its sign-ins (keys, an OpenCode account's tokens, the OpenCode Go key) in
@@ -29,11 +29,11 @@ import java.util.zip.ZipOutputStream;
  * goes into place. Where that can't be done, OpenCode's database stays out (backup) or stays this phone's (restore).
  */
 final class Backup {
-    /** Buddy's settings and chats (the services' list and choices stay out, as their keys do). */
+    /** Orion's settings and chats (the services' list and choices stay out, as their keys do). */
     private static final String[] PREFS = {"buddy", "buddy_sessions", "browser", "routines"};
     /** OpenCode 2's database: conversations and sign-ins in one file (see the class comment). */
     private static final String OC_DB = "root/.local/share/opencode/opencode.db";
-    /** In Buddy's Linux, what to keep (no sign-ins): projects without their builds, skills, the agents' conversations. */
+    /** In Orion's Linux, what to keep (no sign-ins): projects without their builds, skills, the agents' conversations. */
     private static final String TAR_PARTS = "root/.buddy/sessions root/.buddy/work root/.agents/skills root/.claude/projects "
             + "root/.codex/sessions "
             // Grok's, Copilot's, Antigravity's and Pi's records of each conversation: only those folders, their
@@ -46,14 +46,14 @@ final class Backup {
             + "root/.vibe/logs/session/unified root/.vibe/logs/session/plugins root/.local/share/muse/sessions";
     /** What a restore may put in place: those, and OpenCode's database (cleaned first). */
     private static final String LINUX_PARTS = TAR_PARTS + " " + OC_DB;
-    /** Where Buddy puts linux/opencode-db.js in Buddy's Linux, each time it's needed. */
+    /** Where Orion puts linux/opencode-db.js in Orion's Linux, each time it's needed. */
     private static final String OC_SCRIPT = "/root/bin/opencode-db.js";
     /** The last backup left OpenCode's database out, or the last restore kept this phone's: the screen says so. */
     static volatile boolean opencodeLeftOut;
-    /** ...and that restore found no Node in Buddy's Linux to do it with (OpenCode's install brings it). */
+    /** ...and that restore found no Node in Orion's Linux to do it with (OpenCode's install brings it). */
     static volatile boolean opencodeNoNode;
     /**
-     * Settings that never leave this phone in a backup and are never taken from one: the tokens that open Buddy's
+     * Settings that never leave this phone in a backup and are never taken from one: the tokens that open Orion's
      * phone tools and its background helper (anyone holding the file would hold them), and what belongs to this
      * phone's own set-up (its pairing, its services).
      */
@@ -63,7 +63,7 @@ final class Backup {
             "bg_restart_boot", "bg_restart_tries", "a11y_wanted", "a11y_restored_at",
             "bg_why", "bg_why_at", "bg_why_pair", // (why this phone's background mode didn't start)
             "bg_shared_power", // (how this phone's hidden screens are powered)
-            "bg_mute_repaired", // (this phone's apps an older Buddy left silent have been mended: HiddenMute.repair)
+            "bg_mute_repaired", // (this phone's apps an older Orion left silent have been mended: HiddenMute.repair)
             // what this phone's OpenCode is signed in to, and the models that brings (its sign-ins stay this phone's)
             "opencode_account", "opencode_go", "opencode_models", "opencode_free_only"));
     /**
@@ -75,7 +75,7 @@ final class Backup {
             "bg_shell", "bg_shell_ask", "agents_tap_buddy", "dev", "autonomous_default", "guard_builtin", "guard_allow",
             "ssh_server", "remote_session", "codex_remote", "mcp_servers", "ask_new_apps", "tailnet_tools", "outside_background",
             "sms_codes", // (whether sms_list shows codes in messages)
-            "bg_restart", // (Buddy switching Wireless debugging on by itself after a restart)
+            "bg_restart", // (Orion switching Wireless debugging on by itself after a restart)
             "bg_install")); // (installing apps without Android's dialog)
 
     private Backup() {
@@ -88,7 +88,7 @@ final class Backup {
         return runs.get() > 0;
     }
 
-    /** Writes the backup to Downloads/Buddy and returns its name. */
+    /** Writes the backup to Downloads/Orion and returns its name. */
     static String create(Context c) throws Exception {
         runs.incrementAndGet();
         try {
@@ -137,14 +137,14 @@ final class Backup {
                 if (!ocMade.renameTo(ocLinux)) copyFile(ocMade, ocLinux);
             } else if (oc.contains("OC_LEFT_OUT") || oc.contains("[timed out")) {
                 opencodeLeftOut = true;
-                android.util.Log.w("Buddy", "backup: OpenCode's database left out: " + oc);
+                android.util.Log.w("Orion", "backup: OpenCode's database left out: " + oc);
             }
             ocMade.delete();
         }
         File prefsDir = new File(c.getApplicationInfo().dataDir, "shared_prefs");
         try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(tmp))) {
             z.putNextEntry(new ZipEntry("buddy-backup.txt"));
-            z.write(("Buddy " + BuildInfo.VERSION + " backup\n").getBytes());
+            z.write(("Orion " + BuildInfo.VERSION + " backup\n").getBytes());
             for (String p : PREFS) {
                 File f = new File(prefsDir, p + ".xml");
                 if (!f.isFile()) continue;
@@ -172,7 +172,7 @@ final class Backup {
         }
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-        v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/Buddy");
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/Orion");
         v.put(MediaStore.MediaColumns.MIME_TYPE, "application/zip");
         Uri u = c.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
         if (u == null) throw new Exception("Couldn't write to Downloads.");
@@ -185,8 +185,8 @@ final class Backup {
     }
 
     /**
-     * Puts a backup's chats, settings and files in place of this phone's, then restarts Buddy so they're read fresh.
-     * Its Linux part needs Buddy's Linux set up first: false when it was skipped for that.
+     * Puts a backup's chats, settings and files in place of this phone's, then restarts Orion so they're read fresh.
+     * Its Linux part needs Orion's Linux set up first: false when it was skipped for that.
      */
     static boolean restore(Context c, Uri uri) throws Exception {
         runs.incrementAndGet();
@@ -229,7 +229,7 @@ final class Backup {
             if (ocLinux.isFile()) copyFile(ocLinux, ocIn);
             writeScript(c);
             // only the parts a backup holds, and nothing that reaches outside them: the archive is a file from
-            // outside, and unpacked as it is at / it could write over Buddy's own scripts. So: every name must sit
+            // outside, and unpacked as it is at / it could write over Orion's own scripts. So: every name must sit
             // under one of the parts, it is unpacked into a folder of its own first, links that end outside the
             // parts are dropped there, and only then it goes into place
             // OpenCode's archive holds its database and nothing else
@@ -272,7 +272,7 @@ final class Backup {
             if (out.contains("OC_KEPT")) {
                 opencodeLeftOut = true;
                 opencodeNoNode = out.contains("OC_NO_NODE");
-                android.util.Log.w("Buddy", "restore: OpenCode's database stayed this phone's: " + out);
+                android.util.Log.w("Orion", "restore: OpenCode's database stayed this phone's: " + out);
             }
         }
         File att = new File(staging, "files/attachments");
@@ -330,7 +330,7 @@ final class Backup {
             File f = new File(staging, "prefs/" + p + ".xml");
             if (!f.isFile()) continue;
             String xml = new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8");
-            if (p.equals("buddy")) { // Buddy's settings: the backup's, except what stays this phone's (see merge)
+            if (p.equals("buddy")) { // Orion's settings: the backup's, except what stays this phone's (see merge)
                 android.content.SharedPreferences sp = c.getSharedPreferences(p, Context.MODE_PRIVATE);
                 java.util.Map<String, Object> merged = merge(c, readPrefs(xml), sp.getAll());
                 android.content.SharedPreferences.Editor e = sp.edit().clear();
@@ -348,7 +348,7 @@ final class Backup {
         return !skipped;
     }
 
-    /** Starts Buddy again in a new process, so the restored settings and chats are what it reads. */
+    /** Starts Orion again in a new process, so the restored settings and chats are what it reads. */
     static void restart(Context c) {
         Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         android.app.PendingIntent pi = android.app.PendingIntent.getActivity(c, 0, i,
@@ -371,7 +371,7 @@ final class Backup {
             String k = e.getKey();
             if (stays(k)) continue;
             if (k.startsWith("app_safety_")) { // the stricter of the two; Trust only where this phone trusts already
-                // (an app with no setting here has the mode Buddy gives it by default: Hard for a bank or a
+                // (an app with no setting here has the mode Orion gives it by default: Hard for a bank or a
                 // messenger, which a backup's Smart must not undo)
                 Object here = mine.get(k);
                 if (here == null) here = Guard.mode(c, k.substring("app_safety_".length()), null);
@@ -405,7 +405,7 @@ final class Backup {
     /** A setting that is never taken from a backup: this phone's own value stays (or none). */
     private static boolean stays(String k) {
         return OWN.contains(k) || SAFETY.contains(k) || k.startsWith("agent_default_")
-                // where Buddy's Linux downloads from, where an agent's requests go, and who reviews its steps
+                // where Orion's Linux downloads from, where an agent's requests go, and who reviews its steps
                 || k.startsWith("mirror") || k.startsWith("api_base_") || k.startsWith("reviewer")
                 // which phone tools agents get (Settings → Tools and connections → Tools)
                 || k.startsWith("tool_on:");

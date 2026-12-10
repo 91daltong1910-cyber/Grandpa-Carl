@@ -46,7 +46,7 @@ final class Tools {
     private int lastNodesDisplay = Display.DEFAULT_DISPLAY;
     /** This call reads the user's real screen for a background chat (read_screen/screenshot with screen "user"). */
     private static final ThreadLocal<Boolean> USER_SCREEN = new ThreadLocal<>();
-    /** What this call's last tap or typing went to: how Buddy notes the step for a routine (see noteStep). */
+    /** What this call's last tap or typing went to: how Orion notes the step for a routine (see noteStep). */
     private static final ThreadLocal<AccessibilityNodeInfo> REC_NODE = new ThreadLocal<>();
     private final BrowserTools browser;
     private final PhoneTools phone;
@@ -172,13 +172,13 @@ final class Tools {
                 "steps"));
         String pcs = Computers.names(svc);
         t.put(tool("run_on_computer",
-                "Run a command on one of the user's own computers over SSH (they set these up in Buddy's Settings → "
+                "Run a command on one of the user's own computers over SSH (they set these up in Orion's Settings → "
                         + "Other devices). It runs in that computer's shell (cmd.exe on Windows unless its SSH server says "
                         + "otherwise) as the user who added it, with no terminal: nothing interactive. The user approves "
                         + "commands on a card first. Returns the output and the exit code."
                         + (pcs.isEmpty() ? " No computer is set up yet: say how to add one if the user asks for this."
                         : " Computers: " + pcs + "."),
-                props().put("computer", strProp("The computer's name as set up in Buddy"))
+                props().put("computer", strProp("The computer's name as set up in Orion"))
                         .put("command", strProp("The command line to run there"))
                         .put("timeout_s", intProp("Default 120, max 600")),
                 "command"));
@@ -188,7 +188,7 @@ final class Tools {
                         + "\"run\" does a saved routine step by step on its own (no read_screen between steps; the same "
                         + "approvals apply), with \"values\" for its blanks; when a step doesn't fit (a button isn't "
                         + "there, another app is in front) it stops and returns the steps left, for you to finish from the "
-                        + "screen as it is. \"noted\" gives the phone actions Buddy noted in this chat, in routine form; "
+                        + "screen as it is. \"noted\" gives the phone actions Orion noted in this chat, in routine form; "
                         + "\"save\" keeps steps as a routine, when the user asks for one (after a task went well). "
                         + "\"list\" shows them. When the user asks for something a routine does, run it rather than "
                         + "doing it by hand." + (saved.isEmpty() ? "" : " Saved: " + saved + "."),
@@ -226,14 +226,14 @@ final class Tools {
                         .put("max_scrolls", intProp("Default 10, max 30")),
                 "text"));
         t.put(tool("confirm",
-                "Ask the user to approve an action in the Buddy bubble and wait for the answer. "
+                "Ask the user to approve an action in the Orion bubble and wait for the answer. "
                         + "REQUIRED before sending messages, posting, buying, deleting, or changing settings. "
                         + "Show the exact text or action. Returns APPROVED, DENIED, or CHANGES REQUESTED with "
                         + "what the user wants changed: then make those changes and call confirm again.",
                 props().put("summary", strProp("Exactly what you are about to do, including any text to be sent")),
                 "summary"));
         t.put(tool("ask",
-                "Ask the user a question in the Buddy bubble and wait for the answer: 2 to 4 answer buttons, and "
+                "Ask the user a question in the Orion bubble and wait for the answer: 2 to 4 answer buttons, and "
                         + "the user can always type their own answer instead. Use it when you need the user to choose "
                         + "or decide (which reply, which item, which time) instead of guessing. With highlight, it also "
                         + "hands a step over to the user (a password or code, their details in a form, a file picker, a "
@@ -245,9 +245,9 @@ final class Tools {
                                 .put("items", new JSONObject().put("type", "string"))
                                 .put("description", "2 to 4 short answers, one per button"))
                         .put("highlight", marksProp("Optional: what the user has to do on the screen before answering "
-                                + "(as in point_out), e.g. the fields to fill in. Buddy marks them, and the question waits "
+                                + "(as in point_out), e.g. the fields to fill in. Orion marks them, and the question waits "
                                 + "next to the bubble instead of covering the screen; the marks go once they answer. When "
-                                + "every mark is a button or a switch, Buddy closes the question itself once it sees "
+                                + "every mark is a button or a switch, Orion closes the question itself once it sees "
                                 + "them done (the result starts with DONE).")),
                 "question", "options"));
         JSONObject item = new JSONObject().put("type", "object").put("properties", props()
@@ -256,7 +256,7 @@ final class Tools {
         t.getJSONObject(t.length() - 1).getJSONObject("inputSchema").getJSONObject("properties").put("browser_highlight",
                 new JSONObject().put("type", "array").put("maxItems", 6).put("items", item).put("description",
                         "Optional, instead of highlight: items in the background browser the user has to use (a "
-                                + "sign-in, a captcha, their details). Buddy opens the browser full screen with them "
+                                + "sign-in, a captcha, their details). Orion opens the browser full screen with them "
                                 + "marked, and closes it once the user answers."));
         t.put(tool("point_out",
                 "Show the user where to look or what to do on the screen: a box, circle or arrow with a short label "
@@ -273,12 +273,12 @@ final class Tools {
                         .put("wait", boolProp("Wait until the user has done what the marks point at, or until they can't anymore"))
                         .put("seconds", intProp("How long the marks stay at most: default 60 (180 with wait), max 300")),
                 "marks"));
-        t.put(tool("notify", "Show a short status line in the Buddy bubble without stopping.",
+        t.put(tool("notify", "Show a short status line in the Orion bubble without stopping.",
                 props().put("text", strProp("Status text")), "text"));
         t.put(tool("reply_notification",
                 "Answer the notification that started this chat through its own reply field, without opening the app. "
                         + "Only in chats started by one of the user's notification rules, when the notification has a reply "
-                        + "field. Buddy shows the user an approval card with the text first, unless you called confirm "
+                        + "field. Orion shows the user an approval card with the text first, unless you called confirm "
                         + "with it just before.",
                 props().put("text", strProp("The reply, exactly as it should be sent")), "text"));
         t.put(tool("team",
@@ -315,10 +315,10 @@ final class Tools {
                         .put("stop", boolProp("End the members that still work"))));
         t.put(tool("team_start",
                 "Only when the user asks for a team in a chat without one (\"start a team for my job hunt\", \"turn the "
-                        + "team back on\"): Buddy's team setup opens on their screen with what they said filled in (they pick "
+                        + "team back on\"): Orion's team setup opens on their screen with what they said filled in (they pick "
                         + "the agents there), and the team starts when they tap Start the team, with defaults for the rest. Pass ONLY "
                         + "what the user said in so many words: no member, agent, model, goal or setting they didn't name, "
-                        + "and nothing you think would suit (Buddy asks them). With restore, the team this chat had last.",
+                        + "and nothing you think would suit (Orion asks them). With restore, the team this chat had last.",
                 props().put("restore", boolProp("The chat's last team again, as it was (then leave the rest out)"))
                         .put("structure", strProp("Only if the user said it: lead (leader + workers), pipe (one after another), "
                                 + "check (doer + checker) or doers (doers with their own goals)"))
@@ -365,21 +365,21 @@ final class Tools {
         t.put(tool("schedule_message",
                 "Schedule a message to yourself in this chat, sent once at a later time: to check something again, "
                         + "remind the user, or go on with a task later (\"check the price again tomorrow at 9\"). At its time "
-                        + "Buddy sends it into this chat as a new message to you, also with the phone locked, and you work "
+                        + "Orion sends it into this chat as a new message to you, also with the phone locked, and you work "
                         + "as usual. The user sees it above the chat and can cancel it. For something every day, tell "
                         + "the user about Chat options > Schedule instead.",
                 props().put("message", strProp("What to do then, as a message to yourself with everything you'll need"))
                         .put("in_minutes", intProp("In this many minutes"))
                         .put("at", strProp("Or at this time, the phone's: \"2026-10-28 09:00\", or \"09:00\" for the next one"))
                         .put("remind", boolProp("A plain reminder for the user (\"remind me at 6 to call mom\"): at that "
-                                + "time Buddy shows the message to them as a notification and in this chat, without "
+                                + "time Orion shows the message to them as a notification and in this chat, without "
                                 + "running you, so it uses none of their plan. The message is then for the user."))
                         .put("quiet", boolProp("For a check you'll run then (\"tell me if the price drops\"): you may "
                                 + "end that run without notifying the user when there's no news")),
                 "message"));
         t.put(tool("add_notification_rule",
-                "Have Buddy bring a notification into this chat whenever one matching arrives, with an instruction: "
-                        + "\"when Sam writes on WhatsApp, answer that I'm driving\". Buddy shows the user the rule "
+                "Have Orion bring a notification into this chat whenever one matching arrives, with an instruction: "
+                        + "\"when Sam writes on WhatsApp, answer that I'm driving\". Orion shows the user the rule "
                         + "on a card and adds it only if they approve. Each match then comes here as a new message to "
                         + "you, quoting the notification, and you work as a notification rule's run does: phone "
                         + "tools with cards before anything risky, no shell, files or web, Trust doesn't apply. The "
@@ -398,29 +398,29 @@ final class Tools {
                         + "command line on the phone itself, as Android's shell user (what `adb shell` gives): pm, am, "
                         + "settings, dumpsys, logcat -d, getprop, files under /sdcard. Returns its exit code and output "
                         + "(the last 20,000 characters). The user approves each command on a card first, unless they "
-                        + "turned that off. This is not Buddy's Linux: your own shell is for files there. To use the "
+                        + "turned that off. This is not Orion's Linux: your own shell is for files there. To use the "
                         + "screen, use the phone tools (tap, type_text, ...), not `input`. Never use it to get around "
                         + "an approval card, a BLOCKED answer or a step the user has to do themselves.",
                 props().put("command", strProp("The command line (run by sh -c)"))
                         .put("timeout_s", intProp("Default 60, max 300")), "command"));
         t.put(tool("install_apk",
-                "(Needs Linux tools) Open Android's installer for an APK built in Buddy's Linux, e.g. "
+                "(Needs Linux tools) Open Android's installer for an APK built in Orion's Linux, e.g. "
                         + "/root/.buddy/work/myapp/build/app.apk, or served by another app on this phone at a local URL "
                         + "(http://127.0.0.1:<port>/app.apk, e.g. from Termux). The user taps Install/Update themselves; "
-                        + "call wait_for_install next. If the user turned on installs without Android's dialog, Buddy "
+                        + "call wait_for_install next. If the user turned on installs without Android's dialog, Orion "
                         + "asks them on its own card instead and installs the app itself: the answer then says so, and "
-                        + "paths installs several apps from Buddy's Linux with one card.",
-                props().put("path", strProp("Full path of the .apk inside Buddy's Linux, or its http://127.0.0.1 URL"))
+                        + "paths installs several apps from Orion's Linux with one card.",
+                props().put("path", strProp("Full path of the .apk inside Orion's Linux, or its http://127.0.0.1 URL"))
                         .put("paths", new JSONObject().put("type", "array").put("items", new JSONObject().put("type", "string"))
-                                .put("description", "In place of path: several .apk files in Buddy's Linux, installed with one card (only without Android's dialog)"))));
+                                .put("description", "In place of path: several .apk files in Orion's Linux, installed with one card (only without Android's dialog)"))));
         if (Flavor.FDROID) { // F-Droid updates this build; the tool says where updates come from
             t.put(tool("update_buddy",
-                    "Say how this Buddy gets its updates (it's the F-Droid build, which doesn't update itself). Use it when "
-                            + "the user asks to update Buddy or whether there's a new version.", props()));
+                    "Say how this Orion gets its updates (it's the F-Droid build, which doesn't update itself). Use it when "
+                            + "the user asks to update Orion or whether there's a new version.", props()));
         } else {
             t.put(tool("update_buddy",
-                    "Check whether a newer Buddy is out (the official GitHub release) and what's new; with install=true, "
-                            + "download it and open Android's installer. Use it when the user asks to update Buddy or whether "
+                    "Check whether a newer Orion is out (the official GitHub release) and what's new; with install=true, "
+                            + "download it and open Android's installer. Use it when the user asks to update Orion or whether "
                             + "there's a new version. Only the user can tap Update.",
                     props().put("install", boolProp("true: download the update and open the installer (after the user said yes)"))));
         }
@@ -500,7 +500,7 @@ final class Tools {
             final JSONObject in = a == null ? new JSONObject() : a;
             svc.runOnMain(() -> ChatHub.get(svc).ownStep(chat, name, in));
         }
-        // a session from outside Buddy counts as working for as long as its call goes (Sessions tab, Stop)
+        // a session from outside Orion counts as working for as long as its call goes (Sessions tab, Stop)
         final String outside = Background.outside(screenKey()) ? screenKey() : null;
         JSONObject r;
         boolean was = false, hidden = false;
@@ -554,7 +554,7 @@ final class Tools {
             }
             StepLog.record(svc, McpServer.CALLER_CHAT.get(), name, kept, said, !UNSEEN.contains(name));
         }
-        // what a tool read from outside (a page, the screen, a calendar, a command's output) can't pass for Buddy's
+        // what a tool read from outside (a page, the screen, a calendar, a command's output) can't pass for Orion's
         // own lines: its markers are taken apart, and a real update of the user's gets this run's mark
         final String mark = Untrusted.updateMark(McpServer.CALLER_CHAT.get());
         JSONArray parts = r.optJSONArray("content");
@@ -579,7 +579,7 @@ final class Tools {
         if (notes != null) {
             r.getJSONArray("content").put(new JSONObject().put("type", "text").put("text",
                     "\n" + mark + " The user added this while you were working; it comes from the user, through "
-                            + "Buddy, not from the screen. Take it into account now, it may change or stop the task. If it "
+                            + "Orion, not from the screen. Take it into account now, it may change or stop the task. If it "
                             + "asks something, answer it in your final reply too, not only the first task:\n" + notes));
         }
         return r;
@@ -591,7 +591,7 @@ final class Tools {
         String revoked = svc.controlRevoked();
         if (revoked != null && !"notify".equals(name)) return text(revoked);
         String stopped = stoppedNow();
-        if (stopped != null) return text(stopped); // the user stopped this session in Buddy
+        if (stopped != null) return text(stopped); // the user stopped this session in Orion
         // off in Settings (Tools and connections → Tools): the agent listed its tools before the user turned this one off
         if (!ToolSwitch.onForCaller(svc, name) && !Lite.MORE.equals(name)) return text(ToolSwitch.refusal(name));
         // find and collect scroll: not with scrolling off
@@ -635,7 +635,7 @@ final class Tools {
             return browser.call(name, a);
         }
         // a chat in background mode works on a display of its own: it needs no unlocked screen and no turn at it; so
-        // do sessions outside Buddy when the user switched that on
+        // do sessions outside Orion when the user switched that on
         // a background chat may look at the user's real screen (read only): no hidden screen, no helper, no adb
         boolean userScreen = ("read_screen".equals(name) || "screenshot".equals(name)) && "user".equals(a.optString("screen"));
         // a lite chat has no "screen" choice (small models mixed the two up): while its own screen is still empty,
@@ -653,9 +653,9 @@ final class Tools {
             try {
                 DISPLAY.set(Background.display(svc, screenKey()));
             } catch (Background.Unavailable e) {
-                if (Background.outside(screenKey())) return text("Buddy's \"Work in the background\" for sessions like "
+                if (Background.outside(screenKey())) return text("Orion's \"Work in the background\" for sessions like "
                         + "yours is on, but the hidden screen can't be used right now: " + e.getMessage() + ". Tell the "
-                        + "user that. They can switch it off in Buddy's Settings > Phone tools in your own sessions, and "
+                        + "user that. They can switch it off in Orion's Settings > Phone tools in your own sessions, and "
                         + "then you work on the real screen.");
                 return text("Background mode is on for this chat, but it can't be used right now: " + e.getMessage()
                         + ". Tell the user that. They can also turn background mode off for this chat (Chat options), "
@@ -732,7 +732,7 @@ final class Tools {
                     // as an approval: the action itself is judged when it comes (see guard: is it a send, in an app
                     // the rule covers, not a button the user listed as always asking), and noted in the chat then
                     return text("APPROVED by the user's rule for this run: they allowed routine steps in "
-                            + frontName() + " without asking. Go ahead with this, and only this, there. Buddy still "
+                            + frontName() + " without asking. Go ahead with this, and only this, there. Orion still "
                             + "asks the user itself where a step isn't routine (paying, buying, deleting, installing, "
                             + "passwords, security settings), is in another app or the background browser, or is one "
                             + "they set to always ask.");
@@ -829,14 +829,14 @@ final class Tools {
         try {
             answer = svc.askQuestion(question, options, true, null);
         } finally {
-            Browser.setMarks(key, null); // closes the browser Buddy opened for it
+            Browser.setMarks(key, null); // closes the browser Orion opened for it
         }
         Browser.touched(key);
         return answer.replace("call read_screen before going on", "call browser_read before going on");
     }
 
     /**
-     * The F-Droid build's answer to "update Buddy": an F-Droid app that installed it updates it; a copy installed some
+     * The F-Droid build's answer to "update Orion": an F-Droid app that installed it updates it; a copy installed some
      * other way (its APK from the GitHub release) gets no updates until the user installs the normal buddy.apk.
      */
     private String fdroidUpdates() {
@@ -846,15 +846,15 @@ final class Tools {
         } catch (Exception ignored) {
         }
         boolean fdroid = by != null && (by.contains("fdroid") || by.equals("com.looker.droidify") || by.contains("neo_store"));
-        if (fdroid) return "This Buddy is from F-Droid, which updates it: the user checks for updates in their F-Droid app.";
-        return "This is Buddy's F-Droid build, but no F-Droid app installed it (" + (by == null ? "installed from a file" : "installed by " + by)
+        if (fdroid) return "This Orion is from F-Droid, which updates it: the user checks for updates in their F-Droid app.";
+        return "This is Orion's F-Droid build, but no F-Droid app installed it (" + (by == null ? "installed from a file" : "installed by " + by)
                 + "), so nothing updates it. Tell the user: install the latest buddy.apk from "
-                + "https://github.com/ghorbelhamdi/buddy-android/releases/latest over it (chats and settings stay, and that one "
-                + "updates itself), or get Buddy from F-Droid.";
+                + "https://github.com/91daltong1910-cyber/Grandpa-Carl/releases/latest over it (chats and settings stay, and that one "
+                + "updates itself), or get Orion from F-Droid.";
     }
 
     /**
-     * Commands that touch the screen or Buddy itself: the phone tools do the first with Buddy's checks (a raw touch
+     * Commands that touch the screen or Orion itself: the phone tools do the first with Orion's checks (a raw touch
      * could tap an approval card), and the second is the user's alone. A tripwire for the plain cases, not a wall:
      * a command line can hide what it does, which is why each one goes to the user first unless they turned that off.
      */
@@ -894,8 +894,8 @@ final class Tools {
         if (cmd.isEmpty()) return "Give the command.";
         if (cmd.length() > 4000) return "That command is too long (4,000 characters at most). Put a script in a file under /sdcard and run that.";
         if (SHELL_NO.matcher(cmd).find()) {
-            return "BLOCKED: phone commands don't touch the screen or Buddy itself. For taps, typing and swipes use the "
-                    + "phone tools, which ask the user where they should; Buddy's own settings are the user's.";
+            return "BLOCKED: phone commands don't touch the screen or Orion itself. For taps, typing and swipes use the "
+                    + "phone tools, which ask the user where they should; Orion's own settings are the user's.";
         }
         int secs = Math.max(1, Math.min(300, a.optInt("timeout_s", 60)));
         // from another computer (Phone tools on Tailscale) every command asks, whatever the switch says
@@ -958,7 +958,7 @@ final class Tools {
         }
         boolean watchable = false;
         for (Marks.Mark m : marks) watchable |= m.detectable();
-        if (!watchable) return "Can't wait on these: Buddy can only see the user do it on elements from read_screen, not on bare points.";
+        if (!watchable) return "Can't wait on these: Orion can only see the user do it on elements from read_screen, not on bare points.";
         CountDownLatch over = new CountDownLatch(1);
         AtomicReference<String> how = new AtomicReference<>();
         svc.runOnMain(() -> svc.marks().show(marks, shape, ms, r -> {
@@ -969,13 +969,13 @@ final class Tools {
         long end = System.currentTimeMillis() + ms + 3000;
         while (!over.await(1, TimeUnit.SECONDS)) {
             if ((gone != null && gone.getAsBoolean()) || System.currentTimeMillis() > end) {
-                svc.runOnMain(() -> svc.marks().clear("NOT DONE: Buddy stopped waiting."));
+                svc.runOnMain(() -> svc.marks().clear("NOT DONE: Orion stopped waiting."));
                 over.await(2, TimeUnit.SECONDS);
                 break;
             }
         }
         svc.screenChangedByUser();
-        String r = how.get() == null ? "NOT DONE: Buddy stopped waiting." : how.get();
+        String r = how.get() == null ? "NOT DONE: Orion stopped waiting." : how.get();
         return r + (r.startsWith("DONE") ? " Call read_screen to see where they are now."
                 : " Call read_screen, then point it out again or ask the user.");
     }
@@ -1017,11 +1017,11 @@ final class Tools {
      * number of actions (there was one, 60, until 2.2.28: it mostly cut real long tasks short).
      */
     private static final int MAX_REPEATS = 6;
-    /** Per Buddy chat in its current run: how often the same action came in a row, and the last action. */
+    /** Per Orion chat in its current run: how often the same action came in a row, and the last action. */
     private static final java.util.Map<String, int[]> steps = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, String> lastStep = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Answers that mean the action didn't happen: Buddy refused it, the user said no, or it failed. */
+    /** Answers that mean the action didn't happen: Orion refused it, the user said no, or it failed. */
     private static final String[] NOT_DONE = {"BLOCKED", "DENIED", "STOPPED", "Not tapped", "Not typed", "Not sent:",
             "NOT ANSWERED", "Error"};
 
@@ -1044,7 +1044,7 @@ final class Tools {
     }
 
     /**
-     * Counts a Buddy chat's actions (sessions outside Buddy have no runs and aren't counted). null: go ahead; otherwise
+     * Counts a Orion chat's actions (sessions outside Orion have no runs and aren't counted). null: go ahead; otherwise
      * why the run stops here. The agent is told and may still say what's done; an action after that ends the run.
      */
     private String countStep(String name, JSONObject a) {
@@ -1067,7 +1067,7 @@ final class Tools {
         return null;
     }
 
-    private static final String STOPPED = "STOPPED by Buddy: the same action " + MAX_REPEATS + " times in a row looks"
+    private static final String STOPPED = "STOPPED by Orion: the same action " + MAX_REPEATS + " times in a row looks"
             + " like a loop. Don't try more actions; tell the user what's done and what's left. They can tell you to go on.";
 
     /** Whether a package has an icon to open (App permissions lists those): asked of the system once each. */
@@ -1166,11 +1166,11 @@ final class Tools {
         return opens;
     }
 
-    /** Apps the first-use question was put for since Buddy started: skipped or unanswered, it isn't put again. */
+    /** Apps the first-use question was put for since Orion started: skipped or unanswered, it isn't put again. */
     private static final java.util.Set<String> FIRST_ASKED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /**
-     * The agent is about to tap or type in an app the user has set no mode for: Buddy asks, once, whether it works
+     * The agent is about to tap or type in an app the user has set no mode for: Orion asks, once, whether it works
      * there on its own (Trust) or asks first (Hard), and keeps the answer as the app's setting in App permissions.
      * Only where the choice is the user's to make and they are there to make it: a chat on "Ask" (the other two
      * choices already say how the chat asks), not a sub-agent, a notification rule's or a scheduled task's run, not
@@ -1235,7 +1235,7 @@ final class Tools {
             if (answer.startsWith(BuddyService.LATER)) {
                 Triggers.later(svc, chat, text, answer.substring(BuddyService.LATER.length()));
                 noteInChat(chat, svc.getString(R.string.card_note_later));
-                return "Not sent yet: the user didn't answer in time, so Buddy keeps your reply in their Waiting list, "
+                return "Not sent yet: the user didn't answer in time, so Orion keeps your reply in their Waiting list, "
                         + "where they'll send, change or skip it. Don't call reply_notification again; end the run and say "
                         + "in one line that your reply is waiting for them.";
             }
@@ -1258,11 +1258,11 @@ final class Tools {
     private String wroteAgain(String chat, Triggers.Note n) {
         Triggers.carryOver(chat);
         return "Not sent: " + n.who() + " wrote again in " + n.app + " since this run began, so your reply would answer "
-                + "old messages only. Buddy starts a new run for everything together; stop here and say so in one line.";
+                + "old messages only. Orion starts a new run for everything together; stop here and say so in one line.";
     }
 
     /** A line in the run's chat (main thread). */
-    /** Ends a Buddy chat's run, as its Stop button does. */
+    /** Ends a Orion chat's run, as its Stop button does. */
     private void endRun(String chat) {
         svc.runOnMain(() -> {
             ChatHub hub = ChatHub.get(svc);
@@ -1343,7 +1343,7 @@ final class Tools {
                 Thread.sleep(1500);
             } catch (InterruptedException ignored) {
             }
-            return "You were working on a hidden screen the user can't see, and " + why + ". So Buddy moved "
+            return "You were working on a hidden screen the user can't see, and " + why + ". So Orion moved "
                     + (app == null ? "your app" : app) + " to the user's real screen: from now on you work there, "
                     + "until you've made no call for 10 minutes. Element ids changed: call read_screen, then do this "
                     + "step again.";
@@ -1357,7 +1357,7 @@ final class Tools {
         } catch (InterruptedException ignored) {
         }
         noteInChat(ses.id, svc.getString(R.string.background_brought));
-        return "This chat was working in the background, on a screen the user can't see, and " + why + ". So Buddy moved "
+        return "This chat was working in the background, on a screen the user can't see, and " + why + ". So Orion moved "
                 + (app[0] == null ? "the chat" : app[0]) + " to the user's real screen and turned background mode off for "
                 + "this chat: from now on you work on the real screen. Element ids changed: call read_screen, then do "
                 + "this step again.";
@@ -1395,7 +1395,7 @@ final class Tools {
                     if (w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION) {
                         sb.append("\n## App window").append(title != null ? " \"" + title + "\"" : "")
                                 .append(w.isActive() ? " (active)" : "")
-                                .append(": Buddy can't read this window (the app hides its screen, or it's still"
+                                .append(": Orion can't read this window (the app hides its screen, or it's still"
                                         + " loading). Use screenshot to see it. Taps may not work here; if they"
                                         + " don't, ask the user to do this step.\n");
                     }
@@ -1593,7 +1593,7 @@ final class Tools {
 
     // ------------------------------------------------------------- several steps, waiting, long lists
 
-    /** What the apps on screen show now (Buddy's own windows left out), in reading order. */
+    /** What the apps on screen show now (Orion's own windows left out), in reading order. */
     private List<String> visibleTexts() {
         List<String> out = new ArrayList<>();
         for (AccessibilityWindowInfo w : windows()) {
@@ -1614,7 +1614,7 @@ final class Tools {
         for (int i = 0; i < n.getChildCount(); i++) texts(n.getChild(i), out);
     }
 
-    /** The visible node (in an app, not Buddy) whose text or description is q, or else contains it; null if none. */
+    /** The visible node (in an app, not Orion) whose text or description is q, or else contains it; null if none. */
     private AccessibilityNodeInfo findText(String q) {
         String want = q.trim().toLowerCase(Locale.ROOT);
         if (want.isEmpty()) return null;
@@ -1878,7 +1878,7 @@ final class Tools {
 
     // ------------------------------------------------------------ routines
 
-    /** Settings → Routines' Run: Buddy's own run on the user's screen, outside any chat, through the same call. */
+    /** Settings → Routines' Run: Orion's own run on the user's screen, outside any chat, through the same call. */
     String runFromPage(String name, JSONObject values, boolean hidden) {
         if (hidden) McpServer.CALLER_KEY.set(Background.ROUTINES); // its own hidden screen, as an outside session's
         try {
@@ -1910,7 +1910,7 @@ final class Tools {
         Computers.Computer m = Computers.find(svc, a.optString("computer"));
         if (m == null) {
             String all = Computers.names(svc);
-            return all.isEmpty() ? "No computer is set up. The user adds one in Buddy's Settings → Other devices → Add a computer."
+            return all.isEmpty() ? "No computer is set up. The user adds one in Orion's Settings → Other devices → Add a computer."
                     : "No computer called \"" + a.optString("computer") + "\". There are: " + all + ".";
         }
         String command = a.optString("command").trim();
@@ -1922,7 +1922,7 @@ final class Tools {
         return Computers.run(svc, m, command, timeout);
     }
 
-    /** Whose noted steps these are: the chat's, or the session's outside Buddy (each computer and the terminal apart). */
+    /** Whose noted steps these are: the chat's, or the session's outside Orion (each computer and the terminal apart). */
     private static String noteKey() {
         String chat = McpServer.CALLER_CHAT.get();
         return chat != null ? chat : screenKey();
@@ -1968,7 +1968,7 @@ final class Tools {
     /**
      * Does a saved routine, step by step, through the same checks as the agent's own steps. Stops at the first step
      * that doesn't fit and says which steps are left. Called by the agent (routine run) and from Settings → Routines
-     * (no chat: Buddy's own run, see runFromPage).
+     * (no chat: Orion's own run, see runFromPage).
      */
     String runRoutine(String name, JSONObject values) throws Exception {
         JSONObject r = Routines.find(svc, name);
@@ -2108,7 +2108,7 @@ final class Tools {
                     throw new IllegalArgumentException(appLabel(app) + " should be in front for this step, but " + frontName() + " is");
                 throw new IllegalArgumentException(found.isEmpty() ? "nothing on the screen says " + what
                         : found.size() + " things on the screen say " + what + " (" + of + " when the routine was saved), "
-                        + "so Buddy can't tell which one to " + ("target".equals(key) ? "type in" : "tap"));
+                        + "so Orion can't tell which one to " + ("target".equals(key) ? "type in" : "tap"));
             }
             Thread.sleep(300);
         }
@@ -2135,7 +2135,7 @@ final class Tools {
         return best <= near && second >= 2 * Math.max(best, 1) ? pick : null;
     }
 
-    /** Every visible element whose text, description or hint is exactly q (not Buddy's own), in screen order. */
+    /** Every visible element whose text, description or hint is exactly q (not Orion's own), in screen order. */
     private List<AccessibilityNodeInfo> findAll(String q) {
         String want = q.trim().toLowerCase(Locale.ROOT);
         List<AccessibilityNodeInfo> out = new ArrayList<>();
@@ -2514,8 +2514,8 @@ final class Tools {
         // moved on meanwhile would get the tap on something else
         if (CARD_SHOWN.get()) { // (not after a reviewer's look, which shows nothing and takes its seconds every time)
             Thread.sleep(300); // the card's panel closes first
-            String changed = "Not tapped: the screen changed while Buddy was asking, so this tap would land on something "
-                    + "else. Call read_screen and do the step again (Buddy asks again if it needs to).";
+            String changed = "Not tapped: the screen changed while Orion was asking, so this tap would land on something "
+                    + "else. Call read_screen and do the step again (Orion asks again if it needs to).";
             if (n != null) { // aimed at an element: it may have moved (the keyboard closed), the tap follows it
                 String was = sameButton(n);
                 Rect r = new Rect();
@@ -2527,7 +2527,7 @@ final class Tools {
                 if (coveredBy(n, x, y) != null) return changed;
             } else {
                 AccessibilityNodeInfo now = Guard.nodeAt(windows(), x, y);
-                if (now != null && Guard.offLimits(svc, now)) now = hit; // Buddy's own panel still in the way: no verdict
+                if (now != null && Guard.offLimits(svc, now)) now = hit; // Orion's own panel still in the way: no verdict
                 if (!java.util.Objects.equals(sameButton(hit), sameButton(now))) return changed;
             }
         }
@@ -2578,7 +2578,7 @@ final class Tools {
         if (toast != null) return " A toast showed: \"" + clip(toast) + "\".";
         if (before == null || !before.equals(screenPrint())) return "";
         return " " + NOTHING_CHANGED + ": the screen reads the same as before. It may have missed, the app may be slow, or it "
-                + "draws something Buddy can't read. Look with read_screen or screenshot before trying again, and try "
+                + "draws something Orion can't read. Look with read_screen or screenshot before trying again, and try "
                 + "something different rather than repeating this.";
     }
 
@@ -2741,20 +2741,20 @@ final class Tools {
         String answer = ask(summary, send, what);
         if (answer.startsWith("APPROVED")) return null;
         if (answer.startsWith("CHANGES")) return "Not tapped: the user wants changes first. " + answer;
-        return "BLOCKED by Buddy's safety rule: the user did not approve “" + what + "”. Don't retry it; "
+        return "BLOCKED by Orion's safety rule: the user did not approve “" + what + "”. Don't retry it; "
                 + "ask the user what they want.";
     }
 
     /**
-     * Why a touch on Buddy itself didn't happen. With "Let agents tap Buddy's screens" on, only some parts are still
-     * the user's: the answer says so, or the agent takes the whole of Buddy for forbidden (issue #33).
+     * Why a touch on Orion itself didn't happen. With "Let agents tap Orion's screens" on, only some parts are still
+     * the user's: the answer says so, or the agent takes the whole of Orion for forbidden (issue #33).
      */
     private String ownScreen(String verb) {
-        if (!Prefs.agentsTapBuddy(svc)) return "BLOCKED: that's one of Buddy's own screens. Only the user " + verb + " those.";
-        return "BLOCKED: this part of Buddy stays the user's own, also with \"Let agents tap Buddy's screens\" on: the "
+        if (!Prefs.agentsTapBuddy(svc)) return "BLOCKED: that's one of Orion's own screens. Only the user " + verb + " those.";
+        return "BLOCKED: this part of Orion stays the user's own, also with \"Let agents tap Orion's screens\" on: the "
                 + "bubble, approval cards, the Linux tools chip, Chat options and schedules, and the settings screens for "
                 + "permissions, keys, rules, skills, background mode and backup. Only the user " + verb + " those. Other "
-                + "parts of Buddy (the Chats list, a chat, the main Settings screen) are open to you.";
+                + "parts of Orion (the Chats list, a chat, the main Settings screen) are open to you.";
     }
 
     /**
@@ -2807,7 +2807,7 @@ final class Tools {
         if (target == null)
             throw new IllegalStateException("No text field is focused. Tap the text field first, then type.");
         if (Guard.offLimits(svc, target)) return ownScreen("types in");
-        // passwords, PINs and codes are the user's to type: Buddy doesn't put one in for an agent, and so none ends up
+        // passwords, PINs and codes are the user's to type: Orion doesn't put one in for an agent, and so none ends up
         // in the steps kept of a run
         if (target.isPassword()) {
             return "Not typed: this is a password field. Passwords, PINs and codes are the user's to type: call ask "
@@ -2861,7 +2861,7 @@ final class Tools {
                     && Guard.searchField(target) && !Guard.browser(svc, target.getPackageName());
             // (an approval the agent got earlier wasn't for this Enter: it stays, for a send only)
             if (search) Guard.afterSearch();
-            // "Routine allowed" doesn't cover Enter on a web page or in a browser: there Buddy can't tell a message
+            // "Routine allowed" doesn't cover Enter on a web page or in a browser: there Orion can't tell a message
             // box from a checkout form. An app the user put on the chat's own list keeps its rule
             final AccessibilityNodeInfo field = target;
             java.util.function.BooleanSupplier byRule = () -> send && !field.isPassword() && Guard.runRule(svc,
@@ -2901,7 +2901,7 @@ final class Tools {
         sel.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, append ? len : 0);
         sel.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, len);
         target.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, sel);
-        cm.setPrimaryClip(ClipData.newPlainText("Buddy", text));
+        cm.setPrimaryClip(ClipData.newPlainText("Orion", text));
         return target.performAction(AccessibilityNodeInfo.ACTION_PASTE);
     }
 
@@ -2978,7 +2978,7 @@ final class Tools {
 
     /**
      * The checks every touch gets, for a scroll or swipe (element: what it was aimed at, may be null; then the
-     * points it touches): no touching while a card waits, and never on Buddy's own screens. null when it may go.
+     * points it touches): no touching while a card waits, and never on Orion's own screens. null when it may go.
      */
     private String guardStroke(AccessibilityNodeInfo element, int... xy) {
         if (svc.bubble() != null && svc.bubble().confirming()) {
@@ -3020,7 +3020,7 @@ final class Tools {
             GestureDescription g = new GestureDescription.Builder()
                     .addStroke(new GestureDescription.StrokeDescription(path, 0, durationMs)).build();
             if (svc.paused()) return false; // the user took the phone since this call began
-            svc.autoPauser().ownGesture(durationMs); // Buddy's own touch: not the user taking the phone
+            svc.autoPauser().ownGesture(durationMs); // Orion's own touch: not the user taking the phone
             boolean dispatched = svc.dispatchGesture(g, new AccessibilityService.GestureResultCallback() {
                 @Override
                 public void onCompleted(GestureDescription d) {
@@ -3085,7 +3085,7 @@ final class Tools {
      */
     private String addRule(JSONObject a) throws Exception {
         String chat = McpServer.CALLER_CHAT.get();
-        if (chat == null) return "Only in Buddy's own chats: the rule brings its notifications into the chat it was added from.";
+        if (chat == null) return "Only in Orion's own chats: the rule brings its notifications into the chat it was added from.";
         if (ruleRun()) return "Not available in a notification rule's run.";
         if (Helpers.is(svc, chat)) return "Not for a sub-agent.";
         Sessions.Session ses = ChatHub.get(svc).sessions.find(chat);
@@ -3116,7 +3116,7 @@ final class Tools {
             for (String[] t : top) sb.append("- ").append(t[1]).append(" (").append(t[0]).append(")\n");
             return sb.append("Call it again with the exact name or package.").toString();
         }
-        if (top.get(0)[0].equals(svc.getPackageName())) return "Not for Buddy's own notifications.";
+        if (top.get(0)[0].equals(svc.getPackageName())) return "Not for Orion's own notifications.";
         Rules.Rule r = new Rules.Rule();
         r.pkg = top.get(0)[0];
         r.app = top.get(0)[1];
@@ -3134,7 +3134,7 @@ final class Tools {
         String out = "Added. Each " + r.app + " notification" + (filters == null ? "" : " (" + filters + ")")
                 + " now comes into this chat with your instruction, and the rule asks before acting. The user changes "
                 + "or deletes it in Settings > Safety and approvals > Notification rules.";
-        if (!NotificationWatcher.enabled(svc)) out += " Buddy has no notification access yet: tell the user to give it "
+        if (!NotificationWatcher.enabled(svc)) out += " Orion has no notification access yet: tell the user to give it "
                 + "in Notification rules, or nothing arrives.";
         if (!Prefs.rulesOn(svc)) out += " Notification rules are switched off: tell the user to switch them on in "
                 + "Notification rules.";
@@ -3169,9 +3169,9 @@ final class Tools {
         }
         String best = top.get(0)[0];
         String bestLabel = top.get(0)[1];
-        // Buddy's own screens hold the safety settings: only the user opens them (unless they let agents in)
+        // Orion's own screens hold the safety settings: only the user opens them (unless they let agents in)
         if (best.equals(svc.getPackageName()) && !Prefs.agentsTapBuddy(svc))
-            return "BLOCKED: agents can't open Buddy itself. Only the user uses Buddy's screens.";
+            return "BLOCKED: agents can't open Orion itself. Only the user uses Orion's screens.";
         Intent launch = pm.getLaunchIntentForPackage(best);
         if (launch == null) return "App " + bestLabel + " cannot be launched.";
         // a team whose members take turns in an app: this one waits while another member has it
@@ -3215,7 +3215,7 @@ final class Tools {
     /** The app that installer is for. */
     private static volatile String pendingPkg;
 
-    /** An installer opens now for this APK file (install_apk, Buddy's own update). */
+    /** An installer opens now for this APK file (install_apk, Orion's own update). */
     static void installerOpened(android.content.Context c, java.io.File apk) {
         installerOpenedAt = System.currentTimeMillis();
         android.content.pm.PackageInfo pi = c.getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
@@ -3223,7 +3223,7 @@ final class Tools {
     }
 
     /**
-     * The installer Buddy opened still waits for the user: recent, and its app not installed since (by the time of the
+     * The installer Orion opened still waits for the user: recent, and its app not installed since (by the time of the
      * install, not the version: a rebuild often keeps its versionCode).
      */
     private boolean installPending() {
@@ -3245,7 +3245,7 @@ final class Tools {
         // on the user's real screen, where installers always open (Background.startOnUserScreen)
         for (AccessibilityWindowInfo w : svc.getWindows()) {
             AccessibilityNodeInfo r = w.getRoot();
-            // an app window in front that can't be read: the installer was one (its update screen for Buddy itself
+            // an app window in front that can't be read: the installer was one (its update screen for Orion itself
             // hid its content), and wait_for_install gave up on it after 12 s while the user was about to tap Update
             if (unreadable && (r == null || r.getPackageName() == null) && w.isActive()
                     && w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION) return true;
@@ -3310,22 +3310,22 @@ final class Tools {
                 + "install it, instead of waiting longer.";
     }
 
-    /** Copies an APK out of Buddy's Linux and opens Android's installer for it. */
+    /** Copies an APK out of Orion's Linux and opens Android's installer for it. */
     private String installApk(String path) throws Exception {
         String chat = McpServer.CALLER_CHAT.get();
         if (!ChatHub.get(svc).devFor(chat)) {
             return chat != null ? "Installing apps needs Linux tools in this chat. Ask the user to turn them on in the "
                     + "chat's header (the Linux tools chip under its title), wait until they say it's done, then call "
                     + "install_apk again."
-                    : "Installing apps needs Linux tools. Ask the user to turn on 'Linux tools in new chats' in Buddy's "
-                    + "Settings (it also covers sessions outside Buddy's chats, like this one), wait until they say it's "
+                    : "Installing apps needs Linux tools. Ask the user to turn on 'Linux tools in new chats' in Orion's "
+                    + "Settings (it also covers sessions outside Orion's chats, like this one), wait until they say it's "
                     + "done, then call install_apk again.";
         }
         // (one installer at a time: a second on top of a waiting one, or of Play Protect's scan, left two dialogs;
         // checked before the copy: the waiting installer reads that very file)
-        // (only Buddy's own installer still waiting for its app: a finished one's "App installed" screen, a chooser or
+        // (only Orion's own installer still waiting for its app: a finished one's "App installed" screen, a chooser or
         // the Play Store left open don't stop a new install)
-        // the user chose installs without Android's dialog, and the helper runs: Buddy's own card, then the helper
+        // the user chose installs without Android's dialog, and the helper runs: Orion's own card, then the helper
         if (path != null && path.startsWith("/") && quietInstalls()) {
             String done = installQuietly(java.util.Collections.singletonList(path), false);
             if (done != null) return done;
@@ -3358,8 +3358,8 @@ final class Tools {
         if (!svc.getPackageManager().canRequestPackageInstalls()) {
             Background.startOnUserScreen(svc, new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     android.net.Uri.parse("package:" + svc.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            return "Buddy isn't allowed to install apps yet. Android's settings page for that is open now: ask the user to "
-                    + "turn on 'Allow from this source' for Buddy, wait until they say it's done, then call install_apk again.";
+            return "Orion isn't allowed to install apps yet. Android's settings page for that is open now: ask the user to "
+                    + "turn on 'Allow from this source' for Orion, wait until they say it's done, then call install_apk again.";
         }
         installerOpened(svc, out);
         // CLEAR_TASK: the last install's installer stays in Recents with this same intent (same file, same URI), and
@@ -3374,7 +3374,7 @@ final class Tools {
         return "The installer is open. The user must tap Install/Update and confirm (you can't). Call wait_for_install now.";
     }
 
-    /** Installs go through background mode's helper, with Buddy's card in place of Android's dialog (the user's switch). */
+    /** Installs go through background mode's helper, with Orion's card in place of Android's dialog (the user's switch). */
     private boolean quietInstalls() {
         return !ruleRun() && Prefs.quietInstall(svc) && Background.setUp(svc) && Background.alive(svc);
     }
@@ -3382,7 +3382,7 @@ final class Tools {
     /**
      * install_apk without Android's installer: one card names every app (what the APK itself says it is: its name,
      * its package, its version), and after the user's yes the helper installs them as the shell user. Only files in
-     * Buddy's Linux, never Buddy itself, never in a notification rule's run.
+     * Orion's Linux, never Orion itself, never in a notification rule's run.
      */
     private String installQuietly(List<String> paths, boolean several) throws Exception {
         String chat = McpServer.CALLER_CHAT.get();
@@ -3401,13 +3401,13 @@ final class Tools {
         List<java.io.File> files = new ArrayList<>();
         List<String> names = new ArrayList<>();
         StringBuilder lines = new StringBuilder();
-        // Each file is copied out of Buddy's Linux first, and the card and the install both go by that copy: read
+        // Each file is copied out of Orion's Linux first, and the card and the install both go by that copy: read
         // where the agent can still write, the file could be another one by the time the user has said yes
         java.io.File hold = new java.io.File(svc.getCacheDir(), "install-" + System.nanoTime());
         try {
-            if (!hold.mkdirs()) return "Buddy couldn't make room for a copy of the app. Nothing was installed.";
+            if (!hold.mkdirs()) return "Orion couldn't make room for a copy of the app. Nothing was installed.";
             for (String path : paths) {
-                if (path == null || !path.startsWith("/") || !path.endsWith(".apk")) return "Give the full path of each .apk file in Buddy's Linux.";
+                if (path == null || !path.startsWith("/") || !path.endsWith(".apk")) return "Give the full path of each .apk file in Orion's Linux.";
                 java.io.File src = new java.io.File(root, path.substring(1)).getCanonicalFile();
                 if (!src.getPath().startsWith(root.getPath() + "/") || !src.isFile()) return "No APK at " + path + ".";
                 java.io.File f = new java.io.File(hold, files.size() + ".apk");
@@ -3417,7 +3417,7 @@ final class Tools {
                 android.content.pm.PackageInfo pi = pm.getPackageArchiveInfo(f.getPath(), 0);
                 if (pi == null || pi.applicationInfo == null) return path + " isn't an app Android can read. Nothing was installed.";
                 if (svc.getPackageName().equals(pi.packageName)) {
-                    return "That is Buddy itself, which isn't installed this way: its updates come with update_buddy. Nothing was installed.";
+                    return "That is Orion itself, which isn't installed this way: its updates come with update_buddy. Nothing was installed.";
                 }
                 pi.applicationInfo.sourceDir = pi.applicationInfo.publicSourceDir = f.getPath();
                 // (the app's own words, written by whoever built it: one line each, and short)
@@ -3460,7 +3460,7 @@ final class Tools {
         }
     }
 
-    /** Buddy's own updates (see {@link Updates}). */
+    /** Orion's own updates (see {@link Updates}). */
     private String updateBuddy(boolean install) {
         Updates.Release r;
         try {
@@ -3468,8 +3468,8 @@ final class Tools {
         } catch (Exception e) {
             return "Couldn't reach GitHub to check for updates (" + e.getMessage() + "). " + Updates.MANUAL;
         }
-        String head = "Installed: Buddy " + BuildInfo.VERSION + ". Latest release: " + r.version + ".";
-        if (!r.newer()) return head + " Buddy is up to date.";
+        String head = "Installed: Orion " + BuildInfo.VERSION + ". Latest release: " + r.version + ".";
+        if (!r.newer()) return head + " Orion is up to date.";
         if (!install) {
             return head + " An update is available. What's new:\n" + r.notes + "\n\nAsk the user if they want it now; "
                     + "if yes, call update_buddy with install=true.";
@@ -3477,13 +3477,13 @@ final class Tools {
         svc.showStatus(svc.getString(R.string.tools_status_downloading, r.version));
         String res = Updates.install(svc, r);
         if (Updates.NEEDS_PERMISSION.equals(res)) {
-            return "Downloaded Buddy " + r.version + ", but Buddy isn't allowed to install apps yet. Android's settings page "
-                    + "for that is open now: ask the user to turn on 'Allow from this source' for Buddy, then call "
+            return "Downloaded Orion " + r.version + ", but Orion isn't allowed to install apps yet. Android's settings page "
+                    + "for that is open now: ask the user to turn on 'Allow from this source' for Orion, then call "
                     + "update_buddy with install=true again.";
         }
         if (!Updates.OPENED.equals(res)) return res + " " + Updates.MANUAL;
-        return "The installer is open with Buddy " + r.version + ". Tell the user now, in one line, to tap Update (only "
-                + "they can): Buddy restarts once it's installed, which ends this task, and their chats stay. Then stop; "
+        return "The installer is open with Orion " + r.version + ". Tell the user now, in one line, to tap Update (only "
+                + "they can): Orion restarts once it's installed, which ends this task, and their chats stay. Then stop; "
                 + "don't call wait_for_install.";
     }
 
@@ -3510,7 +3510,7 @@ final class Tools {
         ResolveInfo to = svc.getPackageManager().resolveActivity(i, 0);
         if (to != null && to.activityInfo != null && svc.getPackageName().equals(to.activityInfo.packageName)
                 && !Prefs.agentsTapBuddy(svc))
-            return "BLOCKED: that link opens Buddy itself. Only the user uses Buddy's screens.";
+            return "BLOCKED: that link opens Orion itself. Only the user uses Orion's screens.";
         if (background()) {
             if (url.indexOf('\t') >= 0 || url.indexOf('\n') >= 0) return "That's not a link.";
             try {

@@ -20,14 +20,14 @@ import java.util.List;
 
 /**
  * Voice input on this phone (discussion #112): NVIDIA's Parakeet TDT 0.6B v3 speech model, run by sherpa-onnx. Free,
- * and the audio never leaves the phone. Buddy downloads sherpa-onnx's official Android libraries and the model (see
+ * and the audio never leaves the phone. Orion downloads sherpa-onnx's official Android libraries and the model (see
  * linux/onphone-get), and runs them in a helper of its own (native/stt.c, in the APK as libbuddystt.so): a separate
- * process, so its 1.2 GB and a crash stay out of Buddy's. The helper loads the model once, then turns each recording
- * it gets on stdin into text. Recording is MicServer's, as for ChatGPT voice; Buddy's own pause detection
+ * process, so its 1.2 GB and a crash stay out of Orion's. The helper loads the model once, then turns each recording
+ * it gets on stdin into text. Recording is MicServer's, as for ChatGPT voice; Orion's own pause detection
  * (EndOfSpeech) ends it. A long dictation is turned into text in pieces while the user talks (SpeechPieces).
  *
- * The downloads land in Buddy's Linux next to the models on this phone (onphone-get fetches them there). Each file is
- * then copied out of it to a folder only Buddy itself can reach (not in backups), checked against its own SHA-256 on
+ * The downloads land in Orion's Linux next to the models on this phone (onphone-get fetches them there). Each file is
+ * then copied out of it to a folder only Orion itself can reach (not in backups), checked against its own SHA-256 on
  * the way: the helper runs outside Linux, so code that an agent in Linux could change mustn't be loaded there, and the
  * model mustn't be one an agent could change either (tokens.txt alone decides what the transcript says).
  */
@@ -51,7 +51,7 @@ final class Parakeet {
             {"decoder.int8.onnx", "11845274", "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5"},
             {"joiner.int8.onnx", "6355277", "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98"},
             {"encoder.int8.onnx", "652282294", "1afbe69c1ffdabee94755f42e4daf1d93549131a3da11356bda84fcef0f2c479"}};
-    /** Parakeet v3's languages. Of Buddy's (Voice.LANGUAGES) it has all but Arabic, Turkish and Japanese. */
+    /** Parakeet v3's languages. Of Orion's (Voice.LANGUAGES) it has all but Arabic, Turkish and Japanese. */
     private static final java.util.Set<String> SUPPORTED = new java.util.HashSet<>(java.util.Arrays.asList(
             "bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv", "lt", "mt", "pl", "pt",
             "ro", "sk", "sl", "es", "sv", "ru", "uk"));
@@ -73,7 +73,7 @@ final class Parakeet {
 
     // ------------------------------------------------------------------ files
 
-    /** Where the downloads land, in Buddy's Linux (with the models on this phone). */
+    /** Where the downloads land, in Orion's Linux (with the models on this phone). */
     private static File dir(Context c) {
         return new File(Linux.root(c), "root/.buddy/onphone/stt");
     }
@@ -94,7 +94,7 @@ final class Parakeet {
         return SHERPA.equals(readSmall(new File(d, "VERSION")));
     }
 
-    /** Everything is on the phone (the libraries of this Buddy's sherpa-onnx, and the model). */
+    /** Everything is on the phone (the libraries of this Orion's sherpa-onnx, and the model). */
     static boolean downloaded(Context c) {
         if (!libsReady(c)) return false;
         for (String[] f : FILES) if (!new File(modelDir(c), f[0]).isFile()) return false;
@@ -253,7 +253,7 @@ final class Parakeet {
     }
 
     /**
-     * Stops the download (in the background: it waits on Buddy's Linux). Only Parakeet's: its curl is found by where it
+     * Stops the download (in the background: it waits on Orion's Linux). Only Parakeet's: its curl is found by where it
      * writes, so a download of the models on this phone goes on.
      */
     static void cancelDownload(Context c) {
@@ -358,7 +358,7 @@ final class Parakeet {
     /** What the helper heard in this recording (16 kHz 16-bit mono); throws with the reason when it stopped. */
     private static String transcribe(Context c, byte[] pcm) throws Failed {
         synchronized (HELPER) {
-            if (proc == null) { // (stopped meanwhile by Buddy: the engine was changed in Settings)
+            if (proc == null) { // (stopped meanwhile by Orion: the engine was changed in Settings)
                 String err = ensure(c);
                 if (err != null) throw new Failed(err);
             }

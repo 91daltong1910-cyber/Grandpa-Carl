@@ -5,9 +5,9 @@ import android.content.Intent;
 import android.os.Bundle;
 
 /**
- * Buddy picked as the phone's digital assistant (Settings → Apps → Default apps): long-pressing the power button or
- * the corner swipe lands here, and Buddy starts listening beside the bubble, as a tap does when set to talk. Nothing
- * listens before that: there's no wake word. No screen of its own; with Buddy's service off it opens the app.
+ * Orion picked as the phone's digital assistant (Settings → Apps → Default apps): long-pressing the power button or
+ * the corner swipe lands here, and Orion starts listening beside the bubble, as a tap does when set to talk. Nothing
+ * listens before that: there's no wake word. No screen of its own; with Orion's service off it opens the app.
  * The voice button of a Bluetooth headset or car sends VOICE_COMMAND (or VOICE_SEARCH_HANDS_FREE) instead (issue
  * #119): the same, through that headset's microphone (HeadsetMic), and also with the phone locked: that button isn't
  * pressed by accident, and while driving the phone is often locked.
@@ -16,7 +16,7 @@ public final class AssistActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        // exported, as the system needs: only while the user has picked Buddy as the assistant app does it answer, so
+        // exported, as the system needs: only while the user has picked Orion as the assistant app does it answer, so
         // another app can't make it listen (launching "the user's assistant" is open to any app, by Android's design)
         android.app.role.RoleManager roles = getSystemService(android.app.role.RoleManager.class);
         if (roles == null || !roles.isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)) {

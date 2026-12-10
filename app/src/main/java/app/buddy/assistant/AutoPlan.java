@@ -23,7 +23,7 @@ final class AutoPlan {
         final String key, group, agent, model, name;
         final boolean ready;
         boolean on = true;
-        /** A service's model (through Buddy's relay): its limit is the relay's 429, not a text. */
+        /** A service's model (through Orion's relay): its limit is the relay's 429, not a text. */
         final boolean service;
 
         Route(String key, String group, String agent, String model, String name, boolean ready, boolean service) {

@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Chats under another chat (Session.parent): today a team's members (see Team). What they may do, whose card their
  * questions for the user's OK are, and the agents a member can run on. Sub-agents of their own (the delegate tool)
- * became the team's helpers in 2.5.0; chats left from them are deleted when Buddy starts (see ChatHub).
+ * became the team's helpers in 2.5.0; chats left from them are deleted when Orion starts (see ChatHub).
  */
 final class Helpers {
     private Helpers() {

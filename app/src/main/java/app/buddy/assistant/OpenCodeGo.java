@@ -20,22 +20,22 @@ import static app.buddy.assistant.Ui.*;
 
 /**
  * An OpenCode Go key (OpenCode's $10/month plan), for OpenCode 2.3+. Go's models only work through OpenCode itself,
- * so the key goes to OpenCode, into its own credential store in Buddy's Linux (opencode.db), as a credential of
- * Buddy's (its id is ID, or ID_<time> after a change: ours). That store is the only copy: Buddy keeps none (it would
- * add no protection, OpenCode's is plain text anyway), and its state is whether one of Buddy's is in `opencode auth
+ * so the key goes to OpenCode, into its own credential store in Orion's Linux (opencode.db), as a credential of
+ * Orion's (its id is ID, or ID_<time> after a change: ours). That store is the only copy: Orion keeps none (it would
+ * add no protection, OpenCode's is plain text anyway), and its state is whether one of Orion's is in `opencode auth
  * list` (Account.goBuddy). The key reaches OpenCode on stdin (`opencode auth import`), never in a command line, a
- * shell string or a log; Buddy's backups leave OpenCode's credentials out (Backup). No request is sent to try it: that
+ * shell string or a log; Orion's backups leave OpenCode's credentials out (Backup). No request is sent to try it: that
  * would use the plan.
  */
 final class OpenCodeGo {
     /**
-     * Buddy's first credential in OpenCode; a changed key comes in as ID_<time> beside it (import skips an id that's
+     * Orion's first credential in OpenCode; a changed key comes in as ID_<time> beside it (import skips an id that's
      * there already, and OpenCode has no way to change a key in place). Ones the user added in the terminal are left
-     * in the store, but Buddy's is made the one Go uses.
+     * in the store, but Orion's is made the one Go uses.
      */
     static final String ID = "cred_buddy_opencode_go";
-    private static final String LABEL = "Buddy";
-    /** Every credential of Buddy's in OpenCode's Go list but $keep ($i: its id): for a shell loop. */
+    private static final String LABEL = "Orion";
+    /** Every credential of Orion's in OpenCode's Go list but $keep ($i: its id): for a shell loop. */
     private static final String OURS = "case $i in *[!A-Za-z0-9_-]*) continue;; \"$keep\") continue;; " + ID + "|" + ID + "_*) ";
     /** OpenCode's Go credentials' ids, one a line ($l: `opencode auth list --format json`). */
     private static final String GO_IDS = "printf '%s\\n' \"$l\" | jq -r '.[] | select(.id == \"opencode-go\") | .connections[]"
@@ -44,7 +44,7 @@ final class OpenCodeGo {
     private OpenCodeGo() {
     }
 
-    /** Is this one of Buddy's credentials (ID, or ID_<time> after a change)? */
+    /** Is this one of Orion's credentials (ID, or ID_<time> after a change)? */
     static boolean ours(String id) {
         return ID.equals(id) || id != null && id.startsWith(ID + "_");
     }
@@ -55,8 +55,8 @@ final class OpenCodeGo {
     }
 
     /**
-     * The shell part of give: the key comes in on stdin under a new id ($new) beside Buddy's earlier one, which keeps
-     * working until the new one is Go's active key. Only then do Buddy's earlier ones go (a failure there doesn't undo
+     * The shell part of give: the key comes in on stdin under a new id ($new) beside Orion's earlier one, which keeps
+     * working until the new one is Go's active key. Only then do Orion's earlier ones go (a failure there doesn't undo
      * the change). When the import or the switch fails, the new one goes again, so nothing changed. GIVE_ON says the
      * new key is the one Go uses.
      */
@@ -77,7 +77,7 @@ final class OpenCodeGo {
 
     /**
      * Gives the key to OpenCode and makes it Go's active one (giveScript). null when OpenCode took it, else OpenCode's
-     * own words (Buddy's earlier key, if any, is then still there and still Go's). Takes a few private OpenCode runs:
+     * own words (Orion's earlier key, if any, is then still there and still Go's). Takes a few private OpenCode runs:
      * not on the main thread.
      */
     static String give(Context c, String key) {
@@ -113,7 +113,7 @@ final class OpenCodeGo {
                 out.append(new String(bytes.toByteArray(), StandardCharsets.UTF_8));
             }
             String plain = Account.stripAnsi(out.toString());
-            // the new key is Go's: done, even if an earlier one of Buddy's didn't go (the next change takes it)
+            // the new key is Go's: done, even if an earlier one of Orion's didn't go (the next change takes it)
             if (plain.contains(GIVE_ON)) return null;
             if (!done) plain += "\n[timed out after 420s]";
             else if (plain.trim().isEmpty()) plain = "exit " + p.exitValue();
@@ -125,7 +125,7 @@ final class OpenCodeGo {
     }
 
     /**
-     * Takes Buddy's key out of OpenCode (each of Buddy's, after a change that left an earlier one; one the user added
+     * Takes Orion's key out of OpenCode (each of Orion's, after a change that left an earlier one; one the user added
      * in the terminal stays). null, or OpenCode's own words.
      */
     static String remove(Context c) {
@@ -141,7 +141,7 @@ final class OpenCodeGo {
     }
 
     /**
-     * The key's sheet, from OpenCode's screen: paste a key (a new one replaces Buddy's), or remove Buddy's. after
+     * The key's sheet, from OpenCode's screen: paste a key (a new one replaces Orion's), or remove Orion's. after
      * runs on the main thread once OpenCode has it or it's gone, and after a failure (so the screen shows what OpenCode
      * has then).
      */

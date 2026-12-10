@@ -19,7 +19,7 @@ import java.util.Locale;
 
 /**
  * What Settings → Agents and models shows about a service (see Providers): which agents run it, what it costs, the check
- * Buddy makes when one is added (does the model answer, does it call a tool, does Buddy's part of the first request
+ * Orion makes when one is added (does the model answer, does it call a tool, does Orion's part of the first request
  * fit), and OpenRouter's balance. The services themselves, their keys and the agents' defaults stay where they were;
  * this only reads them, and the steps after saving or removing one are here so every way in does the same.
  */
@@ -59,7 +59,7 @@ final class Connections {
         return c.getSharedPreferences("connections", Context.MODE_PRIVATE);
     }
 
-    /** The key came from "Sign in with OpenRouter": OpenRouter made it for Buddy, and removing it is signing out. */
+    /** The key came from "Sign in with OpenRouter": OpenRouter made it for Orion, and removing it is signing out. */
     static boolean signedIn(Context c, String id) {
         return sp(c).getBoolean("oauth_" + id, false);
     }
@@ -187,7 +187,7 @@ final class Connections {
         changed();
     }
 
-    /** Removes a service: its key, the chats that picked its models go back to Default, and what Buddy noted about it. */
+    /** Removes a service: its key, the chats that picked its models go back to Default, and what Orion noted about it. */
     static void remove(Context c, String id) {
         Providers.remove(c, id);
         ChatHub hub = ChatHub.get(c);
@@ -222,7 +222,7 @@ final class Connections {
      * Checks the service in the background, the way the agent that runs it talks to it (Claude Code: Anthropic's
      * Messages; Codex: OpenAI's Responses; OpenCode and Pi: Chat Completions, or Messages with only that address), with
      * the model its chats use: (a) a one-line request, (b) one tool and a request to call it, and (c), only where the
-     * service says the model's context size, whether Buddy's own part of the first request fits it. Each answer is
+     * service says the model's context size, whether Orion's own part of the first request fits it. Each answer is
      * kept in the service's own words. A few tokens of API credit at most.
      */
     static void check(Context c, Providers.P p) {
@@ -391,9 +391,9 @@ final class Connections {
     }
 
     /**
-     * Buddy's own part of an agent's first request, in tokens (about 4 characters each): the phone tools it offers
-     * (as the user has them switched on) and Buddy's instructions. The agent adds its own prompt and tools on top,
-     * which Buddy can't see, so this can only say a model is too small, not that it's big enough. 0 when Buddy's
+     * Orion's own part of an agent's first request, in tokens (about 4 characters each): the phone tools it offers
+     * (as the user has them switched on) and Orion's instructions. The agent adds its own prompt and tools on top,
+     * which Orion can't see, so this can only say a model is too small, not that it's big enough. 0 when Orion's
      * service isn't running (it holds the tool list).
      */
     static long buddyTokens(Context c) {

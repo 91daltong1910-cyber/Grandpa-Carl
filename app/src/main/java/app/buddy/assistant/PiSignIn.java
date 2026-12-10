@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Pi's sign-in to a plan, without its own screen: Buddy runs `pi auth login <provider> --no-browser` in its Linux (on
+ * Pi's sign-in to a plan, without its own screen: Orion runs `pi auth login <provider> --no-browser` in its Linux (on
  * a pseudo-terminal: Pi asks its questions only on one) and reads what Pi prints: the page to open and the code for it
  * (ChatGPT, GitHub Copilot), or the page and then a question for the code the page shows (Claude). The screen shows
  * them; for Claude the code the user pastes goes back to Pi. Pi saves the sign-in itself (~/.pi/agent/auth.json).

@@ -15,13 +15,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Models on this phone (issue #63): Buddy downloads llama.cpp's official Android build and a model, and runs the model
+ * Models on this phone (issue #63): Orion downloads llama.cpp's official Android build and a model, and runs the model
  * itself. The engine runs on the phone's NPU (Snapdragon's Hexagon), its GPU or its CPU: Auto takes the fastest that
  * starts. The models show up as the "On this phone" service (a local one: lite mode is on for its chats), and the
  * relay starts the engine with the model a request asks for, then stops it once nothing used it for a while.
  *
  * The engine is a downloaded program: Android lets an app run one only through the system's own loader (linker64),
- * which Buddy does from its Linux folder, where onphone-get puts it. Nothing is in the APK: F-Droid's build has the
+ * which Orion does from its Linux folder, where onphone-get puts it. Nothing is in the APK: F-Droid's build has the
  * same code, and the NPU part needs Qualcomm's SDK to build, which F-Droid doesn't have.
  */
 final class OnPhone {
@@ -40,7 +40,7 @@ final class OnPhone {
             PLAIN_SHA = "62ca4badf855f7ce0645f14afb4dd0902844ef40517bdef906b1d2ca96b6d138";
     private static final long SNAPDRAGON_SIZE = 71048727L, PLAIN_SIZE = 82955117L;
 
-    /** A model Buddy offers: tested with the engine and Buddy's tools. */
+    /** A model Orion offers: tested with the engine and Orion's tools. */
     static final class Model {
         final String id, name, file, url, sha256, license;
         final long size;
@@ -203,7 +203,7 @@ final class OnPhone {
 
     // ------------------------------------------------------------------ downloads
 
-    /** Runs onphone-get in Buddy's Linux; null when it went through, else what went wrong. (Parakeet's too.) */
+    /** Runs onphone-get in Orion's Linux; null when it went through, else what went wrong. (Parakeet's too.) */
     static String get(Context c, String... args) {
         try {
             Helper.sync(c); // (the script comes with the app's Linux files)
@@ -270,7 +270,7 @@ final class OnPhone {
     static volatile boolean cancelled;
 
     /**
-     * Stops the screen's download (in the background: it waits on Buddy's Linux). The model's only, unless the
+     * Stops the screen's download (in the background: it waits on Orion's Linux). The model's only, unless the
      * engine is what it's fetching now: a chat may be fetching the engine too (ensure), and keeps it. Each curl is
      * found by where it writes, so Parakeet's download (onphone/stt/) goes on.
      */
@@ -298,7 +298,7 @@ final class OnPhone {
     }
 
     /**
-     * The "On this phone" service, as the models on the phone are: there while there's one, with a key only Buddy
+     * The "On this phone" service, as the models on the phone are: there while there's one, with a key only Orion
      * knows (another app on the phone can reach 127.0.0.1 too). Its models don't come from asking the server, which
      * runs only while a chat uses it (see Providers.refresh).
      */
@@ -330,7 +330,7 @@ final class OnPhone {
             }
             Providers.save(c, p, key);
         } catch (Exception e) {
-            android.util.Log.w("Buddy", "onphone sync", e);
+            android.util.Log.w("Orion", "onphone sync", e);
         }
     }
 
@@ -441,7 +441,7 @@ final class OnPhone {
     }
 
     /**
-     * Engines left from an earlier Buddy process (killed by Android, or updated) hold GBs and the port, and answer
+     * Engines left from an earlier Orion process (killed by Android, or updated) hold GBs and the port, and answer
      * health checks: they're found by their command line (this app's own processes) and ended.
      */
     static void killOrphans() {
@@ -504,7 +504,7 @@ final class OnPhone {
         }
         Model m = model(modelId);
         if (m == null) return "No model \"" + modelId + "\" on this phone.";
-        if (!downloaded(c, m)) return m.name + " isn't downloaded. Download it again in Buddy's Settings → Models on this phone.";
+        if (!downloaded(c, m)) return m.name + " isn't downloaded. Download it again in Orion's Settings → Models on this phone.";
         // running with it: used as it is (a health check can be slow while it answers another request)
         if (proc != null && proc.isAlive() && m.id.equals(running)) return null;
         // another model is answering another chat: that answer finishes first (requests waiting for this lock
@@ -512,7 +512,7 @@ final class OnPhone {
         if (proc != null && proc.isAlive()) waitIdle(0);
         stop();
         killOrphans();
-        if (!engineReady(c)) { // missing, or another version than this Buddy's: fetched now
+        if (!engineReady(c)) { // missing, or another version than this Orion's: fetched now
             String err = getEngine(c);
             if (err != null) return "The engine couldn't be downloaded: " + err;
         }

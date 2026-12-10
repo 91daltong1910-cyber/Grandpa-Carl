@@ -24,7 +24,7 @@ import static app.buddy.assistant.Ui.*;
 /**
  * Chats → the search icon: finds chats by their title and by what was said in them (the user's messages and the
  * agents' answers; archived chats too). Each result shows where the words are, and opens its chat. Everything is
- * searched here on the phone, in the chats Buddy already holds.
+ * searched here on the phone, in the chats Orion already holds.
  */
 public class SearchActivity extends Screen {
     private EditText field;

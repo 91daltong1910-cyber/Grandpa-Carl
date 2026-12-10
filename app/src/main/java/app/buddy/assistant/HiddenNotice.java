@@ -8,7 +8,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** The "Buddy is hidden" notification shown after the bubble is dragged away, and its actions. */
+/** The "Orion is hidden" notification shown after the bubble is dragged away, and its actions. */
 public final class HiddenNotice extends BroadcastReceiver {
     private static final String CHANNEL = "bubble_hidden";
     private static final int ID = 1;
@@ -79,7 +79,7 @@ public final class HiddenNotice extends BroadcastReceiver {
         if (WorkNotice.ACTION_STOP.equals(intent.getAction())) { // Stop on "working in the background"
             // only the outside sessions when they were all it named (a chat on the real screen has its own Stop)
             if (!intent.getBooleanExtra(WorkNotice.EXTRA_OUTSIDE_ONLY, false)) ChatHub.get(c).stopAll();
-            BuddyService s = BuddyService.get(); // and the sessions from outside Buddy working on the phone
+            BuddyService s = BuddyService.get(); // and the sessions from outside Orion working on the phone
             String[] named = intent.getStringArrayExtra(WorkNotice.EXTRA_OUTSIDE); // the ones it named
             if (s != null && named != null) for (String k : named) Background.stopOutside(s, k);
             return;

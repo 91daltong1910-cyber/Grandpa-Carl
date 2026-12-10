@@ -31,12 +31,12 @@ import java.util.List;
 import static app.buddy.assistant.Ui.*;
 
 /**
- * Settings → Check Buddy: tests each part live (off the main thread, each with a short timeout) and says what's wrong
+ * Settings → Check Orion: tests each part live (off the main thread, each with a short timeout) and says what's wrong
  * in a sentence, with a button that fixes it or opens the right settings. The report (to copy, or to start a GitHub
  * bug report with) holds versions and results only: never chats, screen text or notifications.
  */
 public class CheckActivity extends Screen {
-    private static final String ISSUES = "https://github.com/ghorbelhamdi/buddy-android/issues/new?template=bug_report.yml";
+    private static final String ISSUES = "https://github.com/91daltong1910-cyber/Grandpa-Carl/issues/new?template=bug_report.yml";
     /** About what an agent, node and Alpine's packages need to install or update. */
     private static final long SPACE_NEEDED = 1024L * 1024 * 1024;
 
@@ -133,18 +133,18 @@ public class CheckActivity extends Screen {
 
     /**
      * "Set up what's missing": each permission the user's setup needs and doesn't have, one after another. The first
-     * one's screen opens; coming back to Buddy opens the next one's, whether it was granted or not (each opens once
+     * one's screen opens; coming back to Orion opens the next one's, whether it was granted or not (each opens once
      * per walk, so one the user leaves off doesn't come back), until none is left.
      */
     private boolean walking, started;
     /** The one whose screen is open, or null. */
     private String pending;
     private ArrayList<String> walked = new ArrayList<>();
-    /** Before Buddy asked Android for a permission itself: would Android have explained it (the user said no once)? */
+    /** Before Orion asked Android for a permission itself: would Android have explained it (the user said no once)? */
     private boolean rationaleBefore, paused;
-    /** Android didn't put its question to the user: the app's settings, to open once Buddy is in front again. */
+    /** Android didn't put its question to the user: the app's settings, to open once Orion is in front again. */
     private Intent fallback;
-    private static final int ASK_NOTIFY = 41; // (each permission Buddy asks for itself)
+    private static final int ASK_NOTIFY = 41; // (each permission Orion asks for itself)
 
     private void startWalk() {
         walking = true;
@@ -225,7 +225,7 @@ public class CheckActivity extends Screen {
         boolean ok = results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
         // Android didn't put the question to the user (they said no for good before: no explanation offered before
         // nor after; a no in the question itself leaves one, or was said with one): the app's own settings instead (its notification settings for notifications), where it can still be
-        // allowed. Opened once Buddy is in front again, not over Android's question as it goes.
+        // allowed. Opened once Orion is in front again, not over Android's question as it goes.
         if (!ok && perms.length > 0 && !rationaleBefore && !shouldShowRequestPermissionRationale(perms[0])) {
             fallback = SetupState.NOTIFY.equals(pending)
                     ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
@@ -256,7 +256,7 @@ public class CheckActivity extends Screen {
     private List<Result> checks() {
         List<Result> r = new ArrayList<>();
         BuddyService svc = BuddyService.get();
-        // dropped by Android, and Buddy may switch it back on itself: that first, and a moment for it to connect
+        // dropped by Android, and Orion may switch it back on itself: that first, and a moment for it to connect
         if (svc == null && (BuddyService.restoreAccess(this) || BuddyService.accessRestoring())) {
             for (int i = 0; i < 15 && (svc = BuddyService.get()) == null; i++) {
                 try {
@@ -265,7 +265,7 @@ public class CheckActivity extends Screen {
                 }
             }
         }
-        String notBack = BuddyService.notRestored(); // (why Buddy didn't put it back itself: for the report)
+        String notBack = BuddyService.notRestored(); // (why Orion didn't put it back itself: for the report)
         r.add(new Result(getString(R.string.check_a11y), svc != null, svc != null ? null : getString(R.string.check_a11y_bad)
                 + (notBack == null ? "" : "\n(" + notBack + ")"),
                 getString(R.string.check_open_settings), () -> Ui.openAccessibilitySettings(this)));
@@ -312,8 +312,8 @@ public class CheckActivity extends Screen {
             boolean alive = Background.alive(this);
             String problem = alive ? Background.problem(this) : null, why = alive ? null : Background.keptWhy(this);
             // (the row is in the report and in a bug report's text, which hold versions and results only: the phone's
-            // addresses on its networks and the apps Buddy saw in front stay on the Background mode screen)
-            if (why != null) why = why.replaceAll("(?m)^\\(Buddy saw [^\\n]*\\n?", "")
+            // addresses on its networks and the apps Orion saw in front stay on the Background mode screen)
+            if (why != null) why = why.replaceAll("(?m)^\\(Orion saw [^\\n]*\\n?", "")
                     .replaceAll("\\b(?!127\\.0\\.0\\.1\\b)\\d{1,3}(?:\\.\\d{1,3}){3}\\b", "(address)").trim();
             boolean ok = problem == null && why == null;
             r.add(new Result(getString(R.string.background_title), ok, problem != null ? clip(problem, 600)
@@ -422,7 +422,7 @@ public class CheckActivity extends Screen {
         body.addView(card, full());
         Button copy = button(this, getString(R.string.check_copy), false);
         copy.setOnClickListener(v -> {
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy", report()));
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Orion", report()));
             Toast.makeText(this, R.string.check_copied, Toast.LENGTH_SHORT).show();
         });
         body.addView(copy, topGap(16));
@@ -480,7 +480,7 @@ public class CheckActivity extends Screen {
 
     /** Plain text, no personal content: versions, the phone, the default agent and the results. */
     private String report() {
-        StringBuilder b = new StringBuilder("Buddy " + buddy() + "\n" + phone() + "\nDefault agent: "
+        StringBuilder b = new StringBuilder("Orion " + buddy() + "\n" + phone() + "\nDefault agent: "
                 + Account.nameOf(Prefs.backend(this)) + "\nAgents: " + agents() + "\n\n");
         for (Result r : results) {
             b.append(r.ok ? "OK    " : "FAIL  ").append(r.name).append(r.detail == null ? "" : ": " + r.detail).append('\n');
@@ -491,7 +491,7 @@ public class CheckActivity extends Screen {
     /** A new GitHub issue with the form's fields filled in, after showing exactly what goes in them. */
     private void reportBug() {
         String extra = "Default agent: " + Account.nameOf(Prefs.backend(this)) + "\nAgents: " + agents()
-                + "\n\nCheck Buddy:\n" + failures();
+                + "\n\nCheck Orion:\n" + failures();
         String shown = getString(R.string.check_report_text) + "\n\n" + phone() + "\nBuddy " + buddy() + "\n" + extra;
         confirmSheet(this, getString(R.string.check_report_title), shown, getString(R.string.check_report_open), false, () -> {
             Uri u = Uri.parse(ISSUES).buildUpon()

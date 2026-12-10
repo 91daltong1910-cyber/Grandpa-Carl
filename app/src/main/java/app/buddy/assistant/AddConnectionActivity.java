@@ -20,16 +20,16 @@ import java.util.List;
 import static app.buddy.assistant.Ui.*;
 
 /**
- * Settings → Agents and models → Add a connection: every way Buddy has to get a model, in tabs by how you connect.
+ * Settings → Agents and models → Add a connection: every way Orion has to get a model, in tabs by how you connect.
  * Free (ways to start without paying, each a card with what's true of it), Plans (an account you already pay for),
- * API keys (services billed by use), This phone (models Buddy runs itself) and Servers (a model server of your own).
+ * API keys (services billed by use), This phone (models Orion runs itself) and Servers (a model server of your own).
  * Nothing is set up here: each button or row leads to the flow that does it, an agent's install and sign-in, Models on
  * this phone, and for every service (a key online, a server of your own, another address) the same sheet
  * (ServiceEditor) with the service filled in, then its own screen, which checks it. OpenRouter can also sign in
  * instead of taking a key. One that's set up already says so and leads to its own screen.
  *
  * The Free tab's lines about limits, payment and privacy are the providers' own statements (read on their pages,
- * November 2026), or Buddy's own use where a line says so. A line that can't be checked there is left out.
+ * November 2026), or Orion's own use where a line says so. A line that can't be checked there is left out.
  */
 public class AddConnectionActivity extends Screen implements Account.Listener, Connections.Listener {
     /** Opens on this tab instead of the one that was open last. */
@@ -274,7 +274,7 @@ public class AddConnectionActivity extends Screen implements Account.Listener, C
         planRow(g, getString(R.string.conn_supergrok), grok ? in : getString(R.string.conn_supergrok_sub), grok, "grok");
         planRow(g, getString(R.string.conn_copilot), copilot ? in : getString(R.string.conn_copilot_sub), copilot, "copilot");
         // OpenCode Go ($10 a month): through an OpenCode account, or its key, both on OpenCode's screen. An account
-        // signed in says so, not "Signed in" to Go: whether it pays for Go, Buddy can't tell
+        // signed in says so, not "Signed in" to Go: whether it pays for Go, Orion can't tell
         boolean oc = SetupState.signedIn(this, "opencode"), goKey = oc && Prefs.opencodeGo(this), ocAccount = oc && Prefs.opencodeAccount(this);
         planRow(g, getString(R.string.conn_opencode_go), goKey ? getString(R.string.conn_status_key) : ocAccount
                 ? getString(R.string.conn_opencode_account_in) : getString(R.string.conn_opencode_go_sub), goKey || ocAccount, "opencode");
@@ -291,7 +291,7 @@ public class AddConnectionActivity extends Screen implements Account.Listener, C
         foot(getString(R.string.conn_add_foot));
     }
 
-    /** Services billed by use: the ones Buddy knows the addresses of, by what they are, then any other address. */
+    /** Services billed by use: the ones Orion knows the addresses of, by what they are, then any other address. */
     private void keysTab() {
         lead(getString(R.string.conn_keys_lead));
         java.util.Set<String> listed = new java.util.HashSet<>();
@@ -313,7 +313,7 @@ public class AddConnectionActivity extends Screen implements Account.Listener, C
         serviceRow(other, getString(R.string.conn_custom), getString(R.string.conn_custom_sub), "", null, v -> keys(""));
     }
 
-    /** Models Buddy runs on the phone itself: what that means here, the list as it stands, and the way to its screen. */
+    /** Models Orion runs on the phone itself: what that means here, the list as it stands, and the way to its screen. */
     private void phone() {
         lead(getString(R.string.conn_phone_lead));
         LinearLayout c = card(iconTile(this, R.drawable.ms_memory), getString(R.string.onphone_title),
@@ -608,7 +608,7 @@ public class AddConnectionActivity extends Screen implements Account.Listener, C
     }
 
     /**
-     * OpenRouter's page in the browser; it comes back to Buddy's own server on this phone, which runs with Buddy's
+     * OpenRouter's page in the browser; it comes back to Orion's own server on this phone, which runs with Orion's
      * accessibility service. Without it, a pasted key still works.
      */
     private void openRouterSignIn(boolean free) {

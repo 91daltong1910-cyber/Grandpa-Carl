@@ -18,7 +18,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.dalton.jarvis"
+        applicationId = "com.dalton.orion"
         minSdk = 30
         targetSdk = 36
         versionCode = appVersionCode

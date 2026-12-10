@@ -14,12 +14,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Computers agents can work on: the user's own computers, reached over SSH from Buddy's Linux (Settings → Other
- * devices). Buddy makes one key for them; the user adds its public half to each computer's authorized_keys.
+ * Computers agents can work on: the user's own computers, reached over SSH from Orion's Linux (Settings → Other
+ * devices). Orion makes one key for them; the user adds its public half to each computer's authorized_keys.
  *
- * The private key is kept out of Buddy's Linux, where an agent with Linux tools could copy it: it stays in Buddy's own
+ * The private key is kept out of Orion's Linux, where an agent with Linux tools could copy it: it stays in Orion's own
  * storage and, for each command, goes through a pipe into an ssh-agent of that command's own, which confirms one use
- * only (ssh-add -c with a confirm program that says yes once, then ends the agent). Another process in Buddy's Linux
+ * only (ssh-add -c with a confirm program that says yes once, then ends the agent). Another process in Orion's Linux
  * could still race for that one use; it's kept short, not impossible. Every command shows on an approval card first.
  */
 final class Computers {
@@ -101,10 +101,10 @@ final class Computers {
     // ------------------------------------------------------------ the key
 
     private static File keyFile(Context c) {
-        return new File(c.getFilesDir(), "computers/key"); // Buddy's own storage, not Buddy's Linux
+        return new File(c.getFilesDir(), "computers/key"); // Orion's own storage, not Orion's Linux
     }
 
-    /** Buddy's public key for the computers, made the first time it's asked for (in Buddy's Linux). */
+    /** Orion's public key for the computers, made the first time it's asked for (in Orion's Linux). */
     static synchronized String publicKey(Context c) throws Exception {
         String pub = sp(c).getString("public", null);
         if (pub != null && keyFile(c).isFile()) return pub;
@@ -135,9 +135,9 @@ final class Computers {
     /** Runs a command on a computer; its output (stdout and stderr), with the exit code. */
     static String run(Context c, Computer m, String command, int timeoutSec) throws Exception {
         File key = keyFile(c);
-        if (!key.isFile()) return "FAILED: Buddy has no key for computers yet: add a computer in Settings → Other devices first.";
+        if (!key.isFile()) return "FAILED: Orion has no key for computers yet: add a computer in Settings → Other devices first.";
         String script = "command -v ssh >/dev/null || " + Linux.apk(20) + "add -q openssh-client-default >/dev/null 2>&1 || "
-                + "{ echo 'Could not install the SSH client (openssh-client-default) in Buddy'\\''s Linux.'; exit 255; }\n"
+                + "{ echo 'Could not install the SSH client (openssh-client-default) in Orion'\\''s Linux.'; exit 255; }\n"
                 + "d=$(mktemp -d) && chmod 700 $d || exit 255\n"
                 // the confirm program says yes once; a watcher ends the agent 2 s after that use (or after 25 s)
                 + "printf '#!/bin/sh\\nmkdir %s/used 2>/dev/null\\n' \"$d\" > $d/once && chmod 700 $d/once\n"
@@ -180,7 +180,7 @@ final class Computers {
         return text + (done ? "\n[exit " + p.exitValue() + "]" : "\n[timed out after " + timeoutSec + " s; the command may still run there]");
     }
 
-    /** A quick test that the computer lets Buddy in: null when it does, else what SSH said. */
+    /** A quick test that the computer lets Orion in: null when it does, else what SSH said. */
     static String check(Context c, Computer m) {
         try {
             String r = run(c, m, "echo buddy-ok", 40);

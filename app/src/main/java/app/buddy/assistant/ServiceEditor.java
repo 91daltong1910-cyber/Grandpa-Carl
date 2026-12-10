@@ -162,7 +162,7 @@ final class ServiceEditor {
                 });
             }, "service-check").start();
         });
-        final Dialog d = bottomSheet(a, protect(c)); // agents never see or change keys, even when they may tap Buddy's screens
+        final Dialog d = bottomSheet(a, protect(c)); // agents never see or change keys, even when they may tap Orion's screens
         save.setOnClickListener(v -> {
             String n = name.getText().toString().trim(), k = key.getText().toString().trim();
             String an = anthropic.getText().toString().trim(), oa = openai.getText().toString().trim();
@@ -220,7 +220,7 @@ final class ServiceEditor {
                         status.setText(e.getMessage());
                         return;
                     }
-                    // a key pasted in place of one OpenRouter made for Buddy isn't that one: no "sign out", no note
+                    // a key pasted in place of one OpenRouter made for Orion isn't that one: no "sign out", no note
                     if (!k.isEmpty()) Connections.setSignedIn(a, q.id, false);
                     // a new key, or new addresses, is checked (see Connections.check)
                     Connections.saved(a, q, adding || !k.isEmpty() || !an.equals(oldAn) || !oa.equals(oldOa));

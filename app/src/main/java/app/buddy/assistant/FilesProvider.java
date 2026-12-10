@@ -17,7 +17,7 @@ import java.io.FileNotFoundException;
  * from the Files screen goes out as content://…/f/&lt;id&gt;/&lt;name&gt;, read in place whatever its size.
  */
 public class FilesProvider extends ContentProvider {
-    static final String AUTHORITY = "com.dalton.jarvis.files";
+    static final String AUTHORITY = "com.dalton.orion.files";
 
     static Uri captureUri() {
         return Uri.parse("content://" + AUTHORITY + "/capture");
@@ -31,12 +31,12 @@ public class FilesProvider extends ContentProvider {
         return Uri.parse("content://" + AUTHORITY + "/apk/app.apk");
     }
 
-    /** An app built in Buddy's Linux, copied here for Android's installer (install_apk). */
+    /** An app built in Orion's Linux, copied here for Android's installer (install_apk). */
     static File apkFile(android.content.Context c) {
         return new File(c.getCacheDir(), "install.apk");
     }
 
-    /** A file from Buddy's Linux handed to the share sheet (share): a copy, by its name. */
+    /** A file from Orion's Linux handed to the share sheet (share): a copy, by its name. */
     static File shareFile(android.content.Context c, String name) {
         File dir = new File(c.getCacheDir(), "share");
         File[] old = dir.listFiles();
@@ -49,7 +49,7 @@ public class FilesProvider extends ContentProvider {
         return Uri.parse("content://" + AUTHORITY + "/share/" + Uri.encode(name));
     }
 
-    /** A file of Buddy's Linux handed out from the Files screen, with the chat whose folders it may be in (or null). */
+    /** A file of Orion's Linux handed out from the Files screen, with the chat whose folders it may be in (or null). */
     private static final class Served {
         final File file;
         final String chat;
@@ -61,8 +61,8 @@ public class FilesProvider extends ContentProvider {
     }
 
     /**
-     * The files handed out, by an id made for each: another app never names a path, only an id Buddy gave it. Kept in
-     * memory (the newest few hundred): after Buddy restarts, the old addresses open nothing.
+     * The files handed out, by an id made for each: another app never names a path, only an id Orion gave it. Kept in
+     * memory (the newest few hundred): after Orion restarts, the old addresses open nothing.
      */
     private static final java.util.Map<String, Served> served = java.util.Collections.synchronizedMap(
             new java.util.LinkedHashMap<String, Served>(64, 0.75f, true) {
@@ -83,7 +83,7 @@ public class FilesProvider extends ContentProvider {
         StringBuilder id = new StringBuilder();
         for (byte b : r) id.append(String.format("%02x", b));
         served.put(id.toString(), new Served(f, chat));
-        // (the name is for the other app's eyes: Buddy goes by the id alone)
+        // (the name is for the other app's eyes: Orion goes by the id alone)
         return Uri.parse("content://" + AUTHORITY + "/f/" + id + "/" + Uri.encode(f.getName()));
     }
 
@@ -171,7 +171,7 @@ public class FilesProvider extends ContentProvider {
 
     @Override
     public Cursor query(Uri uri, String[] projection, String sel, String[] args, String order) {
-        if (linux(uri)) { // its name and size, while it is still a file where Buddy may hand it out
+        if (linux(uri)) { // its name and size, while it is still a file where Orion may hand it out
             Served s = served(uri);
             if (s == null) return null;
             FilePlaces.Entry e;

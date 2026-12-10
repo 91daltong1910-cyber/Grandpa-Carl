@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 
 /**
- * The phone's microphone for programs in Buddy's Linux (Claude Code's /voice, Codex's dictation): raw 16-bit
+ * The phone's microphone for programs in Orion's Linux (Claude Code's /voice, Codex's dictation): raw 16-bit
  * mono PCM over a local socket. A stand-in `arecord` (linux/arecord) connects with a token. It only runs while
  * the Terminal is on screen, so nothing in Linux can listen in the background.
  */
@@ -49,7 +49,7 @@ final class MicServer {
         volatile boolean on = true, recording = true;
         /** A recorder has received everything captured, after the capture stopped. */
         volatile boolean drained;
-        /** Since when a write to the phone's recognizer has been waiting (0: none): it isn't reading Buddy's audio. */
+        /** Since when a write to the phone's recognizer has been waiting (0: none): it isn't reading Orion's audio. */
         volatile long writing;
         /** Its own loudness listener (null: {@link MicServer#levels}). */
         volatile Levels levels;
@@ -205,7 +205,7 @@ final class MicServer {
         return k;
     }
 
-    /** For a reader in Buddy itself (ChatGPT voice): the next captured audio, at most max bytes, from the start. */
+    /** For a reader in Orion itself (ChatGPT voice): the next captured audio, at most max bytes, from the start. */
     static byte[] pull(int max) {
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(max);
         Capture k = cur;

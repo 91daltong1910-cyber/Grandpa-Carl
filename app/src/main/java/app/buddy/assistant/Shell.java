@@ -38,27 +38,27 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Buddy's helper for background mode. It is NOT part of the app's own process: Buddy starts it over adb as the shell
+ * Orion's helper for background mode. It is NOT part of the app's own process: Orion starts it over adb as the shell
  * user (app_process with the APK as its class path), because only the shell user may make a display that other apps
- * run on. It owns one invisible display per chat and does there what Buddy's accessibility service does on the real
+ * run on. It owns one invisible display per chat and does there what Orion's accessibility service does on the real
  * screen: open an app, tap, swipe, press Back, and hand out a picture of it.
  *
- * It listens on 127.0.0.1 only and every connection starts with the token Buddy started it with. For background mode
+ * It listens on 127.0.0.1 only and every connection starts with the token Orion started it with. For background mode
  * it acts on the displays it made itself and nowhere else (the one thing it does on the real screen is bring an app
- * there, for "Show on my screen"). `exec` is the exception: it runs a command line as the shell user, for Buddy's
- * phone_shell tool. Buddy sends it only when the user turned Phone commands on, and after their approval card
+ * there, for "Show on my screen"). `exec` is the exception: it runs a command line as the shell user, for Orion's
+ * phone_shell tool. Orion sends it only when the user turned Phone commands on, and after their approval card
  * unless they turned that off too (see Tools.phoneShell): the token is what stands between an app on this phone
- * and that. Buddy also sends it to install an app without Android's dialog, after the user's yes on
- * Buddy's own card or their tap on Update (see Background.install), when they turned that on.
+ * and that. Orion also sends it to install an app without Android's dialog, after the user's yes on
+ * Orion's own card or their tap on Update (see Background.install), when they turned that on.
  *
  * One request per connection, lines of UTF-8: the token, the command, its arguments separated by tabs. The answer is
  * "OK …" or "ERR …" in one line; `frame` and `exec` answer "OK <bytes>" followed by that many bytes (a JPEG; the
  * exit code, a line break and the output).
  */
 public final class Shell {
-    /** Raised when the protocol changes: Buddy restarts a helper that answers another number. */
+    /** Raised when the protocol changes: Orion restarts a helper that answers another number. */
     static final int VERSION = 14; // (14: no change of its own; started by the earlier one, issue #79)
-    /** A chat's display goes when nothing was asked of it for this long (Buddy keeps the ones in use alive). */
+    /** A chat's display goes when nothing was asked of it for this long (Orion keeps the ones in use alive). */
     private static final long IDLE_MS = 10 * 60_000;
 
     private static final class Screen {
@@ -342,7 +342,7 @@ public final class Shell {
                 key(s.id, Integer.parseInt(a[2]));
                 return "";
             }
-            case "text": { // text <chat> <text>: typed as keys (what a keyboard can type; Buddy sets other text itself)
+            case "text": { // text <chat> <text>: typed as keys (what a keyboard can type; Orion sets other text itself)
                 Screen s = awake(a[1]);
                 KeyEvent[] events = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(a[2].toCharArray());
                 if (events == null) throw new IllegalArgumentException("can't be typed as keys");
@@ -454,7 +454,7 @@ public final class Shell {
                 .invoke(power, displayId, SystemClock.uptimeMillis(), 0 /* an application asked */, 1 /* no doze */);
     }
 
-    /** A display nobody acted on or kept for this long rests by itself (Buddy keeps a working chat's every 2 minutes). */
+    /** A display nobody acted on or kept for this long rests by itself (Orion keeps a working chat's every 2 minutes). */
     private static final long UNATTENDED_MS = 5 * 60_000;
 
     /** Something else woke a resting display (Android wakes displays for reasons of its own): back to sleep. */
@@ -466,7 +466,7 @@ public final class Shell {
         for (Screen s : all) {
             try {
                 if (s.resting && power != null && Boolean.TRUE.equals(interactive.invoke(power, s.id))) sleepIfAllRest(s);
-                // nobody said the run ended (Buddy was restarted or updated mid-run): no app stays awake for good
+                // nobody said the run ended (Orion was restarted or updated mid-run): no app stays awake for good
                 else if (!s.resting && SystemClock.uptimeMillis() - s.active > UNATTENDED_MS) rest(s);
             } catch (Throwable ignored) {
             }
@@ -555,7 +555,7 @@ public final class Shell {
             if (Build.VERSION.SDK_INT >= 33) flags |= (1 << 10) /* trusted */ | (1 << 11) /* own display group */
                     | (1 << 12) /* always unlocked */ | (1 << 13) /* no touch feedback */;
             // own focus, and it never takes the top focus from the phone's screen: when its app started or was touched,
-            // the phone's own window lost focus and the keyboard wouldn't open in Buddy's chat until it was reopened
+            // the phone's own window lost focus and the keyboard wouldn't open in Orion's chat until it was reopened
             if (Build.VERSION.SDK_INT >= 34) flags |= (1 << 14) /* own focus */ | (1 << 15) /* device display group */
                     | (1 << 16) /* steal top focus disabled */;
             s.display = dm.createVirtualDisplay("buddy-" + chat, w, h, dpi, s.reader.getSurface(), flags);

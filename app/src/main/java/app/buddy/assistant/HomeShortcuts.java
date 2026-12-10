@@ -16,7 +16,7 @@ import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
 /**
- * Routines as buttons on the home screen (pinned shortcuts; Talk, New chat and Bubble on Buddy's icon are in
+ * Routines as buttons on the home screen (pinned shortcuts; Talk, New chat and Bubble on Orion's icon are in
  * res/xml/shortcuts.xml). A button carries the time its routine was saved: when the routine was saved again since, a
  * tap shows the new steps first and runs nothing until the user says so (see ShortcutActivity). A deleted routine's
  * button is greyed out by Android with a short line; it works again if a routine of that name is saved.
@@ -89,7 +89,7 @@ final class HomeShortcuts {
     }
 
     /**
-     * Routines were saved or deleted, or Buddy started anew (after an update, or a backup restored with other
+     * Routines were saved or deleted, or Orion started anew (after an update, or a backup restored with other
      * routines): the buttons of deleted ones are greyed out, those saved again work again. Only
      * that: a button's steps (its stamp) change only when the user said Run to the new ones, see restamp.
      */

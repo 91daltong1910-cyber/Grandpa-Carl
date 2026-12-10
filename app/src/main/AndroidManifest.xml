@@ -2,18 +2,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Background mode only: never asked of the user; Buddy's own adb grants it when they pair it with Wireless
-         debugging, so Buddy can switch Wireless debugging on again after a restart of the phone. -->
+    <!-- Background mode only: never asked of the user; Orion's own adb grants it when they pair it with Wireless
+         debugging, so Orion can switch Wireless debugging on again after a restart of the phone. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Android 16 Live Updates: the "Buddy is using your phone" chip in the status bar -->
+    <!-- Android 16 Live Updates: the "Orion is using your phone" chip in the status bar -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Developer mode: open the installer for apps the agent builds (install_apk) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Lets the setup screen ask Android to stop battery optimization for Buddy -->
+    <!-- Lets the setup screen ask Android to stop battery optimization for Orion -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Notification rules: the agent keeps working (and an approval countdown keeps running) with the screen off -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -73,7 +73,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- long-press Buddy's icon: Talk, New chat, Bubble -->
+            <!-- long-press Orion's icon: Talk, New chat, Bubble -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
@@ -82,8 +82,8 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Buddy as the digital assistant app (long-press power, corner swipe): starts listening, no wake word.
-             A task of its own: in Buddy's, the system would bring Buddy's main screen to the front with it. -->
+        <!-- Orion as the digital assistant app (long-press power, corner swipe): starts listening, no wake word.
+             A task of its own: in Orion's, the system would bring Orion's main screen to the front with it. -->
         <activity
             android:name=".AssistActivity"
             android:exported="true"
@@ -103,8 +103,8 @@
             </intent-filter>
         </activity>
 
-        <!-- Long-press Buddy's icon (Talk, New chat, Bubble) and routines put on the home screen. Not exported: the
-             launcher starts a shortcut as Buddy itself, so no other app can start it. A task of its own, as above. -->
+        <!-- Long-press Orion's icon (Talk, New chat, Bubble) and routines put on the home screen. Not exported: the
+             launcher starts a shortcut as Orion itself, so no other app can start it. A task of its own, as above. -->
         <activity
             android:name=".ShortcutActivity"
             android:exported="false"
@@ -113,7 +113,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
-        <!-- "Share to Buddy": photos, files, links and text from any app, into a new or recent chat -->
+        <!-- "Share to Orion": photos, files, links and text from any app, into a new or recent chat -->
         <activity
             android:name=".ShareActivity"
             android:exported="true"
@@ -178,7 +178,7 @@
             android:name=".RoutinesActivity"
             android:exported="false" />
 
-        <!-- Files: what is in Buddy's Linux (the agents' workspace, a chat's own folders), uploads, open and share -->
+        <!-- Files: what is in Orion's Linux (the agents' workspace, a chat's own folders), uploads, open and share -->
         <activity
             android:name=".FilesActivity"
             android:exported="false"
@@ -203,7 +203,7 @@
             android:name=".BackupActivity"
             android:exported="false" />
 
-        <!-- Settings → Backup and about → Storage: what Buddy keeps, and what can be freed -->
+        <!-- Settings → Backup and about → Storage: what Orion keeps, and what can be freed -->
         <activity
             android:name=".StorageActivity"
             android:exported="false" />
@@ -259,7 +259,7 @@
 
         <provider
             android:name=".FilesProvider"
-            android:authorities="com.dalton.jarvis.files"
+            android:authorities="com.dalton.orion.files"
             android:exported="false"
             android:grantUriPermissions="true" />
 
@@ -271,12 +271,12 @@
             android:name=".Updates"
             android:exported="false" />
 
-        <!-- Scheduled tasks: their alarms (only Buddy's own) -->
+        <!-- Scheduled tasks: their alarms (only Orion's own) -->
         <receiver
             android:name=".Schedules"
             android:exported="false" />
 
-        <!-- Sets the scheduled tasks' alarms again; from the system, so exported (it only re-reads Buddy's own schedules) -->
+        <!-- Sets the scheduled tasks' alarms again; from the system, so exported (it only re-reads Orion's own schedules) -->
         <receiver
             android:name=".Schedules$Boot"
             android:exported="true">

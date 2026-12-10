@@ -8,11 +8,11 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * The services saved in Buddy (Settings → Agents and models): a key at a service online (OpenRouter, Anthropic,
+ * The services saved in Orion (Settings → Agents and models): a key at a service online (OpenRouter, Anthropic,
  * OpenAI, DeepSeek…) or a server of the user's own (Ollama, LM Studio, llama.cpp), each with an Anthropic-style address
  * (Claude Code, OpenCode, Pi), an OpenAI-style one (OpenCode, Pi, and Codex when it has the Responses API), or both,
  * and the models it lists. A chat picks one of its models in the model sheet ("@id/model"); an agent can also use one
- * by default. Keys stay in Secrets and never enter Buddy's Linux: the agents talk to Relay, which adds them. Linux
+ * by default. Keys stay in Secrets and never enter Orion's Linux: the agents talk to Relay, which adds them. Linux
  * only gets $D/providers/&lt;id&gt;.json (no key), so buddy-run knows how to point each agent there.
  */
 final class Providers {
@@ -25,7 +25,7 @@ final class Providers {
         String model = "";
         /** The models the pickers show (empty: all of them; OpenRouter lists hundreds). */
         java.util.Set<String> shown = new java.util.LinkedHashSet<>();
-        /** Switched off by the user: its key stays saved, but no chat or agent uses it and Buddy doesn't call it. */
+        /** Switched off by the user: its key stays saved, but no chat or agent uses it and Orion doesn't call it. */
         boolean off;
 
         /** A server on this phone or the user's own network (Ollama, LM Studio, llama.cpp…). */
@@ -169,7 +169,7 @@ final class Providers {
     /**
      * Switches a service off or on again (on its screen). Off, its key and settings stay, but the pickers
      * don't offer it, an agent that used it by default goes back to its own (and returns to it when it's on again),
-     * a chat set to one of its models says so instead of running, and Buddy doesn't ask it for its models.
+     * a chat set to one of its models says so instead of running, and Orion doesn't ask it for its models.
      */
     static synchronized void setOff(Context c, P p, boolean off) {
         p.off = off;
@@ -224,7 +224,7 @@ final class Providers {
         return ref.startsWith("@") && ref.indexOf('/') > 0 ? ref.substring(1, ref.indexOf('/')) : "";
     }
 
-    /** The files for Buddy's Linux again as this build writes them (a field added since), once at start. */
+    /** The files for Orion's Linux again as this build writes them (a field added since), once at start. */
     static void rewrite(Context c) {
         try {
             store(c);
@@ -233,7 +233,7 @@ final class Providers {
     }
 
     /**
-     * Saves the list (no keys) and gives Buddy's Linux one file per service: its kind of address and its models. Each
+     * Saves the list (no keys) and gives Orion's Linux one file per service: its kind of address and its models. Each
      * file is replaced in place and only a removed service's goes, so a run starting meanwhile always finds its file.
      */
     private static synchronized void store(Context c) throws Exception {
@@ -396,7 +396,7 @@ final class Providers {
             boolean online = now - refreshedAt >= 600_000, local = now - localRefreshedAt >= 5_000;
             if (online) refreshedAt = now;
             if (local) localRefreshedAt = now;
-            // (models on this phone come from Buddy itself: OnPhone lists them, its engine runs only while used)
+            // (models on this phone come from Orion itself: OnPhone lists them, its engine runs only while used)
             for (P p : all()) if (!p.off && !OnPhone.ID.equals(p.id) && (p.local() ? local : online)) todo.add(p);
             // a picker opened while a fetch runs (one started as the screen came back): it hears how that one ends
             if (changed != null && (inFlight > 0 || !todo.isEmpty())) waiting.add(changed);

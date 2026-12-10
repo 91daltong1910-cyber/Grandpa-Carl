@@ -11,15 +11,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 /**
- * Where Buddy's Linux downloads from (Settings → Agents and models → Download server). By default Alpine's own server
+ * Where Orion's Linux downloads from (Settings → Agents and models → Download server). By default Alpine's own server
  * and npm's, which answer from near the user almost everywhere. Not everywhere: in mainland China they are slow or
  * blocked, Iran's link abroad has been mostly cut since early 2026, and Russia has had outages of the network Alpine's
- * server is on; the public DNS servers Buddy's Linux asks fail in the same places. So a server in the country can be
+ * server is on; the public DNS servers Orion's Linux asks fail in the same places. So a server in the country can be
  * chosen, or any other by its address.
  *
  * A mirror serves the same Alpine files: the system image is still checked against its SHA-256, and apk checks every
  * package's signature, so the mirror need not be trusted for those. What npm installs (Codex, OpenCode) comes from
- * the mirror's npm registry where one is named, and there the registry itself vouches for the packages. Buddy's Linux
+ * the mirror's npm registry where one is named, and there the registry itself vouches for the packages. Orion's Linux
  * then asks the phone's own DNS servers first.
  *
  * The ones offered were tested from outside (2026-11-15): each serves the image with the right SHA-256, the v3.24
@@ -86,7 +86,7 @@ final class Mirrors {
     }
 
     /**
-     * Makes Buddy's Linux (if installed) use the chosen server: apk's list of repositories, npm's registry and the DNS
+     * Makes Orion's Linux (if installed) use the chosen server: apk's list of repositories, npm's registry and the DNS
      * servers. Cheap when nothing changes; called before installs and each time the helper is synced, since the
      * phone's DNS servers change with the network.
      */
@@ -103,7 +103,7 @@ final class Mirrors {
                         "$1" + java.util.regex.Matcher.quoteReplacement(m.alpine) + "/$2/$3");
                 if (!now.equals(was)) write(repos, now);
             }
-            // npm's registry: only a line Buddy wrote itself is taken out again
+            // npm's registry: only a line Orion wrote itself is taken out again
             File npmrc = new File(root, "root/.npmrc");
             String rc = npmrc.exists() ? read(npmrc) : "", ours = Prefs.mirrorNpm(c);
             String line = m.npm.isEmpty() ? "" : "registry=" + m.npm;
@@ -113,7 +113,7 @@ final class Mirrors {
                 write(npmrc, rc);
                 Prefs.setMirrorNpm(c, line);
             }
-            // the DNS servers: only a list Buddy wrote itself is replaced (the user's own, set in a terminal, stays)
+            // the DNS servers: only a list Orion wrote itself is replaced (the user's own, set in a terminal, stays)
             File resolv = new File(root, "etc/resolv.conf");
             String has = resolv.exists() ? read(resolv) : "", mine = Prefs.mirrorDns(c);
             String dns = Linux.DNS;
@@ -127,7 +127,7 @@ final class Mirrors {
                 Prefs.setMirrorDns(c, m.id.isEmpty() ? "" : dns);
             }
         } catch (Exception e) {
-            android.util.Log.w("Buddy", "download server not applied", e);
+            android.util.Log.w("Orion", "download server not applied", e);
         }
     }
 

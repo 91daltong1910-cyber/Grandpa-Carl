@@ -21,16 +21,16 @@ import java.util.concurrent.Executors;
 /**
  * "Mute apps on hidden screens" (Background mode settings): an app in front on a chat's hidden screen plays its sound
  * through the phone's speaker (a video that starts by itself). While it's there, and not also on the user's own
- * screen, Buddy silences it through background mode's helper with Android's PLAY_AUDIO app op (audioserver then plays
+ * screen, Orion silences it through background mode's helper with Android's PLAY_AUDIO app op (audioserver then plays
  * its sound at volume 0), and puts the op back to "allow", the op's own default, once the app leaves the hidden screen,
  * comes to the real one, the hidden screen closes or the switch goes off (never to an explicit "default", which
  * silences an app for good: issue #121, see HiddenMuteOps).
  *
- * What Buddy changed is written down before the change (a list kept in Buddy's storage), so it is undone after a crash
- * or a restart too, as soon as the helper answers again: the op outlives Buddy, the helper and a restart of the phone.
- * An app whose op someone else set (the user, with adb) is never touched, and one changed again since Buddy muted it is
- * left as it is then; an explicit "default" (what Buddy 2.4.0 to 2.7.0 left behind) is mended (repair). Without the
- * helper running Buddy does nothing and says nothing. One worker thread.
+ * What Orion changed is written down before the change (a list kept in Orion's storage), so it is undone after a crash
+ * or a restart too, as soon as the helper answers again: the op outlives Orion, the helper and a restart of the phone.
+ * An app whose op someone else set (the user, with adb) is never touched, and one changed again since Orion muted it is
+ * left as it is then; an explicit "default" (what Orion 2.4.0 to 2.7.0 left behind) is mended (repair). Without the
+ * helper running Orion does nothing and says nothing. One worker thread.
  */
 final class HiddenMute {
     /**
@@ -63,7 +63,7 @@ final class HiddenMute {
         }
     };
 
-    /** Everything Buddy muted is put back now (the helper is about to quit). Blocks: not for the main thread. */
+    /** Everything Orion muted is put back now (the helper is about to quit). Blocks: not for the main thread. */
     static void restoreAllNow(Context c) {
         if (app == null) app = c.getApplicationContext();
         try {
@@ -79,7 +79,7 @@ final class HiddenMute {
     }
 
     /**
-     * Package → "allow", the mode it is put back to (Buddy 2.4.0 to 2.7.0 wrote the mode it found, "allow" or
+     * Package → "allow", the mode it is put back to (Orion 2.4.0 to 2.7.0 wrote the mode it found, "allow" or
      * "default", here; putting it back is "allow" for those too: see HiddenMuteOps).
      */
     @SuppressWarnings("unchecked")
@@ -139,7 +139,7 @@ final class HiddenMute {
 
     // ------------------------------------------------------------------ the op (decided in HiddenMuteOps)
 
-    /** Buddy's own Android user (appops acts on the user in front otherwise). */
+    /** Orion's own Android user (appops acts on the user in front otherwise). */
     private static final int USER = android.os.Process.myUid() / 100_000;
 
     /** What Android said the last time the repair couldn't be done: logged again only when it changes. */
@@ -171,7 +171,7 @@ final class HiddenMute {
     }
 
     /**
-     * Once after the update to 2.7.1 (issue #121): apps Buddy 2.4.0 to 2.7.0 put back at an explicit "default" (silent
+     * Once after the update to 2.7.1 (issue #121): apps Orion 2.4.0 to 2.7.0 put back at an explicit "default" (silent
      * for good, see HiddenMuteOps) get "allow" back, through the helper, with the switch on or off. Tried again on the
      * tick until it is done; what Android says against it goes to the log, in its own words, when that changes.
      */
@@ -184,7 +184,7 @@ final class HiddenMute {
         }
         String now = String.join("\n", said);
         if (now.isEmpty() || now.equals(lastSaid)) return; // (no helper, or the same words again)
-        for (String l : said) android.util.Log.w("Buddy", "PLAY_AUDIO repair: " + l);
+        for (String l : said) android.util.Log.w("Orion", "PLAY_AUDIO repair: " + l);
         lastSaid = now;
     }
 

@@ -41,7 +41,7 @@ import java.util.concurrent.Executors;
 import static app.buddy.assistant.Ui.*;
 
 /**
- * Files: what is in Buddy's Linux where the agents work, and the way to get files in and out of it. At the top are
+ * Files: what is in Orion's Linux where the agents work, and the way to get files in and out of it. At the top are
  * the places: Projects (/root/.buddy/work, the agents' workspace) and, opened from a chat, This chat (what was sent to
  * its Linux tools, and its attachments). In a folder: upload files of any size from the phone (LinuxFiles copies them),
  * make a folder, and for each file open it in another app, share it, save it to Downloads, rename or delete it, copy
@@ -797,7 +797,7 @@ public class FilesActivity extends Screen {
         TextView sub = text(this, about(e, size == null ? -1 : size[0]), 13, MUTED);
         sub.setPaddingRelative(0, dp(this, 2), 0, dp(this, 8));
         c.addView(sub);
-        if (e.link) { // where it points may be outside Buddy's Linux: it is never opened
+        if (e.link) { // where it points may be outside Orion's Linux: it is never opened
             TextView why = text(this, getString(R.string.files_link_info), 13, MUTED);
             why.setPaddingRelative(0, 0, 0, dp(this, 8));
             c.addView(why);
@@ -992,7 +992,7 @@ public class FilesActivity extends Screen {
     }
 
     private void copyPath(File f) {
-        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy", FilePlaces.linuxPath(this, f)));
+        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Orion", FilePlaces.linuxPath(this, f)));
         // (Android 13 and later say so themselves)
         if (android.os.Build.VERSION.SDK_INT < 33) Toast.makeText(this, R.string.chat_copied, Toast.LENGTH_SHORT).show();
     }
@@ -1195,7 +1195,7 @@ public class FilesActivity extends Screen {
         });
     }
 
-    /** Copies the files to the phone's Downloads/Buddy, as the save_to_downloads tool does. */
+    /** Copies the files to the phone's Downloads/Orion, as the save_to_downloads tool does. */
     private void save(List<FilePlaces.Entry> what) {
         final List<File> files = files(what);
         final Context app = getApplicationContext();

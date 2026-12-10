@@ -11,8 +11,8 @@ import java.util.List;
 import static app.buddy.assistant.Ui.*;
 
 /**
- * "Share to Buddy" from any app: a photo, a file, a link or text. The user picks a new chat or a recent one; the files
- * are copied into Buddy's storage at once (the share's read access ends with this screen) and the chat opens with them
+ * "Share to Orion" from any app: a photo, a file, a link or text. The user picks a new chat or a recent one; the files
+ * are copied into Orion's storage at once (the share's read access ends with this screen) and the chat opens with them
  * attached and the text in its message box, to send when they're ready. Nothing is sent on its own. A file too big to
  * attach can go to the chat's Linux tools instead (LinuxFiles).
  */
@@ -128,7 +128,7 @@ public final class ShareActivity extends Screen {
     }
 
     /**
-     * Too big to attach: sent straight to the chat's folder in Buddy's Linux instead, if the user wants. This screen
+     * Too big to attach: sent straight to the chat's folder in Orion's Linux instead, if the user wants. This screen
      * stays until the files are opened (the share's read access ends with it); the copy itself goes on after.
      */
     private void offerLinux(Sessions.Session ses, List<Uri> big, List<String> names, ArrayList<String> files, String text,
@@ -168,7 +168,7 @@ public final class ShareActivity extends Screen {
     private void go(Sessions.Session ses, ArrayList<String> files, String text, String error) {
         if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
         hub.select(ses);
-        // in Buddy's own task, not the sharing app's
+        // in Orion's own task, not the sharing app's
         Intent i = new Intent(this, ChatActivity.class).putExtra("id", ses.id)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (!text.isEmpty()) i.putExtra("draft", text);

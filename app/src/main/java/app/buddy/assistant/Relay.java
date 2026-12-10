@@ -12,10 +12,10 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * An agent's requests to a service saved in Buddy (Settings → Agents and models), with its API key: the agent is
+ * An agent's requests to a service saved in Orion (Settings → Agents and models), with its API key: the agent is
  * pointed at http://127.0.0.1:8765/llm/&lt;service&gt;/a/… (its Anthropic-style address) or …/o/… (its OpenAI-style one),
- * with Buddy's per-install token, and this sends each request on with the real key, streaming the reply back. The key
- * stays in Buddy's encrypted storage (Secrets) and never enters Buddy's Linux, so no agent, command or page it reads
+ * with Orion's per-install token, and this sends each request on with the real key, streaming the reply back. The key
+ * stays in Orion's encrypted storage (Secrets) and never enters Orion's Linux, so no agent, command or page it reads
  * can see it or send it anywhere.
  */
 final class Relay {
@@ -24,7 +24,7 @@ final class Relay {
     private Relay() {
     }
 
-    /** Where an agent in Buddy's Linux sends its requests for this service: its Anthropic-style or OpenAI-style API. */
+    /** Where an agent in Orion's Linux sends its requests for this service: its Anthropic-style or OpenAI-style API. */
     static String url(String service, boolean anthropic) {
         return "http://127.0.0.1:" + McpServer.PORT + PATH + service + (anthropic ? "/a" : "/o");
     }
@@ -82,7 +82,7 @@ final class Relay {
     }
 
     /**
-     * A llama.cpp server's model list has no context size Buddy reads (it names the one the model was trained with,
+     * A llama.cpp server's model list has no context size Orion reads (it names the one the model was trained with,
      * not the one the server runs it with, which is what counts and is often much smaller). The server says the
      * running one at /props. Without a size the agent can't tell when a chat is about to overrun the server and has
      * to be shortened. Asked only of the user's own server (this phone or their network), and only for models whose
@@ -265,7 +265,7 @@ final class Relay {
         return parts.length == 3 && ("/" + parts[2]).startsWith("/responses") && !isOpenAi(p.openai);
     }
 
-    /** rawPath: /llm/deepseek/a/v1/messages?beta=true. Already checked to carry Buddy's token. */
+    /** rawPath: /llm/deepseek/a/v1/messages?beta=true. Already checked to carry Orion's token. */
     static void handle(Context c, String method, String rawPath, Map<String, String> headers, byte[] body,
                        OutputStream out) throws Exception {
         handle(c, method, rawPath, headers, body, null, body.length, out);
@@ -295,17 +295,17 @@ final class Relay {
         String key = p == null ? null : Secrets.get(c, Providers.secretName(p.id));
         if (p != null && p.off) { // the user switched this service off (on its screen): nothing goes to it
             if (body == null) drain(from, length);
-            error(out, 403, "permission_error", p.name + " is switched off in Buddy. Switch it on in Buddy's Settings, "
+            error(out, 403, "permission_error", p.name + " is switched off in Orion. Switch it on in Orion's Settings, "
                     + "under Agents and models, or pick another model for this chat.");
             return;
         }
         if (key == null || base.isEmpty()) {
             if (body == null) drain(from, length); // the caller reads the answer only once its request is through
-            error(out, 401, "No key saved in Buddy for this service. Add it in Buddy's Settings, under Agents and models.");
+            error(out, 401, "No key saved in Orion for this service. Add it in Orion's Settings, under Agents and models.");
             return;
         }
         String rest = parts.length == 3 ? "/" + parts[2] : "";
-        if (OnPhone.ID.equals(p.id)) { // a model on this phone: Buddy runs it, started now if need be
+        if (OnPhone.ID.equals(p.id)) { // a model on this phone: Orion runs it, started now if need be
             String model = "";
             String chat = McpServer.CALLER_CHAT.get();
             Sessions.Session ses = chat == null ? null : ChatHub.get(c).sessions.find(chat);
@@ -530,7 +530,7 @@ final class Relay {
      * the user as its own API error, so it says what helps.
      */
     static void tooLarge(OutputStream out, long size, int max) throws Exception {
-        error(out, 413, "request_too_large", "This request is " + (size >> 20) + " MB; Buddy has to rewrite requests to this "
+        error(out, 413, "request_too_large", "This request is " + (size >> 20) + " MB; Orion has to rewrite requests to this "
                 + "service and can do that up to " + (max >> 20) + " MB. A chat's pictures travel with every request: "
                 + "use Compact now in the chat, or start a new chat.");
     }

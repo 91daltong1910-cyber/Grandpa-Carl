@@ -19,9 +19,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Voice input through ChatGPT's voice on the user's ChatGPT plan, via Codex. Codex's app server (in Buddy's
+ * Voice input through ChatGPT's voice on the user's ChatGPT plan, via Codex. Codex's app server (in Orion's
  * Linux) starts a realtime voice session over WebRTC; the phone side of the call is a small page in a WebView
- * (Android's WebRTC). Buddy only wants the transcript of what the user says: the voice's replies are never
+ * (Android's WebRTC). Orion only wants the transcript of what the user says: the voice's replies are never
  * played, the session runs read-only with no phone tools, and any Codex task it tries to start is stopped.
  */
 final class CodexDictation {
@@ -64,7 +64,7 @@ final class CodexDictation {
         done.setLength(0);
         partial = "";
         l.onPartial("");
-        // Buddy records from now on (the WebView can't open the mic on some phones); ChatGPT hears it all once connected
+        // Orion records from now on (the WebView can't open the mic on some phones); ChatGPT hears it all once connected
         final EndOfSpeech eos = new EndOfSpeech(Prefs.voicePauseMs(c)); // the pause chosen in Settings (issue #118)
         MicServer.levels = v -> main.post(() -> {
             if (listener != l || finishing) return;
@@ -216,7 +216,7 @@ final class CodexDictation {
                             "the connection failed".equals(why) ? BuddyApp.str(R.string.dictation_connection_failed) : why));
                 });
             }
-        }, "Buddy");
+        }, "Orion");
         web.loadDataWithBaseURL("https://buddy.local/", PAGE, "text/html", "utf-8", null);
     }
 
@@ -255,7 +255,7 @@ final class CodexDictation {
         if (server != null) server.destroy();
         threadId = null;
         appContext = c.getApplicationContext();
-        // Buddy's phone tools are only given to chats (on their command line), never here; no app connectors either
+        // Orion's phone tools are only given to chats (on their command line), never here; no app connectors either
         Linux.exec(c, "mkdir -p " + DIR, 30);
         Process p = Linux.builder(c, "/bin/sh", "-c", "cd " + DIR + " && exec codex app-server -c features.apps=false 2>" + DIR + "/server.log").start();
         server = p;
@@ -278,7 +278,7 @@ final class CodexDictation {
 
     /**
      * ChatGPT's own error for a voice call, as it said it, and under it what a "404 Not Found" for the call's address
-     * means (issue #92): the voice call was turned away for this account by ChatGPT, not a fault of Buddy or of
+     * means (issue #92): the voice call was turned away for this account by ChatGPT, not a fault of Orion or of
      * Codex's version (the same Codex versions place calls for other accounts).
      */
     static String voiceError(Context c, String msg) {
@@ -519,7 +519,7 @@ final class CodexDictation {
     }
 
     /**
-     * The phone side of the call. Buddy records from the tap (MicServer); once the call is connected the page
+     * The phone side of the call. Orion records from the tap (MicServer); once the call is connected the page
      * plays that recording into it at real time from the start, so nothing said while connecting is lost.
      */
     private static final String PAGE = "<!doctype html><html><body><script>\n"
@@ -534,17 +534,17 @@ final class CodexDictation {
             + "    let fifo = new Float32Array(0), pos = 0, playing = false;\n"
             + "    proc.onaudioprocess = e => {\n"
             + "      const out = e.outputBuffer.getChannelData(0); out.fill(0);\n"
-            + "      if (!connected) return;\n" // Buddy keeps recording meanwhile: nothing is lost
-            + "      const bin = atob(Buddy.pull(6400));\n" // up to 200 ms per call: catches up on the backlog
+            + "      if (!connected) return;\n" // Orion keeps recording meanwhile: nothing is lost
+            + "      const bin = atob(Orion.pull(6400));\n" // up to 200 ms per call: catches up on the backlog
             + "      if (bin.length > 1) {\n"
             + "        const add = new Float32Array(bin.length >> 1);\n"
             + "        for (let i = 0; i < add.length; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; add[i] = v / 32768; }\n"
             + "        const f = new Float32Array(fifo.length + add.length); f.set(fifo); f.set(add, fifo.length); fifo = f;\n"
             + "      }\n"
             + "      const need = Math.ceil(out.length * ratio + pos) + 2;\n"
-            + "      if (!playing && fifo.length < need + 2400) { if (!bin.length) Buddy.idle(); return; }\n" // keep a 150 ms cushion: no gaps
+            + "      if (!playing && fifo.length < need + 2400) { if (!bin.length) Orion.idle(); return; }\n" // keep a 150 ms cushion: no gaps
             + "      playing = true;\n"
-            + "      if (fifo.length < need) { if (!bin.length) Buddy.idle(); return; }\n"
+            + "      if (fifo.length < need) { if (!bin.length) Orion.idle(); return; }\n"
             + "      for (let i = 0; i < out.length; i++) { const x = i * ratio + pos, k = x | 0, t = x - k; out[i] = fifo[k] * (1 - t) + fifo[k + 1] * t; }\n"
             + "      const end = out.length * ratio + pos, used = Math.floor(end); pos = end - used; fifo = fifo.subarray(used);\n"
             + "    };\n"
@@ -554,15 +554,15 @@ final class CodexDictation {
             + "    pc.createDataChannel('oai-events');\n"
             + "    pc.ontrack = e => { e.track.enabled = false; };\n" // never play the voice's replies
             + "    pc.onconnectionstatechange = () => {\n"
-            + "      if (pc.connectionState === 'connected') { connected = true; Buddy.connected(); }\n"
-            + "      else if (pc.connectionState === 'failed') Buddy.failed('the connection failed');\n"
+            + "      if (pc.connectionState === 'connected') { connected = true; Orion.connected(); }\n"
+            + "      else if (pc.connectionState === 'failed') Orion.failed('the connection failed');\n"
             + "    };\n"
             + "    await pc.setLocalDescription(await pc.createOffer());\n"
             + "    await new Promise(r => { if (pc.iceGatheringState === 'complete') r(); else { pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') r(); }; setTimeout(r, 1500); } });\n"
-            + "    Buddy.offer(pc.localDescription.sdp);\n"
-            + "  } catch (e) { Buddy.failed(String(e && e.message || e)); }\n"
+            + "    Orion.offer(pc.localDescription.sdp);\n"
+            + "  } catch (e) { Orion.failed(String(e && e.message || e)); }\n"
             + "}\n"
-            + "function answer(sdp) { pc.setRemoteDescription({type: 'answer', sdp}).catch(e => Buddy.failed(String(e.message || e))); }\n"
+            + "function answer(sdp) { pc.setRemoteDescription({type: 'answer', sdp}).catch(e => Orion.failed(String(e.message || e))); }\n"
             + "start();\n"
             + "</script></body></html>";
 }

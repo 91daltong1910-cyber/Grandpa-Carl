@@ -55,7 +55,7 @@ final class WorkNotice implements ChatHub.Listener {
             // (a sub-agent works for its chat, which is named)
             for (Sessions.Session s : hub.sessions.all) if (s.running && s.parent.isEmpty() && s != first) names.add(s.label());
         }
-        // sessions from outside Buddy (a paired computer, this phone's terminal) working on the phone: named too,
+        // sessions from outside Orion (a paired computer, this phone's terminal) working on the phone: named too,
         // and looked at again a minute on, when one that went quiet no longer counts as working
         java.util.List<String> outside = Background.outsideActive();
         outside.removeIf(k -> !Background.outsideHidden(k)); // one on the real screen has the control chip

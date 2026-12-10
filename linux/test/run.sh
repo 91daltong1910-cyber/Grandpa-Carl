@@ -2,7 +2,7 @@
 # The helper's translation of each agent's output, tested on real recorded runs: every fixtures/<agent>/<case>_<cli
 # version>.jsonl goes through buddy-run's stream_<agent>, and its events must match <case>_<cli version>.expected.jsonl
 # (compared as sorted JSON). When an agent update changes its output, add the new version's recording next to the old
-# one rather than replacing it, as long as Buddy supports both.
+# one rather than replacing it, as long as Orion supports both.
 #   run.sh            run every fixture
 #   run.sh --update   rewrite the expected files from the current helper (check the diff before committing)
 set -u
@@ -183,7 +183,7 @@ for t in grep ls touch printf mkdir rm find timeout; do p=$(command -v "$t") && 
 forget_run
 forget_fails
 
-# Pi on a service saved in Buddy: what run_pi hands it. A stand-in for Pi answers with what it was given: its --model,
+# Pi on a service saved in Orion: what run_pi hands it. A stand-in for Pi answers with what it was given: its --model,
 # the providers in its folder's models.json, the relay's entry there and the wait for a local server. The user's own
 # models.json keeps its provider and isn't touched, and a run without a service finds the user's files linked again.
 mkdir -p "$H/.buddy/providers" "$H/.pi/agent"
@@ -224,7 +224,7 @@ if [ "$before" = "$(cat "$H/.pi/agent/models.json" "$H/.pi/agent/settings.json")
 else echo "FAIL run pi-user-files: the user's own models.json or settings.json changed"; failed=$((failed + 1)); fi
 
 # OpenCode in lite mode (a small model): every message is a conversation of its own (no -s; the id before goes to
-# .old), named by Buddy (--title, so the model writes no title first), with no compaction; a failed lite run isn't
+# .old), named by Orion (--title, so the model writes no title first), with no compaction; a failed lite run isn't
 # tried again. Not in lite, a chat goes on with its one conversation and the config has no compaction key. A stand-in
 # for OpenCode 2.3 (where its npm package puts it) logs what it was given and answers with a new id, or the one in -s.
 OC=$H/.local/lib/node_modules/@opencode/cli
@@ -261,8 +261,8 @@ oc_check() { # oc_check <case> <got> <want>
 }
 q='[.resumed, .title, (.config | if type == "object" then (.compaction | tojson) + " " + (.mcp.servers | keys | join(",")) else . end)] | join(" ")'
 rm -f "$H/oc-calls"
-oc_check opencode-lite-first "$(oc_run runlite lite | jq -r "$q")" 'ses_new1 Buddy {"auto":false} phone'
-oc_check opencode-lite-second "$(oc_run runlite lite | jq -r "$q")" 'ses_new2 Buddy {"auto":false} phone'
+oc_check opencode-lite-first "$(oc_run runlite lite | jq -r "$q")" 'ses_new1 Orion {"auto":false} phone'
+oc_check opencode-lite-second "$(oc_run runlite lite | jq -r "$q")" 'ses_new2 Orion {"auto":false} phone'
 oc_check opencode-lite-ids "$(cat "$H/.buddy/sessions/runlite/opencode-session") $(paste -sd, "$H/.buddy/sessions/runlite/opencode-session.old")" \
   'ses_new2 ses_new1'
 oc_check opencode-full-first "$(oc_run runfull | jq -r "$q")" 'ses_new3 - null phone'

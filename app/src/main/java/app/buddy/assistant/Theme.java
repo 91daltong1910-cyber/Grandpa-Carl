@@ -8,7 +8,7 @@ import android.view.View;
 import android.view.Window;
 
 /**
- * Computes Buddy's palette from the user's appearance settings (mode, accent, surface style) and
+ * Computes Orion's palette from the user's appearance settings (mode, accent, surface style) and
  * writes it into the {@link Ui} colour fields. Every screen calls {@link #apply(Activity)} in onCreate.
  */
 final class Theme {
@@ -65,7 +65,7 @@ final class Theme {
         applied = key;
 
         if (dark) {
-            // Buddy 3: soft layered surfaces (BG < CARD < CARD2); NAV is the floating nav pill
+            // Orion 3: soft layered surfaces (BG < CARD < CARD2); NAV is the floating nav pill
             switch (surface) {
                 case "neutral":
                     set(0xFF121212, 0xFF1D1D1C, 0xFF2A2A29, 0xFF242423, 0xFF0B0B0B);

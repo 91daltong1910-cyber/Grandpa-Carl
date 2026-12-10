@@ -46,7 +46,7 @@ final class ChatHub {
         if (monitor != null) monitor.onMonitor(ev);
     }
 
-    /** Turn an existing Claude Code / Codex session into a Buddy chat that continues it. */
+    /** Turn an existing Claude Code / Codex session into a Orion chat that continues it. */
     Sessions.Session adopt(String backend, String agentSessionId, String title) {
         Sessions.Session s = sessions.create(backend);
         s.wantsOwn = false; // (its agent's conversation is where it was started: the folder doesn't change under it)
@@ -75,7 +75,7 @@ final class ChatHub {
         Prefs.carryTool(app, "delegate", "team", "team_change", "team_start");
         Prefs.carryTool(app, "subagents");
         sessions = new Sessions(app);
-        // a chat still marked working when Buddy starts was cut off: Android closed Buddy (an update, low memory), and
+        // a chat still marked working when Orion starts was cut off: Android closed Orion (an update, low memory), and
         // its agent with it
         for (String id : Prefs.busyChats(app)) {
             Sessions.Session s = sessions.find(id);
@@ -84,7 +84,7 @@ final class ChatHub {
             s.interrupted = true;
             sessions.add(s, Bubble.Kind.STEP, app.getString(R.string.hub_interrupted), null);
         }
-        // incognito chats don't outlive Buddy: they go, with what their agent kept of them
+        // incognito chats don't outlive Orion: they go, with what their agent kept of them
         List<String> forgetting = new ArrayList<>();
         for (Sessions.Session s : new ArrayList<>(sessions.all)) {
             if (!s.incognito) continue;
@@ -101,15 +101,15 @@ final class ChatHub {
         }
         pruneLinux(forgetting);
         // sub-agents from before 2.5.0, when the team took over from them: nothing ends them any more, so they go
-        // now (their reports went back long ago; Buddy starts with none running)
+        // now (their reports went back long ago; Orion starts with none running)
         main.post(() -> {
             for (Sessions.Session s : new ArrayList<>(sessions.all)) if (!s.parent.isEmpty() && s.member.isEmpty()) delete(s);
         });
     }
 
     /**
-     * Removes the folders in Buddy's Linux of chats Buddy no longer has (before 2.2.26 the 21st chat dropped the oldest,
-     * but its folder stayed), once per version of Buddy. Only when every chat was read, so one that failed to read
+     * Removes the folders in Orion's Linux of chats Orion no longer has (before 2.2.26 the 21st chat dropped the oldest,
+     * but its folder stayed), once per version of Orion. Only when every chat was read, so one that failed to read
      * keeps its agent's session; chats being forgotten (incognito) keep theirs for their own delete, which reads it.
      */
     private void pruneLinux(List<String> forgetting) {
@@ -119,7 +119,7 @@ final class ChatHub {
         List<String> keep = new ArrayList<>(forgetting);
         for (Sessions.Session s : sessions.all) keep.add(s.id);
         for (String id : keep) {
-            if (!id.matches("[0-9a-f]{12}")) return; // not one Buddy made: better keep everything
+            if (!id.matches("[0-9a-f]{12}")) return; // not one Orion made: better keep everything
             if (ids.length() > 0) ids.append(',');
             ids.append(id);
         }
@@ -177,7 +177,7 @@ final class ChatHub {
         // (lite: the agent starts a conversation of its own, with no record of the task: it is told the task again)
         boolean lite = Lite.on(ses) && !ses.liteAsk.isEmpty();
         try {
-            return send(ses, app.getString(R.string.hub_resume_message), null, "(From Buddy, not the user) Android closed Buddy "
+            return send(ses, app.getString(R.string.hub_resume_message), null, "(From Orion, not the user) Android closed Orion "
                     + "in the middle of your last task, and stopped you with it. Check what is already done (the screen, the "
                     + (lite ? "files" : "files, the conversation so far") + "), then carry on from where you stopped. Don't "
                     + "redo steps that already happened, such as sending a message again."
@@ -350,9 +350,9 @@ final class ChatHub {
                 }
                 try { // (inside Linux, as its other deletes: links in it aren't followed out of it)
                     String out = Linux.exec(app, "cd /root/.buddy/work && rm -rf -- '" + rel.replace("'", "'\\''") + "'", 300);
-                    if (!out.trim().endsWith("[exit 0]")) android.util.Log.w("Buddy", "own folder not removed: " + out.trim());
+                    if (!out.trim().endsWith("[exit 0]")) android.util.Log.w("Orion", "own folder not removed: " + out.trim());
                 } catch (Exception e) {
-                    android.util.Log.w("Buddy", "own folder not removed: " + e.getMessage());
+                    android.util.Log.w("Orion", "own folder not removed: " + e.getMessage());
                 }
             }, "own-folder").start();
         }
@@ -588,7 +588,7 @@ final class ChatHub {
 
     /** While sendTeam sends (main thread): who the message goes to, for the message made in there. */
     private String sendingTo, sendingAlso;
-    /** The message being sent is Buddy's own line to the leader (Team.carryOn): a note in the chat, not the user's. */
+    /** The message being sent is Orion's own line to the leader (Team.carryOn): a note in the chat, not the user's. */
     private boolean sendingOwn;
 
     /**
@@ -698,11 +698,11 @@ final class ChatHub {
         }
         boolean hasFiles = files != null && !files.isEmpty();
         if (text.isEmpty() && !hasFiles && sendingLinux == null) return null;
-        // the phone tools live in Buddy's accessibility service: without it the agent can't reach them and its run
-        // ends a few seconds in, which looked like Buddy's Linux had failed. Said as what it is (issue #54).
+        // the phone tools live in Orion's accessibility service: without it the agent can't reach them and its run
+        // ends a few seconds in, which looked like Orion's Linux had failed. Said as what it is (issue #54).
         // (before Auto picks a route: a message refused here must not move the chat to another agent)
         if (BuddyService.get() == null) {
-            BuddyService.restoreAccess(app); // dropped by Android: back on for the next message, where Buddy may
+            BuddyService.restoreAccess(app); // dropped by Android: back on for the next message, where Orion may
             return app.getString(SetupState.accessibilityEnabled(app) ? R.string.hub_accessibility_dead
                     : R.string.hub_accessibility_off);
         }
@@ -889,7 +889,7 @@ final class ChatHub {
 
     /**
      * The helper that ran this chat's agent is gone. It says buddy_done however it ends, except when it is killed
-     * outright (Android freeing memory, Buddy's Linux crashing): then the chat stayed "working" for good, and a chat
+     * outright (Android freeing memory, Orion's Linux crashing): then the chat stayed "working" for good, and a chat
      * waiting for it as its sub-agent with it. The run ends here, as failed.
      */
     private void helperGone(Sessions.Session ses, int runId, int code) {
@@ -1323,7 +1323,7 @@ final class ChatHub {
                 : R.string.hub_accessibility_off);
         if (err == null) err = autoLaunch(ses, autoText(ses, fromName, fresh, same), fresh, hold);
         if (err == null) return;
-        if (hold) { // (Buddy can't run it now: the wait goes on, and tries again soon)
+        if (hold) { // (Orion can't run it now: the wait goes on, and tries again soon)
             ses.autoWaitAt = System.currentTimeMillis() + AUTO_RETRY_MS;
             sessions.save(ses);
             Auto.arm(app, ses);
@@ -1356,7 +1356,7 @@ final class ChatHub {
         ses.autoHold = hold;
         run[0] = ses.runId;
         ses.status = app.getString(R.string.hub_thinking);
-        if (hold) { // (the wait's alarm is set again for while it tries: if Android closes Buddy now, it tries again)
+        if (hold) { // (the wait's alarm is set again for while it tries: if Android closes Orion now, it tries again)
             ses.autoWaitAt = System.currentTimeMillis() + AUTO_RETRY_MS;
             Auto.arm(app, ses);
         }
@@ -1396,7 +1396,7 @@ final class ChatHub {
         if (fresh && ses.handover != null) {
             String[] t = transcript(ses, at);
             b.append("[This chat was with another agent (").append(from).append(") until now. The user set the chat to ")
-                    .append("Auto (free agents, one after the other), and Buddy moved it to you because that agent hit its ")
+                    .append("Auto (free agents, one after the other), and Orion moved it to you because that agent hit its ")
                     .append("usage limit.");
             if (!t[0].isEmpty()) {
                 b.append(" Below is the conversation before the user's latest message").append(t[1].isEmpty() ? "" : " (its earlier part is left out)")
@@ -1408,14 +1408,14 @@ final class ChatHub {
             }
             b.append(steps ? "[The user's message, which the other agent started on:]\n\n" : "[The user's message to you now:]\n\n");
         } else if (same) { // (after a wait: the same agent and model, back from its limit)
-            b.append(steps ? "(From Buddy, not the user) Your usage limit stopped you in the middle of this task, and "
+            b.append(steps ? "(From Orion, not the user) Your usage limit stopped you in the middle of this task, and "
                     + "you're back now. The user's message was:\n\n"
-                    : "(From Buddy, not the user) Your usage limit stopped you before you answered this message, and "
+                    : "(From Orion, not the user) Your usage limit stopped you before you answered this message, and "
                     + "you're back now. The user's message again:\n\n");
         } else {
-            b.append(steps ? "(From Buddy, not the user) The model you were on hit its usage limit in the middle of this "
+            b.append(steps ? "(From Orion, not the user) The model you were on hit its usage limit in the middle of this "
                     + "task, and you go on with another model now. The user's message was:\n\n"
-                    : "(From Buddy, not the user) The model you were on hit its usage limit before it answered, and you go "
+                    : "(From Orion, not the user) The model you were on hit its usage limit before it answered, and you go "
                     + "on with another model now. The user's message again:\n\n");
         }
         b.append(ses.autoPrompt);
@@ -1430,7 +1430,7 @@ final class ChatHub {
 
     /**
      * A chat's wait for a free route is up (its alarm, main thread): the first route back gets the message, its errors
-     * held back. When Buddy can't run it now (another chat works, no service, no internet), it tries again soon.
+     * held back. When Orion can't run it now (another chat works, no service, no internet), it tries again soon.
      */
     void autoWake(String chat) {
         Sessions.Session ses = sessions.find(chat);
@@ -1464,7 +1464,7 @@ final class ChatHub {
     /**
      * The most of a chat's text a new agent is handed, in UTF-8 bytes: the end of it, where the work stands. The
      * message goes to the agent as one argument, which Linux caps at 128 KB, and it shares that with the user's
-     * own message and, for some agents, Buddy's instructions.
+     * own message and, for some agents, Orion's instructions.
      */
     private static final int HANDOVER_MAX = 60_000;
 
@@ -1540,7 +1540,7 @@ final class ChatHub {
             } else if (m.kind == Bubble.Kind.BUDDY) {
                 k = LiteHistory.Kind.AGENT;
             } else if (m.kind == Bubble.Kind.STEP && !noteLine(m, noted) || m.kind == Bubble.Kind.ERROR && m.cut) {
-                // (Buddy's line for a note isn't a step; an error that ended the run cut off what the agent was
+                // (Orion's line for a note isn't a step; an error that ended the run cut off what the agent was
                 // saying, as a step does; any other error, such as a message that couldn't go, leaves the answer be)
                 k = LiteHistory.Kind.STEP;
             }
@@ -1555,7 +1555,7 @@ final class ChatHub {
         return LiteHistory.of(items);
     }
 
-    /** Buddy's "Added while working" line after a note of the user's (noted: that line's text around the name). */
+    /** Orion's "Added while working" line after a note of the user's (noted: that line's text around the name). */
     private static boolean noteLine(Sessions.Msg m, String[] noted) {
         return noted.length == 2 && m.kind == Bubble.Kind.STEP && m.text != null && m.text.startsWith(noted[0])
                 && m.text.endsWith(noted[1]);
@@ -1712,20 +1712,20 @@ final class ChatHub {
         changed();
     }
 
-    /** Can this chat's missing start be looked up? Claude Code and Codex keep a record Buddy can read. */
+    /** Can this chat's missing start be looked up? Claude Code and Codex keep a record Orion can read. */
     static boolean canRestore(Sessions.Session ses) {
         return ses.cut && ("claude".equals(ses.backend) || "codex".equals(ses.backend));
     }
 
     /**
      * A chat that lost its start to the old 150-message limit gets it back from its agent's own record of the
-     * conversation (Claude Code's or Codex's session file in Buddy's Linux): what the user and the agent said before
-     * the first message Buddy still has. The tool steps of that part aren't rebuilt, only the words. done gets how
+     * conversation (Claude Code's or Codex's session file in Orion's Linux): what the user and the agent said before
+     * the first message Orion still has. The tool steps of that part aren't rebuilt, only the words. done gets how
      * many messages came back (0: none found), on the main thread.
      */
     void restoreEarlier(final Sessions.Session ses, final java.util.function.IntConsumer done) {
         final boolean codex = "codex".equals(ses.backend);
-        final List<String> have = new ArrayList<>(); // Buddy's first messages with words, as "U…" or "B…"
+        final List<String> have = new ArrayList<>(); // Orion's first messages with words, as "U…" or "B…"
         for (Sessions.Msg m : ses.messages) {
             if (m.kind != Bubble.Kind.USER && m.kind != Bubble.Kind.BUDDY || m.text.trim().length() < 8) continue;
             have.add((m.kind == Bubble.Kind.USER ? "U" : "B") + key(m.text));
@@ -1755,7 +1755,7 @@ final class ChatHub {
                     JSONObject o = all.getJSONObject(i);
                     keys.add(("user".equals(o.optString("role")) ? "U" : "B") + key(o.optString("text")));
                 }
-                // where Buddy's part begins in the record: its first message with words (or, if that one reads
+                // where Orion's part begins in the record: its first message with words (or, if that one reads
                 // differently there, the next ones, minus those before them)
                 int from = -1;
                 for (int j = 0; j < have.size() && from < 0; j++) {
@@ -1782,7 +1782,7 @@ final class ChatHub {
         }).start();
     }
 
-    /** A message's words for comparing Buddy's copy with the agent's record: the start, spaces evened out. */
+    /** A message's words for comparing Orion's copy with the agent's record: the start, spaces evened out. */
     private static String key(String text) {
         String t = text.trim().replaceAll("\\s+", " ");
         return t.length() > 160 ? t.substring(0, 160) : t;
@@ -1868,7 +1868,7 @@ final class ChatHub {
     int folderUsers(Sessions.Session ses) {
         int n = 0;
         for (Sessions.Session o : sessions.all) {
-            // (the copy Buddy keeps of a chat before a message was edited doesn't hold it: it would keep the folder
+            // (the copy Orion keeps of a chat before a message was edited doesn't hold it: it would keep the folder
             // for good, also an incognito chat's. A chat the user archived does: it comes back with its next message)
             if (o == ses || o.parent.equals(ses.id) || o.folder.isEmpty() || o.editCopy) continue;
             if (o.folder.equals(ses.folder) || o.folder.startsWith(ses.folder + "/")) n++;
@@ -1943,7 +1943,7 @@ final class ChatHub {
 
     /**
      * The calling chat's approvals choice (any thread, see Session.approvals): "", "routine" or "strict". Always ""
-     * for a session outside Buddy's chats and for a sub-agent, which only looks things up.
+     * for a session outside Orion's chats and for a sub-agent, which only looks things up.
      */
     String approvalsFor(String chat) {
         Sessions.Session s = byId(chat);
@@ -1983,7 +1983,7 @@ final class ChatHub {
         changed();
     }
 
-    /** The calling chat's "Allowed without asking" apps (any thread); empty for a session outside Buddy's chats. */
+    /** The calling chat's "Allowed without asking" apps (any thread); empty for a session outside Orion's chats. */
     java.util.Set<String> allowedFor(String chat) {
         Sessions.Session s = byId(chat);
         if (s == null) return java.util.Collections.emptySet();
@@ -1994,7 +1994,7 @@ final class ChatHub {
 
     /**
      * Whether the agent behind a phone tool call has Linux tools (any thread): its chat's own, or for the user's own
-     * sessions outside Buddy's chats (no chat), the Settings default.
+     * sessions outside Orion's chats (no chat), the Settings default.
      */
     boolean devFor(String chat) {
         if (chat == null) return Prefs.devMode(app);
@@ -2074,7 +2074,7 @@ final class ChatHub {
 
     void onEvent(JSONObject ev) {
         Sessions.Session ses = sessions.find(ev.optString("buddy_session", null));
-        if (ses == null) return; // unknown chat (deleted, or started outside Buddy)
+        if (ses == null) return; // unknown chat (deleted, or started outside Orion)
         ses.lastEventAt = SystemClock.elapsedRealtime();
         ses.streamAt = ses.lastEventAt;
         String type = ev.optString("type");
@@ -2154,7 +2154,7 @@ final class ChatHub {
                         String full = step == null ? null : describeTool(c.optString("name"), c.optJSONObject("input"), true);
                         boolean teamStep = tn.equals(TOOL_PREFIX + "team") || tn.equals(TOOL_PREFIX + "team_change");
                         if (full != null && teamStep && ses.stepsShown.remove(full)) {
-                            // (Buddy showed it when the call came in: not twice)
+                            // (Orion showed it when the call came in: not twice)
                         } else if (step != null) {
                             if (teamStep) ses.stepsReported.add(full); // (its call comes in after: not shown again then)
                             if (!BOOKKEEPING.contains(tn)) { // a step of the task, for Auto's hand-over (issue #32)
@@ -2340,7 +2340,7 @@ final class ChatHub {
 
     /**
      * The model to run. OpenCode's own default free model can take over 30 seconds to answer, so without
-     * connected providers Buddy uses Big Pickle, which answers in seconds.
+     * connected providers Orion uses Big Pickle, which answers in seconds.
      */
     /** The helper's mode for a chat's run: "1" with Linux tools, "0" without. */
     private static String devArg(Sessions.Session ses) {
@@ -2389,7 +2389,7 @@ final class ChatHub {
                 Sessions.Msg m = msgs.get(i);
                 if (m.kind != Bubble.Kind.USER) continue;
                 String t = m.text == null ? "" : m.text.trim();
-                // (a note has Buddy's "Added while working" line after it: a short message of the user's that the
+                // (a note has Orion's "Added while working" line after it: a short message of the user's that the
                 // notes happen to contain isn't one)
                 if (t.isEmpty() || !text.contains(t) || !(i + 1 < msgs.size() && noteLine(msgs.get(i + 1), noted))) break;
                 notes.add(m);
@@ -2459,7 +2459,7 @@ final class ChatHub {
      * Notes for the agent that's working, to attach to a phone tool's result (any thread). Taken once: null
      * when there are none.
      */
-    /** chat: the calling chat, whose notes these are (null, an agent outside Buddy's chats: any working chat's). */
+    /** chat: the calling chat, whose notes these are (null, an agent outside Orion's chats: any working chat's). */
     /** Whether takeNotes(chat) would hand something over. */
     boolean hasNotes(String chat) {
         for (Sessions.Session s : new ArrayList<>(sessions.all)) {
@@ -2627,7 +2627,7 @@ final class ChatHub {
     }
 
     /**
-     * An error that ended the agent's run (its engine's, or Buddy giving up on it), marked so: what the agent said
+     * An error that ended the agent's run (its engine's, or Orion giving up on it), marked so: what the agent said
      * just before it isn't an answer (see liteHistory). Not other errors, such as a message that couldn't be sent,
      * which come after an answer that stands.
      */
@@ -2705,13 +2705,13 @@ final class ChatHub {
         return name.replaceAll("\\.[A-Za-z0-9]{1,5}$", "").toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** A picture's path in Buddy's Linux, as agents write it: /root/.buddy/work/chart.png, ~/out/photo.jpg. */
+    /** A picture's path in Orion's Linux, as agents write it: /root/.buddy/work/chart.png, ~/out/photo.jpg. */
     private static final java.util.regex.Pattern PICTURE = java.util.regex.Pattern.compile(
             "(?<![\\w/.~-])(~|/(?:root|tmp|home|srv|opt|var|mnt|media))(/[^\\s`'\"()\\[\\]<>|*]+?\\.(?i:png|jpe?g|webp|gif))(?![\\w/])");
 
     /**
-     * Pictures a reply names in Buddy's Linux (a chart the agent drew, a photo it edited), copied to the attachments so
-     * the chat shows them under it; at most 4. Only files inside Buddy's Linux, never through a link out of it.
+     * Pictures a reply names in Orion's Linux (a chart the agent drew, a photo it edited), copied to the attachments so
+     * the chat shows them under it; at most 4. Only files inside Orion's Linux, never through a link out of it.
      */
     private List<String> pictures(String text) {
         List<String> out = new ArrayList<>();
@@ -2727,7 +2727,7 @@ final class ChatHub {
         return out;
     }
 
-    /** A picture inside Buddy's Linux, never through a link out of it, copied to the attachments; null if it can't be. */
+    /** A picture inside Orion's Linux, never through a link out of it, copied to the attachments; null if it can't be. */
     private String picture(String path) {
         try {
             if (!Linux.installed(app)) return null;

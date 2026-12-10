@@ -130,7 +130,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     private LinearLayout laterList;
     /** The skills offered while the message starts with "/". */
     private LinearLayout slashList;
-    /** "Android closed Buddy while this chat was working": Continue or Dismiss. */
+    /** "Android closed Orion while this chat was working": Continue or Dismiss. */
     private LinearLayout interruptedBox, autoBox;
     private EditText input;
     private int maxBubble;
@@ -138,7 +138,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     private final java.util.List<String> pending = new java.util.ArrayList<>(); // attachments for the next message
     /** Files sent to the chat's Linux tools, for the next message: their paths there (shown as chips, like attachments). */
     private java.util.List<String> pendingLinux = new java.util.ArrayList<>();
-    /** Those chips per chat, kept while Buddy runs: leaving the chat or turning the phone doesn't lose them. */
+    /** Those chips per chat, kept while Orion runs: leaving the chat or turning the phone doesn't lose them. */
     private static final java.util.Map<String, java.util.List<String>> LINUX_CHIPS = new java.util.HashMap<>();
     private android.widget.HorizontalScrollView trayScroll;
     private LinearLayout tray;
@@ -199,7 +199,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1);
         acp.setMarginEnd(dp(this, 5));
         chips.addView(agentChip, acp);
-        linux = protect(linuxChip(this)); // agents never switch it, even when they may tap Buddy's screens
+        linux = protect(linuxChip(this)); // agents never switch it, even when they may tap Orion's screens
         linux.setOnClickListener(v -> switchLinuxTools());
         chips.addView(linux, wrap()); // (the model chip sits in the message box, by the buttons)
         // background mode at a glance: a dot says whether its helper is connected; a tap connects or sets it up from here
@@ -226,7 +226,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         usage.setBackgroundResource(ripple(this, true));
         usage.setOnClickListener(v -> ChatUsage.sheet(this, ses));
         top.addView(usage);
-        // agents never change these, even when they may tap Buddy's screens
+        // agents never change these, even when they may tap Orion's screens
         options = protect(iconButton(this, R.drawable.ms_tune, getString(R.string.chat_options), MUTED));
         options.setLayoutParams(new LinearLayout.LayoutParams(dp(this, 44), dp(this, 44)));
         options.setOnClickListener(v -> chatOptions());
@@ -696,7 +696,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             input.setText(typed);
             input.setSelection(Math.max(0, Math.min(state.getInt("typed_at", typed.length()), typed.length())));
         }
-        // from the bubble's attach button, or images pasted there (already copied into Buddy's storage)
+        // from the bubble's attach button, or images pasted there (already copied into Orion's storage)
         if (state == null && getIntent().getBooleanExtra("attach", false)) input.post(this::attachSheet);
         if (state == null && getIntent().getBooleanExtra("approvals", false)) input.post(this::approvalsSheet);
         if (state == null && getIntent().getBooleanExtra("background", false)) {
@@ -945,7 +945,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     }
 
     /**
-     * Left by the user for Home, Recents or another app (not for one of Buddy's own screens): Buddy's icon brings this
+     * Left by the user for Home, Recents or another app (not for one of Orion's own screens): Orion's icon brings this
      * chat back (#133), where Android would show the chat list (the main screen is the task's root and gets the
      * icon's tap). The main screen forgets it when it shows.
      */
@@ -1534,7 +1534,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         return null;
     }
 
-    /** Chat options → Team, turned on: Buddy asks how the team works, then the chat's agent asks the rest. */
+    /** Chat options → Team, turned on: Orion asks how the team works, then the chat's agent asks the rest. */
     private void teamSetup() {
         if (ses.teamDraft != null) { // the one the user asked for in the chat, still waiting (closed here once)
             teamSetup(ses.teamDraft);
@@ -2302,7 +2302,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 if (bgState == 1) act.performClick();
             }
         };
-        final Runnable toChat = () -> { // Buddy walked Settings for it: back to this chat, not to a settings screen
+        final Runnable toChat = () -> { // Orion walked Settings for it: back to this chat, not to a settings screen
             BuddyService svc = BuddyService.get();
             if (svc != null && !hasWindowFocus()) svc.runOnMain(() -> svc.startActivity(
                     new android.content.Intent(svc, ChatActivity.class).putExtra("id", ses.id)
@@ -2353,7 +2353,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 runOnUiThread(() -> {
                     busy[0] = false;
                     failed[0] = why;
-                    // the pairing is gone (Wireless debugging forgot Buddy): pairing again is one tap from here
+                    // the pairing is gone (Wireless debugging forgot Orion): pairing again is one tap from here
                     pair.setVisibility(why != null && why.contains("paired") ? View.VISIBLE : View.GONE);
                     if (bgSheetUpdate != null) bgSheetUpdate.run(); // the sheet may be gone (swiped down, chat reopened)
                     checkBackground(true);
@@ -2615,7 +2615,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     }
 
     /**
-     * Chat options: Files (the browser of Buddy's Linux, opened at this chat's place; the row says how much was sent to
+     * Chat options: Files (the browser of Orion's Linux, opened at this chat's place; the row says how much was sent to
      * this chat's Linux tools, which can be a lot), and whether those files stay when the chat is deleted.
      */
     private void linuxFilesRows(LinearLayout c, Dialog[] sheet) {
@@ -2817,7 +2817,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     }
 
     /**
-     * The chat's schedule: a time of day, the days (every day, weekdays or picked ones), the message Buddy sends then as
+     * The chat's schedule: a time of day, the days (every day, weekdays or picked ones), the message Orion sends then as
      * if the user typed it (at first the chat's first message), and whether to wake the phone for it. Nothing changes
      * until Save.
      */
@@ -2987,7 +2987,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 LinearLayout r = switchRow(this, Events.label(this, p, k), null, on, v -> {
                     if (v) p.events.add(k);
                     else p.events.remove(k);
-                    // Android 12+ tells Buddy about Bluetooth devices only with Nearby devices allowed
+                    // Android 12+ tells Orion about Bluetooth devices only with Nearby devices allowed
                     if (v && Events.BT_ON.equals(k) && !Events.bluetoothAllowed(this)) askEventPermission(true);
                     eventsBox.post(paintEvents[0]);
                 });
@@ -4008,7 +4008,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     }
 
     private void showPlain(Sessions.Msg m) {
-        if (m.scheduled) { // sent by Buddy at the chat's scheduled time: a small "Scheduled" over it
+        if (m.scheduled) { // sent by Orion at the chat's scheduled time: a small "Scheduled" over it
             if (log != null) {
                 log.finish();
                 log = null;
@@ -4226,7 +4226,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         if (resumed) sending.postDelayed(sendingTick, 500);
     }
 
-    /** Copies picked or pasted files into Buddy's storage and adds them to the next message; then done, if any. */
+    /** Copies picked or pasted files into Orion's storage and adds them to the next message; then done, if any. */
     private void addFiles(java.util.List<android.net.Uri> uris, Runnable done) {
         Toast.makeText(this, uris.size() == 1 ? getString(R.string.chat_adding)
                 : getResources().getQuantityString(R.plurals.chat_adding_files, uris.size(), uris.size()), Toast.LENGTH_SHORT).show();
@@ -4419,7 +4419,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 v = tv;
                 break;
             }
-            case BUDDY: { // Buddy 3: replies read as plain text on the page, no bubble
+            case BUDDY: { // Orion 3: replies read as plain text on the page, no bubble
                 java.util.List<String[]> parts = Ui.tableParts(text);
                 if (parts.size() == 1 && "text".equals(parts.get(0)[0])) {
                     v = replyText(text);
@@ -4461,7 +4461,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 copy.setPadding(dp(this, 9), dp(this, 9), dp(this, 9), dp(this, 9)); // a 16dp icon in a 34dp target
                 copy.setBackgroundResource(Ui.ripple(this, true));
                 copy.setOnClickListener(x -> {
-                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy", text));
+                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Orion", text));
                     Toast.makeText(this, R.string.chat_copied, Toast.LENGTH_SHORT).show();
                 });
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(this, 34), dp(this, 34));
@@ -4573,7 +4573,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             java.util.List<Object[]> items = new java.util.ArrayList<>();
             if (!m.text.isEmpty()) { // (files only: nothing to copy or quote)
                 items.add(new Object[]{R.drawable.ms_content_copy, R.string.chat_copy, (Runnable) () -> {
-                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy", m.text));
+                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Orion", m.text));
                     Toast.makeText(this, R.string.chat_copied, Toast.LENGTH_SHORT).show();
                 }});
                 items.add(new Object[]{R.drawable.ms_format_quote, R.string.chat_quote, (Runnable) () -> quote(m.text)});
@@ -4805,7 +4805,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
 
     private void copyOnLongPress(View v, String text) {
         v.setOnLongClickListener(x -> {
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy", text));
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Orion", text));
             Toast.makeText(this, R.string.chat_copied, Toast.LENGTH_SHORT).show();
             return true;
         });
@@ -4865,7 +4865,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             n++;
             count.setText(getResources().getQuantityString(R.plurals.chat_tool_calls, n, n));
             if (lastMark != null) swapToCheck(lastMark);
-            // a step Buddy refused (ChatHub.REFUSED): a muted cross, never a check mark or a spinner
+            // a step Orion refused (ChatHub.REFUSED): a muted cross, never a check mark or a spinner
             final boolean refused = msg != null && msg.notDone;
             final String step = raw;
             String s = step.trim();
@@ -4920,7 +4920,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             paintLast();
         }
 
-        /** A step that wasn't done (refused by Buddy, or failed): a muted cross, never a check mark or a spinner. */
+        /** A step that wasn't done (refused by Orion, or failed): a muted cross, never a check mark or a spinner. */
         private void markNotDone(FrameLayout mark, TextView t, View r, String step) {
             mark.removeAllViews();
             mark.setTag("notDone");

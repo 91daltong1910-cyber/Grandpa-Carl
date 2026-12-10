@@ -46,10 +46,10 @@ final class Voice {
     }
 
     private static SpeechRecognizer recognizer;
-    /** The phone's recognizer hears Buddy's own recording, from the tap (Android 13+). */
+    /** The phone's recognizer hears Orion's own recording, from the tap (Android 13+). */
     private static MicServer.Capture phoneCap;
     private static android.os.ParcelFileDescriptor phoneIn;
-    /** The recognizer's latest words: fed Buddy's audio, its final result comes empty, so these are the words. */
+    /** The recognizer's latest words: fed Orion's audio, its final result comes empty, so these are the words. */
     private static String phonePartial = "";
     private static long phonePartialAt;
     private static Listener current;
@@ -65,8 +65,8 @@ final class Voice {
     }
 
     /**
-     * Asks for the microphone, saying first which answer to give: one given "Only this time" ends when Buddy has been
-     * out of sight for a minute, which Android does by stopping Buddy, a task that is running included (issue #54).
+     * Asks for the microphone, saying first which answer to give: one given "Only this time" ends when Orion has been
+     * out of sight for a minute, which Android does by stopping Orion, a task that is running included (issue #54).
      */
     static void askMic(android.app.Activity a, int code) {
         android.widget.Toast.makeText(a, R.string.voice_mic_while_using, android.widget.Toast.LENGTH_LONG).show();
@@ -151,7 +151,7 @@ final class Voice {
         if ("parakeet".equals(Prefs.voiceEngine(c)) && Parakeet.supports(lang)) return unwatchOnError(e, Parakeet.listen(c, l));
         if (!SpeechRecognizer.isRecognitionAvailable(c)) return unwatchOnError(e, c.getString(R.string.voice_no_recognizer));
         current = l;
-        // Buddy's own recording for the mic by hand; hands-free listening (cards, talk, notes) as before, on the
+        // Orion's own recording for the mic by hand; hands-free listening (cards, talk, notes) as before, on the
         // recognizer's own microphone
         startPhone(c, l, lang, held && ownAudio(c));
         return null;
@@ -161,16 +161,16 @@ final class Voice {
     private static Object phoneRun;
 
     /**
-     * The phone's recognizer. own: it hears Buddy's recording, from the tap (Android 13+), through a small pipe; if
+     * The phone's recognizer. own: it hears Orion's recording, from the tap (Android 13+), through a small pipe; if
      * it doesn't read it (it opened its own microphone instead), it's started again on its own microphone.
      */
     private static void startPhone(final Context c, final Listener l, final String lang, boolean own) {
         final Object run = new Object();
-        // the mic by hand: the words heard stand when the recognizer ends with no result (fed Buddy's audio, its final
+        // the mic by hand: the words heard stand when the recognizer ends with no result (fed Orion's audio, its final
         // result comes empty). Hands-free (a card's answer, talk, a note), a rejected guess answers nothing, as before
         final boolean keepHeard = held;
         phoneRun = run;
-        // Recording starts now, in Buddy; the recognizer gets it all once it's up (no first words lost)
+        // Recording starts now, in Orion; the recognizer gets it all once it's up (no first words lost)
         if (own) {
             phoneCap = MicServer.capture(c.getApplicationContext(), v -> ends.post(() -> {
                 if (current == l) l.onLevel(v);
@@ -240,7 +240,7 @@ final class Voice {
                 finish();
                 if (keepHeard && !said.trim().isEmpty()
                         && (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) {
-                    l.onFinal(said.trim()); // (heard, then "no match" at the end of Buddy's audio: the words stand)
+                    l.onFinal(said.trim()); // (heard, then "no match" at the end of Orion's audio: the words stand)
                     return;
                 }
                 l.onEnd(error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
@@ -300,7 +300,7 @@ final class Voice {
     private static long phoneReadyAt;
 
     /**
-     * Does the recognizer read Buddy's audio? Its pipe is tiny, so if nobody reads, Buddy's write
+     * Does the recognizer read Orion's audio? Its pipe is tiny, so if nobody reads, Orion's write
      * waits. Over 2 s waiting, counted only once the recognizer says it's ready (a cold start is no proof), means it
      * opened its own microphone: this run goes on there at once; twice (two runs) and this recognizer always does.
      */
@@ -328,7 +328,7 @@ final class Voice {
         }, 250);
     }
 
-    /** The recognizer chosen in Android's settings, and its version: what a "doesn't read Buddy's audio" is about. */
+    /** The recognizer chosen in Android's settings, and its version: what a "doesn't read Orion's audio" is about. */
     private static String recognizerId(Context c) {
         String comp = android.provider.Settings.Secure.getString(c.getContentResolver(), "voice_recognition_service");
         if (comp == null || comp.isEmpty()) return "default";
@@ -344,7 +344,7 @@ final class Voice {
         return c.getApplicationContext().getSharedPreferences("voice_own_audio", Context.MODE_PRIVATE);
     }
 
-    /** Buddy's audio for the phone's recognizer: Android 13+, unless it was found twice not to read it. */
+    /** Orion's audio for the phone's recognizer: Android 13+, unless it was found twice not to read it. */
     private static boolean ownAudio(Context c) {
         return android.os.Build.VERSION.SDK_INT >= 33 && ownPrefs(c).getInt(recognizerId(c), 0) < 2;
     }
@@ -369,7 +369,7 @@ final class Voice {
     private static final android.os.Handler ends = new android.os.Handler(android.os.Looper.getMainLooper());
 
     /**
-     * The screen stays on while Buddy listens. Nothing held it: a long message outlasted
+     * The screen stays on while Orion listens. Nothing held it: a long message outlasted
      * the screen timeout, and the screen going off ended the listening (the panel closes, the chat pauses) with the
      * words lost. KeepAwake holds it while listening() (unlocked only); this asks it to look again, after the engine
      * has taken or dropped the listening (posted).
@@ -414,7 +414,7 @@ final class Voice {
     }
 
     /**
-     * Buddy's own end of listening (issue #60), on top of the engine's: done once the words heard so far haven't
+     * Orion's own end of listening (issue #60), on top of the engine's: done once the words heard so far haven't
      * changed for the chosen pause after the user started speaking, or at the longest recording. Noise around (music,
      * a car) keeps the engine listening, as it waits for quiet; it doesn't make new words, so this pause still ends.
      */
@@ -707,7 +707,7 @@ final class Voice {
         return null;
     }
 
-    /** Buddy is reading something aloud (phone voice or ChatGPT's). */
+    /** Orion is reading something aloud (phone voice or ChatGPT's). */
     static boolean isSpeaking() {
         return CodexSpeech.active() || ElevenLabs.active() || (tts != null && ttsReady && tts.isSpeaking());
     }

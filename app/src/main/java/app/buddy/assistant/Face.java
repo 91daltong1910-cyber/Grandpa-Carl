@@ -22,8 +22,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Buddy's face: the built-in drawings, or a picture picked in Settings (issue #10). The picture lives in the app's
- * own storage, so it stays through updates; when it's missing or can't be read, Buddy's own face shows. An animated
+ * Orion's face: the built-in drawings, or a picture picked in Settings (issue #10). The picture lives in the app's
+ * own storage, so it stays through updates; when it's missing or can't be read, Orion's own face shows. An animated
  * one (GIF, animated WebP) moves on the bubble (issue #68), and shows its first frame everywhere else.
  */
 final class Face {
@@ -120,7 +120,7 @@ final class Face {
         return animFile(c).length() > 0;
     }
 
-    /** The picked picture while "Your picture" is on, or null for Buddy's own face. */
+    /** The picked picture while "Your picture" is on, or null for Orion's own face. */
     static synchronized Bitmap picture(Context c) {
         if (!"picture".equals(Prefs.face(c))) return null;
         if (!loaded) {
@@ -137,14 +137,14 @@ final class Face {
     }
 
     /**
-     * The size, in dp, for Buddy's face in an avatar or tile: {@code buddy} for the drawing (it has margins of its
+     * The size, in dp, for Orion's face in an avatar or tile: {@code buddy} for the drawing (it has margins of its
      * own), {@code picture} for a picture, which is trimmed to its edges and often detailed.
      */
     static int size(Context c, int buddy, int picture) {
         return picture(c) != null ? picture : buddy;
     }
 
-    /** Shows Buddy's face in an avatar or tile: the picked picture, else the drawing {@code res}. */
+    /** Shows Orion's face in an avatar or tile: the picked picture, else the drawing {@code res}. */
     static void set(ImageView v, int res) {
         Bitmap b = picture(v.getContext());
         if (b != null) v.setImageBitmap(b);
@@ -329,7 +329,7 @@ final class Face {
     }
 
     /**
-     * Reads a picked image (PNG, WebP, JPEG…), trims its transparent edges, scales it down and saves it as Buddy's
+     * Reads a picked image (PNG, WebP, JPEG…), trims its transparent edges, scales it down and saves it as Orion's
      * face. An animated one is kept as it is too, for the bubble, cropped there to where any of its frames draws (a
      * GIF; an animated WebP shows whole). Throws if it isn't a picture. True when it was an animation too big to keep
      * moving.

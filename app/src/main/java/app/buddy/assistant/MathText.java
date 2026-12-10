@@ -83,7 +83,7 @@ final class MathText {
     }
 
     /**
-     * Commands Buddy never gives the engine: definitions and other commands that change shared state (they would
+     * Commands Orion never gives the engine: definitions and other commands that change shared state (they would
      * change how every later formula draws, and a recursive one never ends), and ones that repeat something a given
      * number of times. (A table's *{n}{c} repeats, which multiply when nested, are also capped in the engine itself:
      * MatrixAtom.)
@@ -116,7 +116,7 @@ final class MathText {
     }
 
     /**
-     * The tex as the engine gets it (ALIASES applied), or null when Buddy doesn't give it to the engine at all: empty,
+     * The tex as the engine gets it (ALIASES applied), or null when Orion doesn't give it to the engine at all: empty,
      * longer than 4,000 characters, braces nested deeper than 40, or a command in REFUSE. Formulas come from agents
      * and, through them, from web pages, so this is checked before the engine ever sees one.
      */

@@ -15,11 +15,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The folders of Buddy's Linux the Files screen shows and changes, and the check everything it does goes through: the
+ * The folders of Orion's Linux the Files screen shows and changes, and the check everything it does goes through: the
  * agents' workspace (/root/.buddy/work) and, for a chat, the two folders of its own session (incoming and files).
  * <p>
  * Agents write in these folders. A link one of them makes there means something else on Android's side than inside
- * Linux: /data/… is then the phone's own, Buddy's settings with their keys included. So a link is shown as a link and
+ * Linux: /data/… is then the phone's own, Orion's settings with their keys included. So a link is shown as a link and
  * never followed, and a path counts only by where it really is (its canonical path), inside one of these folders.
  */
 final class FilePlaces {
@@ -29,7 +29,7 @@ final class FilePlaces {
     private FilePlaces() {
     }
 
-    /** A chat's id as Buddy makes them: nothing that could step out of the sessions folder. */
+    /** A chat's id as Orion makes them: nothing that could step out of the sessions folder. */
     static boolean validChat(String chat) {
         return chat != null && chat.matches("[A-Za-z0-9_-]{1,64}");
     }
@@ -73,7 +73,7 @@ final class FilePlaces {
     }
 
     /**
-     * May a folder at the top of the workspace be offered as a project? Not what Buddy keeps there itself: the chats'
+     * May a folder at the top of the workspace be offered as a project? Not what Orion keeps there itself: the chats'
      * own folders, files sent in and kept, sub-agents' and teams' folders.
      */
     static boolean offeredProject(String name) {
@@ -281,7 +281,7 @@ final class FilePlaces {
     }
 
     /**
-     * Opens a file for another app to read (or for Buddy to copy out): a regular file, not through a link, and looked
+     * Opens a file for another app to read (or for Orion to copy out): a regular file, not through a link, and looked
      * at again once it is open, by where the open file really is. A folder above it could be swapped for a link
      * between the check and the open; the open file can't lie about its place. Opened without waiting: a named pipe
      * put in the file's place would otherwise hold the open (and the thread) until something wrote to it.

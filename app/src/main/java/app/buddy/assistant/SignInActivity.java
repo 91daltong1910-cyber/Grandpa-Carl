@@ -19,10 +19,10 @@ import android.widget.Toast;
 import static app.buddy.assistant.Ui.*;
 
 /**
- * Install an agent (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot, Pi, Mistral Vibe or Muse Code) in Buddy's
+ * Install an agent (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot, Pi, Mistral Vibe or Muse Code) in Orion's
  * built-in Linux and sign in: one button, approve in the browser, done. OpenCode needs no sign-in for its free models;
  * from 2.3 on it signs in to an OpenCode account here and takes an OpenCode Go key (OpenCodeGo). Its other providers
- * are connected in Buddy's terminal. Mistral Vibe takes an API key pasted here; Muse Code a Meta account or a key.
+ * are connected in Orion's terminal. Mistral Vibe takes an API key pasted here; Muse Code a Meta account or a key.
  */
 public class SignInActivity extends Screen implements Account.Listener {
     private LinearLayout body, bottom;
@@ -338,9 +338,9 @@ public class SignInActivity extends Screen implements Account.Listener {
     }
 
     /** Pi has no models of its own: it signs in to a provider the user picks (their Claude, ChatGPT or Copilot plan, an
-     *  API key) with /login in its own screen, which runs in Buddy's terminal. connected: one is there already. */
+     *  API key) with /login in its own screen, which runs in Orion's terminal. connected: one is there already. */
     private void piProviders(boolean ready) {
-        // ready with no provider of its own: it's there for the services saved in Buddy, and can still get one
+        // ready with no provider of its own: it's there for the services saved in Orion, and can still get one
         boolean connected = ready && acc.planIn;
         header(connected ? R.drawable.ms_check : R.drawable.ms_shield_person,
                 getString(connected ? R.string.signin_pi_ready : R.string.signin_pi_connect_title),
@@ -439,12 +439,12 @@ public class SignInActivity extends Screen implements Account.Listener {
                             new Thread(() -> run[0].send(got)).start();
                         };
                         piCode = take; // copied on the page, back here: it goes by itself (see onWindowFocusChanged)
-                        // or straight from Anthropic's page, as Claude Code's own sign-in does: Buddy reads the screen
+                        // or straight from Anthropic's page, as Claude Code's own sign-in does: Orion reads the screen
                         BuddyService svc = BuddyService.get();
                         if (svc != null && piState != null) svc.watchForCode(java.util.regex.Pattern.compile(
                                 "[A-Za-z0-9_\\-]{16,}#" + java.util.regex.Pattern.quote(piState)), got -> {
                             take.accept(got);
-                            // back to Buddy, where the sheet says how it went
+                            // back to Orion, where the sheet says how it went
                             startActivity(new Intent(SignInActivity.this, SignInActivity.class).putExtra("agent", acc.agent)
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
                         });
@@ -638,7 +638,7 @@ public class SignInActivity extends Screen implements Account.Listener {
 
     /**
      * Claude Code or Codex with an API key (and, for a compatible service, its base URL) instead of the plan. Billed to
-     * the key's account; the key stays in Buddy's private storage.
+     * the key's account; the key stays in Orion's private storage.
      */
     /** A token from `claude setup-token`, pasted (issue #19): for someone who has the token but not the sign-in. */
     private void tokenSheet() {
@@ -683,7 +683,7 @@ public class SignInActivity extends Screen implements Account.Listener {
 
     /**
      * An API key for Mistral Vibe or Muse Code, pasted: where to make one (the provider's page), the field, Save. The
-     * key goes to the agent's own file in Buddy's Linux (Account.useKey); what the agent says if it refuses it is shown
+     * key goes to the agent's own file in Orion's Linux (Account.useKey); what the agent says if it refuses it is shown
      * as it said it.
      */
     private void keySheet() {
@@ -743,7 +743,7 @@ public class SignInActivity extends Screen implements Account.Listener {
         d.show();
     }
 
-    /** The services saved in Buddy: listed, and added, on Settings → Agents and models. */
+    /** The services saved in Orion: listed, and added, on Settings → Agents and models. */
     private void services() {
         // the service this agent's chats use by default has a screen of its own; else the list
         String d = Models.agentDefault(acc.agent);

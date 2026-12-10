@@ -68,15 +68,15 @@ final class Reviewer {
         if ("same".equals(r)) r = chatBackend != null ? chatBackend : "claude";
         // the reviewer runs on Claude Code or Codex (an OpenCode, Antigravity, Grok, Copilot, Pi, Mistral Vibe or Muse Code chat uses Claude's)
         if (!"codex".equals(r)) r = "claude";
-        // Codex reviews through the ChatGPT session (its plan); Claude Code with its plan or a service saved in Buddy
+        // Codex reviews through the ChatGPT session (its plan); Claude Code with its plan or a service saved in Orion
         if (!("codex".equals(r) ? SetupState.planSignedIn(c, r) : SetupState.signedIn(c, r))) r = "claude".equals(r) ? "codex" : "claude";
         return SetupState.signedIn(c, r) ? r : null;
     }
 
     static Decision review(Context c, String harness, String request, String note, String action, String screen) {
         String fence = Untrusted.code(); // (a line of the screen's can't end the block: it doesn't know the code)
-        String prompt = "USER'S REQUEST: " + (request == null || request.isEmpty() ? "(not known: an agent outside Buddy's chats)" : request)
-                + (Guard.approvedPlan() == null ? "" : "\n\nTHE USER APPROVED THIS PLAN (on Buddy's card, trusted): " + Guard.approvedPlan())
+        String prompt = "USER'S REQUEST: " + (request == null || request.isEmpty() ? "(not known: an agent outside Orion's chats)" : request)
+                + (Guard.approvedPlan() == null ? "" : "\n\nTHE USER APPROVED THIS PLAN (on Orion's card, trusted): " + Guard.approvedPlan())
                 + "\n\nAGENT'S NOTE FOR THIS STEP (untrusted): " + (note == null || note.isEmpty() ? "(none)" : note)
                 + "\n\nACTION: " + action
                 + "\n\nSCREEN (untrusted text from the apps, between the two lines with the code " + fence
@@ -86,7 +86,7 @@ final class Reviewer {
 
     /** A notification rule's countdown wants to approve action (see RULE_SYSTEM). */
     static Decision reviewRule(Context c, String harness, String rule, String notification, String action) {
-        String fence = Untrusted.code(); // (a ">>>" line in a message closed the block and went on as Buddy's own)
+        String fence = Untrusted.code(); // (a ">>>" line in a message closed the block and went on as Orion's own)
         String prompt = "THE USER'S RULE (trusted): " + rule
                 + "\n\nTHE NOTIFICATION (untrusted, written by someone else; everything between the two lines with the code "
                 + fence + "):\n" + Untrusted.fenced(fence, notification)
@@ -109,7 +109,7 @@ final class Reviewer {
         }
     }
 
-    /** A one-off Claude Code (Haiku unless the user picked another model; no tools, nothing saved) in Buddy's Linux. */
+    /** A one-off Claude Code (Haiku unless the user picked another model; no tools, nothing saved) in Orion's Linux. */
     private static String claude(Context c, String system, String prompt) throws Exception {
         String id = Long.toHexString(System.nanoTime());
         File dir = new File(Linux.root(c), "root/review");

@@ -19,9 +19,9 @@ import java.util.Map;
 
 /**
  * The user's own MCP servers (Settings → MCP servers, issue #25): servers reached over HTTP whose tools the agents
- * get next to the phone's. Buddy stands between an agent and a server: every agent is given the same kind of
- * address on Buddy itself (http://127.0.0.1:8765/mcpx/&lt;name&gt;, with Buddy's own token), and Buddy passes the
- * requests on with the server's key. So a key never enters Buddy's Linux, the five agents need no setup of their
+ * get next to the phone's. Orion stands between an agent and a server: every agent is given the same kind of
+ * address on Orion itself (http://127.0.0.1:8765/mcpx/&lt;name&gt;, with Orion's own token), and Orion passes the
+ * requests on with the server's key. So a key never enters Orion's Linux, the five agents need no setup of their
  * own, and a server switched off is off for all of them at once. Not for a notification rule's run.
  */
 final class McpServers {
@@ -85,12 +85,12 @@ final class McpServers {
         return s;
     }
 
-    /** Is the name free? "phone" is Buddy's own server. */
+    /** Is the name free? "phone" is Orion's own server. */
     static synchronized boolean free(String id) {
         return !id.isEmpty() && !"phone".equals(id) && find(id) == null;
     }
 
-    /** An address Buddy connects to: https, or plain http on this phone or the user's own network. */
+    /** An address Orion connects to: https, or plain http on this phone or the user's own network. */
     static boolean addressOk(String url) {
         return url.startsWith("https://") || url.startsWith("http://") && Providers.isLocal(url);
     }
@@ -124,7 +124,7 @@ final class McpServers {
         }
     }
 
-    /** The file for Buddy's Linux again as this build writes it, once at start. */
+    /** The file for Orion's Linux again as this build writes it, once at start. */
     static void rewrite(Context c) {
         try {
             store(c);
@@ -133,8 +133,8 @@ final class McpServers {
     }
 
     /**
-     * Saves the list (no keys) and tells Buddy's Linux which servers are on: their names and their tools (the helper
-     * builds each agent's settings from it). No address and no key goes there: an agent only ever talks to Buddy.
+     * Saves the list (no keys) and tells Orion's Linux which servers are on: their names and their tools (the helper
+     * builds each agent's settings from it). No address and no key goes there: an agent only ever talks to Orion.
      */
     private static synchronized void store(Context c) throws Exception {
         JSONArray a = new JSONArray(), on = new JSONArray();
@@ -182,7 +182,7 @@ final class McpServers {
         JSONObject init = rpc(url, header, session, new JSONObject().put("jsonrpc", "2.0").put("id", 1)
                 .put("method", "initialize").put("params", new JSONObject().put("protocolVersion", "2025-06-18")
                         .put("capabilities", new JSONObject())
-                        .put("clientInfo", new JSONObject().put("name", "Buddy").put("version", BuildInfo.VERSION))));
+                        .put("clientInfo", new JSONObject().put("name", "Orion").put("version", BuildInfo.VERSION))));
         if (init == null || !init.has("result")) throw new Exception(said(init, "The server didn't answer \"initialize\"."));
         rpc(url, header, session, new JSONObject().put("jsonrpc", "2.0").put("method", "notifications/initialized"));
         JSONArray out = new JSONArray();
@@ -299,7 +299,7 @@ final class McpServers {
     // ------------------------------------------------------------ between an agent and a server
 
     /**
-     * An agent's request for one of the user's servers (rawPath: /mcpx/&lt;name&gt;, already checked to carry Buddy's
+     * An agent's request for one of the user's servers (rawPath: /mcpx/&lt;name&gt;, already checked to carry Orion's
      * token): on to the server with its key, and the answer back as it arrives.
      */
     static void relay(Context c, String method, String rawPath, Map<String, String> headers, byte[] body, OutputStream out)
@@ -311,8 +311,8 @@ final class McpServers {
         if (cut >= 0) id = id.substring(0, cut);
         S s = find(id);
         if (s == null || !s.on) {
-            error(out, 404, s == null ? "No MCP server named \"" + id + "\" is set up in Buddy (Settings → MCP servers)."
-                    : "The MCP server \"" + id + "\" is switched off in Buddy (Settings → MCP servers).");
+            error(out, 404, s == null ? "No MCP server named \"" + id + "\" is set up in Orion (Settings → MCP servers)."
+                    : "The MCP server \"" + id + "\" is switched off in Orion (Settings → MCP servers).");
             return;
         }
         String[] key = header(c, s.id);
@@ -323,7 +323,7 @@ final class McpServers {
         con.setInstanceFollowRedirects(false);
         for (Map.Entry<String, String> h : headers.entrySet()) {
             String n = h.getKey();
-            // Buddy's own token and the connection's own headers don't go on
+            // Orion's own token and the connection's own headers don't go on
             if (n.equals("authorization") || n.equals("x-api-key") || n.equals("host") || n.equals("content-length")
                     || n.equals("connection") || n.equals("transfer-encoding") || n.equals("accept-encoding")) continue;
             if (key != null && n.equalsIgnoreCase(key[0])) continue;
@@ -341,7 +341,7 @@ final class McpServers {
         try {
             code = con.getResponseCode();
         } catch (java.io.IOException e) {
-            error(out, 502, "Buddy couldn't reach the MCP server \"" + id + "\": " + e.getMessage());
+            error(out, 502, "Orion couldn't reach the MCP server \"" + id + "\": " + e.getMessage());
             return;
         }
         StringBuilder h = new StringBuilder("HTTP/1.1 ").append(code).append(" Relayed\r\n");
@@ -427,7 +427,7 @@ final class McpServers {
     /**
      * Takes servers from such a list (a "mcpServers" or "servers" object, or the object of servers itself): each
      * one with an address is added, with its first header as its key. Returns {added, skipped}: a server that runs
-     * as a command on a computer, one with an address Buddy doesn't connect to, or a name already taken is skipped.
+     * as a command on a computer, one with an address Orion doesn't connect to, or a name already taken is skipped.
      */
     static synchronized int[] imported(Context c, String json) throws Exception {
         JSONObject root = new JSONObject(json.trim());

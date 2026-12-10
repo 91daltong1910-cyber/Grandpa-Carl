@@ -24,7 +24,7 @@ import org.json.JSONObject;
  * same checks and approval cards as the agent's own actions (see Tools.runRoutine), and stop at the first step that
  * doesn't fit rather than guess.
  *
- * While a chat's run goes, Buddy notes its actions here in that form (in memory only), so the agent can turn what it
+ * While a chat's run goes, Orion notes its actions here in that form (in memory only), so the agent can turn what it
  * just did into a routine.
  */
 final class Routines {
@@ -246,9 +246,9 @@ final class Routines {
                 i++;
             }
         }
-        if (b.length() == 0) return "No phone actions noted in this chat yet (Buddy notes them while a run goes, "
-                + "and keeps the last " + KEEP_RUNS + " runs until Buddy restarts).";
-        return b + "\nThese are the actions as Buddy saw them, in routine form. To save a routine, pick the ones the "
+        if (b.length() == 0) return "No phone actions noted in this chat yet (Orion notes them while a run goes, "
+                + "and keeps the last " + KEEP_RUNS + " runs until Orion restarts).";
+        return b + "\nThese are the actions as Orion saw them, in routine form. To save a routine, pick the ones the "
                 + "task needs (leave out detours and mistakes), and call routine with action \"save\". In every "
                 + "\"type\" step replace the text with a blank such as \"{message}\": nothing typed is kept, the "
                 + "user or you fill it in at each run. Add \"until\" to a step that must wait for something (as in "

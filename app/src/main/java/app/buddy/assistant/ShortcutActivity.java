@@ -10,12 +10,12 @@ import java.util.List;
 import org.json.JSONObject;
 
 /**
- * Shortcuts from the home screen: Talk, New chat and Bubble on Buddy's icon (res/xml/shortcuts.xml), and routines put
+ * Shortcuts from the home screen: Talk, New chat and Bubble on Orion's icon (res/xml/shortcuts.xml), and routines put
  * on the home screen from the Routines page (HomeShortcuts). No screen of its own.
  *
- * Not exported: the launcher starts a shortcut as Buddy itself, so no other app can make Buddy listen or run a
+ * Not exported: the launcher starts a shortcut as Orion itself, so no other app can make Orion listen or run a
  * routine. Nothing happens on the lock screen, or on a hidden screen an agent works on. An agent can still tap the
- * home screen while it uses the phone: then Talk only opens the chat, and a routine asks first on Buddy's own sheet,
+ * home screen while it uses the phone: then Talk only opens the chat, and a routine asks first on Orion's own sheet,
  * which agents can't press.
  */
 public final class ShortcutActivity extends Activity {
@@ -80,7 +80,7 @@ public final class ShortcutActivity extends Activity {
         else bubble.assist();
     }
 
-    /** A new chat with the default agent; else the one agent set up; else the list to pick from (as New chat in Buddy). */
+    /** A new chat with the default agent; else the one agent set up; else the list to pick from (as New chat in Orion). */
     private void newChat() {
         String agent = Prefs.backend(this);
         if (!SetupState.signedIn(this, agent)) agent = SetupState.onlyReady(this);

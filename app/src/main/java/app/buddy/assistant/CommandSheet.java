@@ -23,7 +23,7 @@ import static app.buddy.assistant.Ui.*;
 
 /**
  * "What is it doing" (issue #81): the command a chat's agent runs, for how long, and the processes under the agent in
- * Buddy's Linux (buddy-run cmdprocs), refreshed every 2 s while the sheet is open. Its output isn't shown: Buddy only
+ * Orion's Linux (buddy-run cmdprocs), refreshed every 2 s while the sheet is open. Its output isn't shown: Orion only
  * gets that from the agent once the command ends, and it isn't guessed from files. Stop ends one process and what it
  * started, never the agent (buddy-run cmdkill checks that).
  */
@@ -121,7 +121,7 @@ final class CommandSheet {
         new Thread(() -> {
             String out;
             try {
-                if (!synced) Helper.sync(a); // a run older than this Buddy's process may have an older helper on disk
+                if (!synced) Helper.sync(a); // a run older than this Orion's process may have an older helper on disk
                 synced = true;
                 out = Linux.exec(a, "bash /root/bin/buddy-run - cmdprocs " + ses.id, 20);
             } catch (Exception e) {
@@ -206,7 +206,7 @@ final class CommandSheet {
 
     /**
      * The same for the page other devices open (WebDevices): the command, for how long, and the processes. Asks
-     * Buddy's Linux, so never on the main thread.
+     * Orion's Linux, so never on the main thread.
      */
     static org.json.JSONObject snapshot(android.content.Context c, Sessions.Session ses) throws Exception {
         org.json.JSONObject o = new org.json.JSONObject().put("running", ses.running);

@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Accessibility service: draws the Buddy bubble, hosts the local MCP server,
+ * Accessibility service: draws the Orion bubble, hosts the local MCP server,
  * and performs the screen actions the agent (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot, Pi, Mistral Vibe or Muse Code) asks
  * for.
  */
@@ -46,7 +46,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
     private static final long PAUSE_MAX_MS = 5 * 60_000, PAUSE_WAIT_MS = 45_000;
     private final Runnable pauseExpired = () -> {
         if (!paused) return;
-        // nothing waited for it and no chat is running (a session outside Buddy that had finished): just end it
+        // nothing waited for it and no chat is running (a session outside Orion that had finished): just end it
         if (!heldInPause && ChatHub.get(this).runningCount() == 0) {
             endPause();
             return;
@@ -103,11 +103,11 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         Models.set("vibe", Prefs.vibeModels(this));
         Models.set("muse", Prefs.museModels(this));
         new Thread(() -> Attachments.cleanup(this)).start();
-        new Thread(() -> { // the services saved in Buddy: the key saved per agent by earlier builds, then fresh model lists
+        new Thread(() -> { // the services saved in Orion: the key saved per agent by earlier builds, then fresh model lists
             Providers.migrate(this);
             Providers.rewrite(this); // fields added by this build, before any run reads them
             OnPhone.sync(this); // models on this phone as this build lists them (a context size changed)
-            OnPhone.killOrphans(); // an engine left by Buddy's earlier process holds GBs
+            OnPhone.killOrphans(); // an engine left by Orion's earlier process holds GBs
             McpServers.rewrite(this);
             Providers.refresh(this);
         }, "providers").start();
@@ -119,7 +119,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         ChatHub.get(this).addListener(workNotice);
         workNotice.update(); // (clears one left by a process that was killed mid-run)
         bubble.show();
-        McpServer.load(this); // the tokens of runs that outlived an earlier process of Buddy's
+        McpServer.load(this); // the tokens of runs that outlived an earlier process of Orion's
         server = new McpServer(Prefs.token(this), this);
         server.start();
 
@@ -144,7 +144,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         main.postDelayed(updateCheck, 20_000);
         Schedules.serviceStarted(this); // scheduled tasks' alarms, again after an update or a restart
         Events.start(this); // and the events that start them (charger, Wi-Fi, Bluetooth, the day's first unlock)
-        HiddenMute.check(this); // apps an earlier Buddy silenced on a hidden screen are heard again
+        HiddenMute.check(this); // apps an earlier Orion silenced on a hidden screen are heard again
         DebugLock.start(this); // Wireless debugging back on when the phone switches it off
         // background mode's helper, when the phone was restarted and the user asked for that (not right away: the
         // phone is still busy starting up, and Wi-Fi may not be there yet)
@@ -229,7 +229,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
     private final BroadcastReceiver cardReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
-            // only Buddy's own notification can send this (the receiver isn't exported, the intent names the package)
+            // only Orion's own notification can send this (the receiver isn't exported, the intent names the package)
             if (bubble != null) bubble.answerFromNotice(i.getStringExtra("chat"), i.getStringExtra("text"),
                     i.getBooleanExtra("ok", false), i.getStringExtra("option"));
             Triggers.approvalDone(BuddyService.this, i.getStringExtra("chat"));
@@ -271,7 +271,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         // screen also reports changes while it's already there (e.g. the keyboard opening or closing over it).
         android.view.accessibility.AccessibilityNodeInfo root = app == null ? null : app.getRoot();
         CharSequence pkg = root == null ? null : root.getPackageName();
-        // Buddy's own windows don't count (the text cursor's handle over the bubble is one)
+        // Orion's own windows don't count (the text cursor's handle over the bubble is one)
         if (pkg == null || pkg.toString().equals(getPackageName())) return;
         String front = pkg.toString();
         // Recents may belong to another launcher than Home (e.g. the phone's own while Nova handles Home)
@@ -336,7 +336,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
 
     /**
      * Android unbinds the service in an orderly way when it is switched off in Settings: the user's own doing, so
-     * Buddy won't switch it back on. A force stop, an update or a crash ends the process without coming here.
+     * Orion won't switch it back on. A force stop, an update or a crash ends the process without coming here.
      */
     @Override
     public boolean onUnbind(Intent intent) {
@@ -350,8 +350,8 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
     private static volatile long restoredAt;
 
     /**
-     * Android dropped Buddy's accessibility service although the user had it on (after a force stop; on some phones
-     * after an update or a crash): Buddy puts it back in Android's list itself. Only with the right background mode's
+     * Android dropped Orion's accessibility service although the user had it on (after a force stop; on some phones
+     * after an update or a crash): Orion puts it back in Android's list itself. Only with the right background mode's
      * set-up gave it (WRITE_SECURE_SETTINGS; without it this does nothing and the user is asked as before), only when
      * the service last ended without the user switching it off (Prefs.accessWanted), and at most once every few
      * minutes, so a service Android keeps dropping isn't fought over. The other services in the list stay as they are.
@@ -362,7 +362,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
             if (instance != null) return false;
             if (!Prefs.accessWanted(c)) return not("it was switched off by you");
             if (!Background.setUp(c)) return not("background mode isn't set up");
-            if (!stoppedFromOutside(c)) return not("Buddy last ended with reason " + lastEnd(c) + ", not a stop from outside");
+            if (!stoppedFromOutside(c)) return not("Orion last ended with reason " + lastEnd(c) + ", not a stop from outside");
             long now = System.currentTimeMillis(), last = Prefs.accessRestoredAt(c);
             if (last <= now && now - last < RESTORE_EVERY_MS) return not("it was put back less than 3 minutes ago");
             if (c.checkSelfPermission(SECURE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -374,12 +374,12 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
             String list = android.provider.Settings.Secure.getString(cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
             boolean anyOn = android.provider.Settings.Secure.getInt(cr, android.provider.Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1;
             // no list although accessibility is on, or although Android names services that are: this phone doesn't
-            // let Buddy read it (issue #41), and writing one with only Buddy in it would switch the user's others off
+            // let Orion read it (issue #41), and writing one with only Orion in it would switch the user's others off
             if ((list == null || list.isEmpty()) && (anyOn || !c.getSystemService(android.view.accessibility.AccessibilityManager.class)
                     .getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK).isEmpty())) {
                 return false;
             }
-            if (list == null || list.isEmpty()) { // read as empty: Buddy doesn't trust that enough to write a list of its
+            if (list == null || list.isEmpty()) { // read as empty: Orion doesn't trust that enough to write a list of its
                 restoreThroughHelper(c.getApplicationContext()); // own (early after a boot the checks above say nothing
                 return false;                                    // yet); the helper reads Android's real list
             }
@@ -400,9 +400,9 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
     }
 
     /**
-     * Did Buddy's process last end by a stop from outside (a force stop, the package stopped or updated)? That is when
+     * Did Orion's process last end by a stop from outside (a force stop, the package stopped or updated)? That is when
      * Android takes the service out of its list by itself. After a crash or a kill it stays listed, so "not listed"
-     * then means the user switched it off, in Settings, while Buddy wasn't running to notice (onUnbind never came):
+     * then means the user switched it off, in Settings, while Orion wasn't running to notice (onUnbind never came):
      * that choice stands. Unknown (an older Android, no record) counts as no.
      */
     private static boolean stoppedFromOutside(Context c) {
@@ -411,7 +411,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         return why == 10 || why == 11 || why == 15 || why == 16;
     }
 
-    /** Why Buddy's process last ended (ApplicationExitInfo's reason), or -1 when Android doesn't say. */
+    /** Why Orion's process last ended (ApplicationExitInfo's reason), or -1 when Android doesn't say. */
     private static int lastEnd(Context c) {
         if (android.os.Build.VERSION.SDK_INT < 30) return -1;
         try {
@@ -425,7 +425,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
 
     private static volatile String notRestored;
 
-    /** Why Buddy didn't switch its service back on by itself, for Check Buddy's report (English, like other reasons). */
+    /** Why Orion didn't switch its service back on by itself, for Check Orion's report (English, like other reasons). */
     static String notRestored() {
         return notRestored;
     }
@@ -438,7 +438,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
     private static final java.util.concurrent.atomic.AtomicBoolean helperRestoring = new java.util.concurrent.atomic.AtomicBoolean();
 
     /**
-     * The same on phones that don't give Buddy that right (OxygenOS refuses the grant): background mode's helper runs
+     * The same on phones that don't give Orion that right (OxygenOS refuses the grant): background mode's helper runs
      * as the shell user, which may write the setting, and it outlives the force stop or update that dropped the
      * service. Only a helper that already runs is asked (starting one would open Settings on the user's screen), so
      * not after a restart of the phone. The helper reads Android's real list, also where an app can't (issue #41).
@@ -468,7 +468,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
 
     /** restoreAccess put the service back within the last seconds: it may not have connected yet. */
     static boolean accessRestoring() {
-        return instance == null && (helperRestoring.get() // (the helper is being asked: Check Buddy waits for it)
+        return instance == null && (helperRestoring.get() // (the helper is being asked: Check Orion waits for it)
                 || (restoredAt > 0 && android.os.SystemClock.uptimeMillis() - restoredAt < 5000));
     }
 
@@ -510,7 +510,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         });
     }
 
-    /** Buddy's look changed in Settings: the bubble shows the new face. */
+    /** Orion's look changed in Settings: the bubble shows the new face. */
     void applyFace() {
         main.post(() -> {
             if (bubble != null) bubble.applyFace();
@@ -709,7 +709,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
 
     /**
      * Hear about taps on the screen (main thread): only while a mark waits for the user to tap it, so the rest of the
-     * time Buddy gets no such events.
+     * time Orion gets no such events.
      */
     void listenForClicks(boolean on) {
         android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
@@ -841,7 +841,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         rereadNeeded = false;
     }
 
-    /** Stop from the indicator or its notification: stop Buddy's chats and refuse phone actions for a minute. */
+    /** Stop from the indicator or its notification: stop Orion's chats and refuse phone actions for a minute. */
     void takeBackControl() {
         main.post(() -> {
             CodexLive.end(getString(R.string.live_ended_paused)); // the user took the phone back: no voice either
@@ -874,7 +874,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
 
     /**
      * The user took the phone while an agent operated it (AutoPause: a touch, a call; main thread): pause, saying why.
-     * Only while a task is under way: a Buddy chat running, or another session that just acted. True if it paused.
+     * Only while a task is under way: a Orion chat running, or another session that just acted. True if it paused.
      */
     boolean autoPause(int why) {
         if (paused) {
@@ -925,12 +925,12 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
     }
 
     /**
-     * The user touched the screen outside Buddy while an agent operates the phone (AutoPause, main thread). While a card
-     * waits the agent isn't acting anyway: it re-reads the screen after the answer. Typing in Buddy's panel or app
+     * The user touched the screen outside Orion while an agent operates the phone (AutoPause, main thread). While a card
+     * waits the agent isn't acting anyway: it re-reads the screen after the answer. Typing in Orion's panel or app
      * doesn't count.
      */
     void onScreenTouched() {
-        if (bubble == null || paused || bubble.expanded()) return; // the keyboard over Buddy's panel, say
+        if (bubble == null || paused || bubble.expanded()) return; // the keyboard over Orion's panel, say
         // the agent waits on them (a card, marks, Android's installer): the touch is them doing their part
         if (bubble.confirming() || marks.waiting() || installWaits > 0 || installerInFront()) {
             cardTouches++;
@@ -972,7 +972,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         return any;
     }
 
-    /** No Buddy chat is running anymore (main thread): a pause nothing waits in has nothing left to hold. */
+    /** No Orion chat is running anymore (main thread): a pause nothing waits in has nothing left to hold. */
     void onRunsEnded() {
         if (!paused) return;
         synchronized (pauseLock) {
@@ -1173,7 +1173,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
      */
     static final String NOT_NOW = "NOT ANSWERED: the user isn't answering right now, and a notification rule's run doesn't "
             + "wait for them. Don't do it; say in your last reply what you wanted to do. For a message, use "
-            + "reply_notification instead: Buddy keeps the reply for them.";
+            + "reply_notification instead: Orion keeps the reply for them.";
 
     /** askRuleReply: the user didn't answer in time, so the reply goes to their Waiting list (the rest: why). */
     static final String LATER = "LATER:";
@@ -1292,7 +1292,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
                 onAnswer(true, null);
             }
         };
-        // from outside Buddy: the card says which computer asks, and Stop on that session denies it
+        // from outside Orion: the card says which computer asks, and Stop on that session denies it
         final String key = Background.outsideCaller();
         final String from = McpServer.CALLER_REMOTE.get();
         final boolean phoneOnly = WebDevices.cardShown(text); // (before it shows: a paired browser never sees it)
@@ -1335,7 +1335,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
     /**
      * Blocks the calling (tool) thread until the user picks an option or types an answer in the bubble. handsOn: the
      * user has a step to do on the screen first (the question comes with marks): the card waits next to the bubble
-     * instead of opening over the screen. stepDone (may be null) says once Buddy saw them do that step: then the
+     * instead of opening over the screen. stepDone (may be null) says once Orion saw them do that step: then the
      * question closes without waiting for an answer.
      */
     String askQuestion(final String question, final java.util.List<String> options, boolean handsOn,
@@ -1372,7 +1372,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
             main.post(() -> bubble.cancelConfirm(cb));
             String step = stepDone == null ? null : stepDone.get();
             if (step != null) {
-                return step + " Buddy saw it and closed the question for them. Call read_screen before going on.";
+                return step + " Orion saw it and closed the question for them. Call read_screen before going on.";
             }
             return "NO ANSWER: the user did not answer within " + (rule ? "a minute" : "5 minutes")
                     + ". Don't guess; stop and ask in your reply.";

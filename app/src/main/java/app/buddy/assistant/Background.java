@@ -27,9 +27,9 @@ import java.util.regex.Pattern;
 
 /**
  * Background mode: a chat's agent works on an invisible display of its own, so the user keeps their screen, their
- * keyboard and their Back button. Android lets only the shell user make such a display, so Buddy pairs with the
- * phone's own Wireless debugging once (adb, run in Buddy's Linux) and starts a small helper as the shell user (see
- * Shell). From then on Buddy talks to the helper directly; adb is needed again only to start it after a reboot or an
+ * keyboard and their Back button. Android lets only the shell user make such a display, so Orion pairs with the
+ * phone's own Wireless debugging once (adb, run in Orion's Linux) and starts a small helper as the shell user (see
+ * Shell). From then on Orion talks to the helper directly; adb is needed again only to start it after a reboot or an
  * update.
  *
  * The phone tools ask here which display a chat works on (display), and send the helper what the accessibility
@@ -42,7 +42,7 @@ final class Background {
     static final int PORT = 8771;
     /** Where the helper's own output goes (the shell user's folder): read back when it doesn't start. */
     private static final String LOG = "/data/local/tmp/buddy-helper.log";
-    /** Buddy's adb keeps a server of its own: another app's (Termux's) on the usual port has other keys. */
+    /** Orion's adb keeps a server of its own: another app's (Termux's) on the usual port has other keys. */
     private static final String ADB = "export HOME=/root ANDROID_ADB_SERVER_PORT=5138; ";
     private static final String SECURE = "android.permission.WRITE_SECURE_SETTINGS";
 
@@ -74,7 +74,7 @@ final class Background {
     }
 
     /**
-     * The hidden screen of sessions outside Buddy (an agent in Termux, or on a PC over Tailscale): they have no chat,
+     * The hidden screen of sessions outside Orion (an agent in Termux, or on a PC over Tailscale): they have no chat,
      * so they share this one, when the user switched it on (Prefs.outsideBackground). It closes after OUTSIDE_IDLE_MS
      * without a call. A step for the user's own eyes brings its app to the real screen, and the session then works
      * there until it has been idle that long.
@@ -93,7 +93,7 @@ final class Background {
         return outside(k) ? k : null;
     }
 
-    /** A hidden screen of sessions outside Buddy: OUTSIDE (this phone's own terminal) or OUTSIDE-<computer>. */
+    /** A hidden screen of sessions outside Orion: OUTSIDE (this phone's own terminal) or OUTSIDE-<computer>. */
     static boolean outside(String key) {
         return key != null && (key.equals(OUTSIDE) || key.startsWith(OUTSIDE + "-"));
     }
@@ -245,7 +245,7 @@ final class Background {
             outsideStopped.remove(key);
             return null;
         }
-        return "STOPPED: the user stopped your work on the phone from Buddy. Don't use the phone tools now; stop and ask "
+        return "STOPPED: the user stopped your work on the phone from Orion. Don't use the phone tools now; stop and ask "
                 + "the user what they want.";
     }
 
@@ -519,7 +519,7 @@ final class Background {
                 // "Keep the screen on while it works" holds the screen for a background chat there, also locked
                 if (why.contains("sleeps and wakes")) {
                     Prefs.setBackgroundSharedPower(c);
-                    why += ". With \"Keep the screen on while it works\" on for the chat (Chat options), Buddy keeps the "
+                    why += ". With \"Keep the screen on while it works\" on for the chat (Chat options), Orion keeps the "
                             + "screen on while the chat works, also while the phone is locked, so it doesn't go dark mid-task";
                 }
                 throw new IOException(why);
@@ -577,13 +577,13 @@ final class Background {
 
     /**
      * Installs an APK through the helper, as the shell user: Android then shows no dialog of its own (measured on a
-     * OnePlus 12 with Android 16). The caller has the user's yes, on Buddy's own card. Only through a helper that
+     * OnePlus 12 with Android 16). The caller has the user's yes, on Orion's own card. Only through a helper that
      * already runs. {"1" or "0", pm's own words ("Success", "Failure [REASON]")}, or null when no helper answers or
      * the file can't be handed to it.
      */
     static String[] install(Context c, File apk) {
         File f = handOver(c, apk);
-        if (f == null) return new String[]{"0", "Buddy couldn't hand the file to its helper (no shared storage, or no room for a copy)"};
+        if (f == null) return new String[]{"0", "Orion couldn't hand the file to its helper (no shared storage, or no room for a copy)"};
         String q = sq(f.getAbsolutePath());
         // (pm can't open a file under /sdcard itself; it reads the bytes from the pipe)
         String[] r = execIfRunning(c, "cat " + q + " | pm install -r -S " + f.length() + " 2>&1; rm -f " + q, 180);
@@ -594,8 +594,8 @@ final class Background {
     }
 
     /**
-     * Buddy's own update, the same way, after the user's tap on Update. Replacing Buddy ends this process, so the
-     * command opens Buddy again itself once pm says Success. Returns only when it did not install: pm's words, or
+     * Orion's own update, the same way, after the user's tap on Update. Replacing Orion ends this process, so the
+     * command opens Orion again itself once pm says Success. Returns only when it did not install: pm's words, or
      * null when no helper answers (the caller then opens Android's installer).
      */
     static String installSelf(Context c, File apk) {
@@ -608,7 +608,7 @@ final class Background {
         return r == null ? null : r[1].trim().isEmpty() ? "Android's pm said nothing" : r[1].trim();
     }
 
-    /** A copy of the file where the shell user can read it (Buddy's own storage is closed to it). */
+    /** A copy of the file where the shell user can read it (Orion's own storage is closed to it). */
     private static File handOver(Context c, File apk) {
         File dir = c.getExternalFilesDir("install");
         if (dir == null) return null;
@@ -628,7 +628,7 @@ final class Background {
     }
 
     /**
-     * Is a helper from an earlier Buddy still running (it answers, with another version)? Chats still work through
+     * Is a helper from an earlier Orion still running (it answers, with another version)? Chats still work through
      * it; only starting this version's needs Wireless debugging (issue #79: it showed as just "not running").
      */
     static boolean olderRunning(Context c) {
@@ -658,8 +658,8 @@ final class Background {
     }
 
     /**
-     * asked: the user tapped Start now, so where Wireless debugging is off Buddy may switch it on itself by walking
-     * Settings (a phone that lets Buddy's adb grant it the right needs no walk).
+     * asked: the user tapped Start now, so where Wireless debugging is off Orion may switch it on itself by walking
+     * Settings (a phone that lets Orion's adb grant it the right needs no walk).
      */
     static String start(Context c, boolean asked) {
         if (asked) startBusy.incrementAndGet();
@@ -672,8 +672,8 @@ final class Background {
         if (why == null) { // (it runs: why it didn't before is history)
             restartNote = null;
             keepWhy(null, false);
-        } else { // whoever asked (Start now, a chat's task, Buddy itself after a restart): Check Buddy says it too
-            keepWhy(why, why.contains("paired")); // (Wireless debugging forgot Buddy: Pair again)
+        } else { // whoever asked (Start now, a chat's task, Orion itself after a restart): Check Orion says it too
+            keepWhy(why, why.contains("paired")); // (Wireless debugging forgot Orion: Pair again)
         }
         if (asked) { // the user's Start now: why it didn't work, kept for the screen that asked (issue #89)
             Runnable l = startShown; // (the Background mode screen, if open, shows it; nothing else is opened)
@@ -696,9 +696,9 @@ final class Background {
     }
 
     /**
-     * Why the last set-up, Pair again or Start now didn't work, kept until one works, also when Buddy's process starts
+     * Why the last set-up, Pair again or Start now didn't work, kept until one works, also when Orion's process starts
      * anew. The paired screen never drew a failed Pair again's reason, a Start now's was gone after half an hour, and
-     * Check Buddy said nothing of either: reports came with "no error" (issues #93, #105).
+     * Check Orion said nothing of either: reports came with "no error" (issues #93, #105).
      */
     private static void keepWhy(String why, boolean pair) {
         Context c = BuddyApp.context();
@@ -720,8 +720,8 @@ final class Background {
         synchronized (starting) {
             if (alive(c)) return null;
             if (!setUp(c)) return "background mode isn't set up (Settings → Background mode)";
-            if (handOver(c)) return null; // an earlier Buddy's helper starts this one's: no Wireless debugging needed
-            if (!Linux.installed(c)) return "background mode needs Buddy's Linux, which isn't installed";
+            if (handOver(c)) return null; // an earlier Orion's helper starts this one's: no Wireless debugging needed
+            if (!Linux.installed(c)) return "background mode needs Orion's Linux, which isn't installed";
             int known = Prefs.backgroundAdbPort(c);
             if (known > 0 && listening(known)) { // the port it had last time, or the one Settings just showed
                 launch(c, Collections.singletonList(known));
@@ -736,7 +736,7 @@ final class Background {
             BuddyService svc = BuddyService.get();
             boolean walked = false;
             List<Integer> ports = null;
-            // The phone says Wireless debugging is off. Where Buddy may switch it on itself, it does so first; where
+            // The phone says Wireless debugging is off. Where Orion may switch it on itself, it does so first; where
             // it may not and the user tapped Start now, it goes straight to Settings, where the switch and its port
             // are. Before, it scanned for open ports first, found other apps' ones and spent a minute or more trying
             // those with adb before it looked in Settings (and with the right to switch, never switched)
@@ -767,7 +767,7 @@ final class Background {
             // (on, with no port found by the scan: adb's own discovery in launch may still find it)
             if (ports.isEmpty() && !wirelessDebuggingOn(c)) {
                 return "Wireless debugging is off, and background mode needs it once after a restart of the phone: the "
-                        + "user opens Buddy → Settings → Background mode and taps Start now (Wi-Fi must be connected)";
+                        + "user opens Orion → Settings → Background mode and taps Start now (Wi-Fi must be connected)";
             }
             String out = "";
             for (int round = 0; ; round++) {
@@ -787,8 +787,8 @@ final class Background {
                     if (out.contains("PORT=")) break; // adb worked: the helper itself didn't start
                 }
                 // Nothing behind the open ports was Wireless debugging (other apps listen in that range too), and
-                // nothing turned Buddy's key away: Wireless debugging may simply be off, as after a restart of the
-                // phone. Buddy then looks in Settings, as it does when no port is open at all. It didn't before: with
+                // nothing turned Orion's key away: Wireless debugging may simply be off, as after a restart of the
+                // phone. Orion then looks in Settings, as it does when no port is open at all. It didn't before: with
                 // a stray port open, Start now only ever said that adb couldn't connect, at length
                 if (round > 0 || walked || !asked || svc == null || out.contains("PORT=") || out.contains("unauthorized")
                         || out.contains("failed to authenticate") || refusedKey(out)) break;
@@ -802,12 +802,12 @@ final class Background {
             String tried = tried(out);
             // only what adb itself says means the pairing is gone; anything else is shown as adb said it
             if (out.contains("unauthorized") || out.contains("failed to authenticate")) {
-                return "Buddy isn't paired with this phone's Wireless debugging any more (Settings → Background mode → "
+                return "Orion isn't paired with this phone's Wireless debugging any more (Settings → Background mode → "
                         + "Pair again). adb said: " + tried;
             }
-            if (refusedKey(out)) { // issue #89: Settings said paired, Wireless debugging no longer listed Buddy
-                return "Buddy isn't paired with this phone's Wireless debugging any more: it refused Buddy's key, which "
-                        + "it does once it has forgotten the pairing (Buddy is then missing from Wireless debugging → "
+            if (refusedKey(out)) { // issue #89: Settings said paired, Wireless debugging no longer listed Orion
+                return "Orion isn't paired with this phone's Wireless debugging any more: it refused Orion's key, which "
+                        + "it does once it has forgotten the pairing (Orion is then missing from Wireless debugging → "
                         + "Paired devices). Tap Pair again (Settings → Background mode). adb said: " + tried;
             }
             return "adb couldn't connect to this phone's Wireless debugging. adb said: " + tried;
@@ -816,7 +816,7 @@ final class Background {
 
     /**
      * adb's answers per port from launch's output (its TRIED lines), or the whole output when it had none. adb names
-     * the address again inside every answer and Buddy tries each port on every address the phone has, so the same
+     * the address again inside every answer and Orion tries each port on every address the phone has, so the same
      * words came eight times over and filled the screen: here each answer stands once per port, in adb's own words,
      * with the addresses that got it counted.
      */
@@ -859,7 +859,7 @@ final class Background {
     }
 
     /**
-     * Did Wireless debugging turn Buddy's key away? adb then says just "failed to connect to host:port", with no
+     * Did Wireless debugging turn Orion's key away? adb then says just "failed to connect to host:port", with no
      * reason after it (measured with a key the phone doesn't trust; a closed port adds ": Connection refused", a port
      * that isn't adb's gives "offline").
      */
@@ -898,7 +898,7 @@ final class Background {
         }
     }
 
-    /** adb in Buddy's Linux: connect to the first port that is this phone's adb, and start the helper there. */
+    /** adb in Orion's Linux: connect to the first port that is this phone's adb, and start the helper there. */
     /**
      * The command line, run as the shell user, that ends a running helper and starts this version's. The pattern is
      * anchored: unanchored it also matches the shell that runs this very line (which names the helper further on), and
@@ -911,7 +911,7 @@ final class Background {
     }
 
     /**
-     * After an update (issue #79): the earlier Buddy's helper still runs, as the shell user, and runs commands; it
+     * After an update (issue #79): the earlier Orion's helper still runs, as the shell user, and runs commands; it
      * starts this version's itself, as adb would (its exec has been there since the first helper), so an update no
      * longer needs Wireless debugging, nor Wi-Fi. True once this version's answers.
      */
@@ -929,7 +929,7 @@ final class Background {
         return false;
     }
 
-    /** Buddy started after an update: an earlier version's helper hands over to this one's, by itself. */
+    /** Orion started after an update: an earlier version's helper hands over to this one's, by itself. */
     static void afterUpdate(final Context c) {
         if (!setUp(c)) return;
         new Thread(() -> {
@@ -1002,7 +1002,7 @@ final class Background {
 
     /** Ports on this phone that something listens on, in the range Wireless debugging picks its port from. */
     /**
-     * Wireless debugging's ports once Buddy's walk has switched it on (they open a moment later). The walk no longer
+     * Wireless debugging's ports once Orion's walk has switched it on (they open a moment later). The walk no longer
      * opens the Wireless debugging page to read the port there: on a phone that is already paired only the switch is
      * needed, and the port is found as adb finds it. Empty when it isn't on, or nothing opened in time.
      */
@@ -1122,7 +1122,7 @@ final class Background {
         return port[0];
     }
 
-    /** Wireless debugging on or off, if Buddy was given the right to (granted over adb when it paired). */
+    /** Wireless debugging on or off, if Orion was given the right to (granted over adb when it paired). */
     private static boolean wirelessDebugging(Context c, boolean on) {
         if (c.checkSelfPermission(SECURE) != PackageManager.PERMISSION_GRANTED) return false;
         try {
@@ -1136,7 +1136,7 @@ final class Background {
         return android.provider.Settings.Global.getInt(c.getContentResolver(), "adb_wifi_enabled", 0) == 1;
     }
 
-    /** May Buddy switch Wireless debugging on by itself (the right its adb gave it when it paired, where the phone allows that)? */
+    /** May Orion switch Wireless debugging on by itself (the right its adb gave it when it paired, where the phone allows that)? */
     static boolean canSwitchWireless(Context c) {
         return c.checkSelfPermission(SECURE) == PackageManager.PERMISSION_GRANTED;
     }
@@ -1144,12 +1144,12 @@ final class Background {
     // ------------------------------------------------------------------ after a restart of the phone
 
     private static final int RESTART_TRIES = 3;
-    /** How long Buddy waits for Wi-Fi after a restart before it leaves the helper to Start now. */
+    /** How long Orion waits for Wi-Fi after a restart before it leaves the helper to Start now. */
     private static final long RESTART_WIFI_MS = 30 * 60_000L;
     private static volatile boolean restarting;
     private static volatile String restartNote;
     private static android.net.ConnectivityManager.NetworkCallback wifiWait;
-    /** Until when Buddy waits for Wi-Fi after this restart (ms since boot, sleep included; 0: it hasn't had to yet). */
+    /** Until when Orion waits for Wi-Fi after this restart (ms since boot, sleep included; 0: it hasn't had to yet). */
     private static long wifiUntil;
     /** No try before then (ms since boot): the wait between two tries, which an unlock in between doesn't cut short. */
     private static volatile long restartNotBefore;
@@ -1175,12 +1175,12 @@ final class Background {
     }
 
     /**
-     * The phone was restarted, which ended the helper, and the user asked Buddy to start it again by itself (main
+     * The phone was restarted, which ended the helper, and the user asked Orion to start it again by itself (main
      * thread; called when the accessibility service connects and each time the phone is unlocked, and it does
-     * something once per boot). With the phone unlocked and on Wi-Fi (it waits RESTART_WIFI_MS for one), Buddy switches Wireless debugging on if the
+     * something once per boot). With the phone unlocked and on Wi-Fi (it waits RESTART_WIFI_MS for one), Orion switches Wireless debugging on if the
      * phone gave it the right to, and starts the helper the way Start now does, only without walking Settings on the
-     * user's screen. At most RESTART_TRIES tries per boot, a minute and then two apart, kept in Prefs so that Buddy
-     * being restarted doesn't begin anew. It stops at once where trying again can't help: Buddy has no right to
+     * user's screen. At most RESTART_TRIES tries per boot, a minute and then two apart, kept in Prefs so that Orion
+     * being restarted doesn't begin anew. It stops at once where trying again can't help: Orion has no right to
      * switch Wireless debugging on, Android took the switch back (on a Wi-Fi that isn't "always allowed" it asks the
      * user instead), or the pairing is gone. Nothing is said to the user; the Background mode screen shows why.
      */
@@ -1231,12 +1231,12 @@ final class Background {
         boolean was = wirelessDebuggingOn(svc);
         if (!was) {
             if (!wirelessDebugging(svc, true)) {
-                return gaveUp(svc, boot, "this phone doesn't let Buddy switch Wireless debugging on by itself after a restart");
+                return gaveUp(svc, boot, "this phone doesn't let Orion switch Wireless debugging on by itself after a restart");
             }
             sleep(3000);
             if (!wirelessDebuggingOn(svc)) {
-                // (off again in Buddy's own words too: Android may be asking the user about this Wi-Fi, and a yes
-                // after Buddy has left would leave Wireless debugging on with nothing using it)
+                // (off again in Orion's own words too: Android may be asking the user about this Wi-Fi, and a yes
+                // after Orion has left would leave Wireless debugging on with nothing using it)
                 wirelessDebugging(svc, false);
                 return gaveUp(svc, boot, "Android didn't keep Wireless debugging on after the restart (it asks first on a "
                         + "Wi-Fi it isn't always allowed on)");
@@ -1354,7 +1354,7 @@ final class Background {
     }
 
     /**
-     * The set-up stopped: why, kept for the screen and Check Buddy. pair: pairing is what failed, so Pair again is
+     * The set-up stopped: why, kept for the screen and Check Orion. pair: pairing is what failed, so Pair again is
      * the way on (not when adb didn't install, or it paired and only the helper didn't start).
      */
     private static void fail(String why, boolean pair) {
@@ -1377,8 +1377,8 @@ final class Background {
     }
 
     /**
-     * Set up: installs adb in Buddy's Linux if it isn't there, then waits (5 minutes) for the user to open "Pair
-     * device with pairing code" in Wireless debugging. Buddy's accessibility service reads the code and the port
+     * Set up: installs adb in Orion's Linux if it isn't there, then waits (5 minutes) for the user to open "Pair
+     * device with pairing code" in Wireless debugging. Orion's accessibility service reads the code and the port
      * off that dialog, pairs, and starts the helper. Only this flow reads that dialog, and only while it waits.
      */
     static void beginSetup(final BuddyService svc) {
@@ -1402,7 +1402,7 @@ final class Background {
                     return;
                 }
                 // (Settings.Global.DEVELOPMENT_SETTINGS_ENABLED isn't asked: a Pixel on Android 17 answers 0 with
-                // Developer options on, issue #29. Whether they're on shows when Buddy opens them.)
+                // Developer options on, issue #29. Whether they're on shows when Orion opens them.)
                 // (this attempt's: a question left open by an earlier one counts for nothing in it, see askForCode)
                 final int mine = ++attempt;
                 typed = null;
@@ -1416,7 +1416,7 @@ final class Background {
                 asks = 0;
                 waitUntil = System.currentTimeMillis() + 5 * 60_000;
                 set(Step.WAITING, "");
-                // Buddy goes there itself; wherever that stops short, the user does the step and it carries on
+                // Orion goes there itself; wherever that stops short, the user does the step and it carries on
                 final java.util.concurrent.atomic.AtomicBoolean walked = new java.util.concurrent.atomic.AtomicBoolean();
                 new Thread(() -> {
                     try {
@@ -1432,15 +1432,15 @@ final class Background {
                     }
                 }).start();
                 String[] found = null;
-                long inSettings = 0; // since when Settings has been in front with Buddy's walk over, unread
+                long inSettings = 0; // since when Settings has been in front with Orion's walk over, unread
                 while (step == Step.WAITING && System.currentTimeMillis() < waitUntil && found == null) {
                     sleep(700);
                     found = pairingDialog(svc);
                     if (found == null) found = typed;
-                    // some phones don't let Buddy read that dialog (a Pixel on Android 17, issue #93): the user types
+                    // some phones don't let Orion read that dialog (a Pixel on Android 17, issue #93): the user types
                     // the code into the bubble instead, over Settings, as the code only works while the dialog is open.
-                    // Asked once Settings has been in front for a while after Buddy's own way there ended: 20 s where
-                    // the dialog is likely open (Buddy tapped its row, sees its fields, or an app window it can't
+                    // Asked once Settings has been in front for a while after Orion's own way there ended: 20 s where
+                    // the dialog is likely open (Orion tapped its row, sees its fields, or an app window it can't
                     // read), a minute and a half otherwise (someone still turning Developer options or Wi-Fi on isn't
                     // asked for a code they can't have yet). "It isn't open yet" asks again later; setup goes on
                     long now = System.currentTimeMillis();
@@ -1457,7 +1457,7 @@ final class Background {
                 if (found == null) { // the likeliest reason comes along when the phone says Developer options are off
                     fail(svc.getString(R.string.background_no_dialog)
                             + (walkStopped.isEmpty() ? "" : "\n(" + walkStopped + ")")
-                            + (lastSeen == null ? "" : "\n(Buddy saw " + lastSeen + ")"), true);
+                            + (lastSeen == null ? "" : "\n(Orion saw " + lastSeen + ")"), true);
                     return;
                 }
                 set(Step.PAIRING, "");
@@ -1503,7 +1503,7 @@ final class Background {
         keepWhy(null, false);
         set(Step.IDLE, "");
         new Thread(() -> {
-            HiddenMute.restoreAllNow(c); // while the helper still runs: what Buddy silenced is heard again
+            HiddenMute.restoreAllNow(c); // while the helper still runs: what Orion silenced is heard again
             try {
                 call(c, "quit");
             } catch (IOException ignored) {
@@ -1515,7 +1515,7 @@ final class Background {
         }).start();
     }
 
-    // ------------------------------------------------------------------ Settings, walked by Buddy itself
+    // ------------------------------------------------------------------ Settings, walked by Orion itself
 
     /** A label of Android's Settings app in the phone's language (its own text, by its name there), or null. */
     private static String settingsLabel(Context c, String name) {
@@ -1570,7 +1570,7 @@ final class Background {
         return null;
     }
 
-    /** Buddy walks Settings only while the set-up waits for the pairing dialog, or Start now asked for it. */
+    /** Orion walks Settings only while the set-up waits for the pairing dialog, or Start now asked for it. */
     private static volatile boolean walking;
 
     private static boolean going() {
@@ -1590,7 +1590,7 @@ final class Background {
      * isn't found this stops and the user goes on by hand (the set-up's loop sees the pairing dialog either way).
      * With pair, returns the port the page shows for connecting (0 when it didn't get that far); without, 0.
      */
-    /** Where Buddy's own walk through Settings stopped short, for the error the user reports ("" when it didn't). */
+    /** Where Orion's own walk through Settings stopped short, for the error the user reports ("" when it didn't). */
     private static volatile String walkStopped = "";
 
     private static int stopped(String where) {
@@ -1601,7 +1601,7 @@ final class Background {
     /** One walk through Settings at a time (Start now's and the lock notification's shared walking and alwaysAllow). */
     private static final Object WALK = new Object();
 
-    /** Buddy's own walk through Settings for Start now, with the note on the screen while it lasts. */
+    /** Orion's own walk through Settings for Start now, with the note on the screen while it lasts. */
     private static int walk(BuddyService svc, boolean pairToo) {
         return walk(svc, pairToo, false);
     }
@@ -1640,7 +1640,7 @@ final class Background {
     private static android.view.View walkNote;
 
     /**
-     * A line at the bottom of the screen while Buddy itself works in Settings (it opens Developer options and flips
+     * A line at the bottom of the screen while Orion itself works in Settings (it opens Developer options and flips
      * Wireless debugging): without it the screen changed by itself with no word of who did it. A small window that
      * takes no touches, like the bubble; the walk reads Settings' own window only, so the line can't mislead it.
      */
@@ -1759,26 +1759,26 @@ final class Background {
     private static volatile boolean asking;
     private static volatile long askAgainAt;
     private static volatile int asks;
-    /** Signs the dialog is open: Buddy's walk tapped its row; its own fields are on screen (pairingDialog's last look). */
+    /** Signs the dialog is open: Orion's walk tapped its row; its own fields are on screen (pairingDialog's last look). */
     private static volatile boolean tappedPair, dialogSeen;
-    /** Settings is in front right now, or a window Buddy can't read at all (pairingDialog's last look). */
+    /** Settings is in front right now, or a window Orion can't read at all (pairingDialog's last look). */
     private static volatile boolean settingsInFront, frontUnread;
     /** Which setup attempt runs: an earlier one's question, still open, is told apart by it. */
     private static volatile int attempt;
 
     /**
      * Asks in the bubble for the code that "Pair with device" shows, next to the bubble so the dialog stays open; it
-     * closes by itself if Buddy reads the dialog meanwhile. A code goes to typed (Buddy finds the port itself, see
+     * closes by itself if Orion reads the dialog meanwhile. A code goes to typed (Orion finds the port itself, see
      * pairingPorts: a number typed beside the code is as likely the connect port, which doesn't pair); an answer
      * without one is asked again at once; "It isn't open yet", a closed question or none in time asks again later
      * (see beginSetup's wait). mine: the setup attempt it belongs to; in a later one it counts for nothing.
      */
     private static void askForCode(BuddyService svc, final int mine) {
         new Thread(() -> {
-            McpServer.CALLER_REMOTE.set("Buddy"); // (the card's label: Buddy's own question, of no chat or session)
+            McpServer.CALLER_REMOTE.set("Orion"); // (the card's label: Orion's own question, of no chat or session)
             try {
                 for (int i = 0; i < 3 && step == Step.WAITING && attempt == mine; i++) {
-                    // what closes the question by itself: Buddy read the dialog after all (kept: the question looks
+                    // what closes the question by itself: Orion read the dialog after all (kept: the question looks
                     // twice, and a second look that finds nothing must not undo the first), or this setup is over
                     final String[][] read = {null};
                     final boolean[] over = {false};
@@ -1852,7 +1852,7 @@ final class Background {
             int[] texts = {0};
             for (AccessibilityWindowInfo w : svc.getWindows()) {
                 AccessibilityNodeInfo root = w.getRoot();
-                String pkg = root == null ? "(a window Buddy can't read)" : String.valueOf(root.getPackageName());
+                String pkg = root == null ? "(a window Orion can't read)" : String.valueOf(root.getPackageName());
                 // (an app's window, as the dialog would be: bars and overlays that give nothing don't count)
                 if (root == null && w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION) unread = true;
                 apps.add(pkg);
@@ -1865,7 +1865,7 @@ final class Background {
             settingsInFront = settings;
             frontUnread = unread;
             dialogSeen = sawDialogFields;
-            // what Buddy could see instead, for the reason when setup gives up (issue #93): the apps in front and, in
+            // what Orion could see instead, for the reason when setup gives up (issue #93): the apps in front and, in
             // Settings, how many texts and the shapes of the numbers among them (digits as #, never the numbers)
             String now = "in front: " + (apps.isEmpty() ? "no window" : android.text.TextUtils.join(", ", apps)) + (settings
                     ? "; in Settings " + texts[0] + " texts, numbers shaped: " + (shapes.isEmpty() ? "none" : shapes) : "");
@@ -1889,7 +1889,7 @@ final class Background {
         if (t != null) {
             String s = t.toString().trim(), id = String.valueOf(n.getViewIdResourceName());
             texts[0]++;
-            // (Android's own names for the dialog's fields: it is open, also where its code isn't one Buddy knows)
+            // (Android's own names for the dialog's fields: it is open, also where its code isn't one Orion knows)
             if (id.endsWith(":id/pairing_code") || id.endsWith(":id/ip_addr") || id.endsWith(":id/pairing_caption")) sawDialogFields = true;
             if (s.length() <= 30 && s.matches(".*\\d.*") && shapes.size() < 12) shapes.add(s.replaceAll("\\d", "#").replaceAll("[^#:. -]", "x"));
             if (CODE.matcher(s).matches()) found[0] = s;

@@ -6,8 +6,8 @@ import android.os.Looper;
 
 /**
  * Voice input through Claude Code's own /voice (Anthropic's speech-to-text on the user's Claude plan).
- * /voice only exists in Claude Code's interactive screen, so Buddy keeps a hidden Claude Code session in
- * Buddy's Linux, holds its push-to-talk key (space) while the user talks, feeds it the phone's microphone
+ * /voice only exists in Claude Code's interactive screen, so Orion keeps a hidden Claude Code session in
+ * Orion's Linux, holds its push-to-talk key (space) while the user talks, feeds it the phone's microphone
  * (MicServer + the stand-in arecord), then reads the words from the prompt and clears it. Nothing is ever
  * sent as a message in that session.
  */
@@ -337,7 +337,7 @@ final class ClaudeDictation {
         if (session != null) session.finish();
         session = null;
         // first-run answers, folder trust, and the dictation language for this folder only
-        // Claude Code's /voice checks that SoX is installed; recording itself goes through Buddy's stand-in rec/arecord
+        // Claude Code's /voice checks that SoX is installed; recording itself goes through Orion's stand-in rec/arecord
         String out = Linux.exec(c, "set -e; command -v sox >/dev/null || " + Linux.apk(60) + "add -q sox; mkdir -p " + DIR + "/.claude; f=/root/.claude.json; [ -s $f ] || echo '{}' > $f;"
                 + " jq --arg d " + DIR + " '.hasCompletedOnboarding=true | .theme=(.theme // \"dark\")"
                 + " | .fullscreenUpsellSeenCount=99 | .hasSeenAutoDefaultNotice=true"

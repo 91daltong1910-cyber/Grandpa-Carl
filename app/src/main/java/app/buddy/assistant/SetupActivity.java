@@ -83,7 +83,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
     }
 
     /**
-     * Back from ElevenLabs' approval page, which put the new key on the clipboard (readable now, with Buddy in front):
+     * Back from ElevenLabs' approval page, which put the new key on the clipboard (readable now, with Orion in front):
      * taken; else what the sign-in said, if it ended meanwhile.
      */
     private void elevenBack() {
@@ -336,7 +336,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         footer();
     }
 
-    /** The setup card: what is still to do before Buddy works, or that all of it is done. */
+    /** The setup card: what is still to do before Orion works, or that all of it is done. */
     private void setupSection() {
         boolean a11y = SetupState.accessibilityEnabled(this);
         String backend = Prefs.backend(this);
@@ -362,7 +362,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                 : acc.copilot() ? R.string.setup_step_signin_copilot : acc.pi() ? R.string.setup_step_signin_pi
                 : acc.vibe() ? R.string.setup_step_signin_vibe : acc.muse() ? R.string.setup_step_signin_muse
                 : R.string.setup_step_signin_codex);
-        // Claude Code, Codex and Pi also run on a service saved in Buddy
+        // Claude Code, Codex and Pi also run on a service saved in Orion
         // a saved one this agent can't use: say so, and offer the agent that can
         Providers.P misfit = !signed && (acc.claude() || "codex".equals(backend)) ? Providers.mismatch(backend) : null;
         java.util.List<String> keyAgents = new java.util.ArrayList<>();
@@ -447,7 +447,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
 
     }
 
-    /** Appearance: light or dark, the accent, the surface, Buddy's look. */
+    /** Appearance: light or dark, the accent, the surface, Orion's look. */
     private void appearanceSection() {
         LinearLayout ap = card();
         ap.setPaddingRelative(dp(this, 16), dp(this, 14), dp(this, 16), dp(this, 16));
@@ -465,7 +465,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         }), topGap(8));
         TextView sn = text(this, getString(R.string.setup_surface_note), 13, MUTED);
         ap.addView(sn, topGap(8));
-        // Buddy's look: the drawn face, or a picture the user picks (issue #10)
+        // Orion's look: the drawn face, or a picture the user picks (issue #10)
         boolean own = Face.picture(this) != null;
         ap.addView(fieldLabel(getString(R.string.setup_face), null), topGap(18));
         LinearLayout fr = row(this);
@@ -616,7 +616,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         more.addView(valueRow(getString(R.string.api_keys_defaults), set == 0 ? getString(R.string.api_keys_own_default)
                 : getResources().getQuantityString(R.plurals.agents_defaults_set, set, set), v -> defaultsSheet(this)), full());
         more.addView(divider(), lineParams());
-        // where Buddy's Linux downloads from: Alpine's and npm's own servers, a mirror in the country, or the user's own
+        // where Orion's Linux downloads from: Alpine's and npm's own servers, a mirror in the country, or the user's own
         more.addView(valueRow(getString(R.string.setup_mirror), mirrorLabel(Mirrors.current(this)), v -> mirrorSheet()), full());
         addCard(more);
     }
@@ -652,7 +652,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             return r;
         }
         String m = Prefs.reviewerModel(this, h);
-        // Claude Code without its plan runs on a service, and Buddy maps every model it names, Haiku too, to that
+        // Claude Code without its plan runs on a service, and Orion maps every model it names, Haiku too, to that
         // service's model (Providers.claudeEnv): that's the one it really uses, and picking another changes nothing
         Providers.P svc = null;
         if ("claude".equals(h) && !SetupState.ownModels(this, h)) {
@@ -725,7 +725,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
 
     /**
      * Everything that's set up and usable, as rows {tile, name, runs in, status, status color, cost, on tap}: the
-     * agents' own sign-ins, the services, the models on this phone. A cost Buddy can't know (a provider
+     * agents' own sign-ins, the services, the models on this phone. A cost Orion can't know (a provider
      * connected inside OpenCode or Pi) is left blank rather than guessed.
      */
     private List<Object[]> connected() {
@@ -743,7 +743,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                     getString(R.string.agents_cost_pay)));
             if (Prefs.opencodeGo(this)) out.add(plan("opencode", getString(R.string.conn_opencode_go),
                     getString(R.string.conn_status_key), getString(R.string.agents_cost_subscription)));
-            String p = Account.OPENCODE.plan; // providers connected in OpenCode itself: a plan or a key, Buddy can't tell
+            String p = Account.OPENCODE.plan; // providers connected in OpenCode itself: a plan or a key, Orion can't tell
             if (!p.isEmpty() && !"free models".equals(p)) out.add(plan("opencode", p, signedIn, ""));
         }
         // (these three have free use within limits and paid plans; which one the account has, they don't say)
@@ -751,7 +751,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         if (SetupState.signedIn(this, "grok")) out.add(plan("grok", getString(R.string.agents_grok), signedIn, freeOrPlan));
         if (SetupState.signedIn(this, "copilot")) out.add(plan("copilot", getString(R.string.agents_copilot), signedIn, freeOrPlan));
         // (Mistral's API has a free plan and paid ones; which one the key is on, Vibe doesn't say)
-        // (its account's sign-in gets a key too: Buddy marks which way it came, see Account.VIBE_MARK)
+        // (its account's sign-in gets a key too: Orion marks which way it came, see Account.VIBE_MARK)
         boolean mistralAccount = SetupState.planSignedIn(this, "vibe");
         if (SetupState.signedIn(this, "vibe")) out.add(plan("vibe", getString(mistralAccount ? R.string.conn_mistral_account
                 : R.string.agents_mistral_key), mistralAccount ? signedIn : getString(R.string.conn_status_key), freeOrPlan));
@@ -759,7 +759,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         boolean metaAccount = SetupState.planSignedIn(this, "muse");
         if (SetupState.signedIn(this, "muse")) out.add(plan("muse", getString(metaAccount ? R.string.agents_meta
                 : R.string.agents_meta_key), metaAccount ? signedIn : getString(R.string.conn_status_key), ""));
-        if (SetupState.ownModels(this, "pi")) { // (not when Pi is there for Buddy's services alone: their rows say so)
+        if (SetupState.ownModels(this, "pi")) { // (not when Pi is there for Orion's services alone: their rows say so)
             // one row per provider Pi is signed in to: a plan when it's an account's sign-in, else a key
             String types = Account.PI.piTypes;
             if (types.isEmpty()) out.add(plan("pi", Account.PI.planLabel(), signedIn, ""));
@@ -893,7 +893,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         return dr;
     }
 
-    /** The command that gives an agent in another terminal Buddy's phone tools. */
+    /** The command that gives an agent in another terminal Orion's phone tools. */
     private void phoneToolsSection() {
         list.addView(sectionLabel(this, getString(R.string.setup_phone_tools)));
         LinearLayout mcp = card();
@@ -928,7 +928,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                 ? "grok mcp add --transport http phone " + url + " --header 'Authorization: Bearer " + token + "'"
                 + " && sed -i '/^\\[mcp_servers\\.phone\\]$/a tool_timeout_sec = 600' ~/.grok/config.toml"
                 : "copilot".equals(mcpAgent)
-                // Copilot keeps it in ~/.copilot/mcp-config.json. `copilot mcp add` can't write that file in Buddy's Linux
+                // Copilot keeps it in ~/.copilot/mcp-config.json. `copilot mcp add` can't write that file in Orion's Linux
                 // (proot turns its lock's hard link into a symlink, which it refuses), so Node, which Copilot runs on,
                 // adds the phone itself and keeps the other servers (run again to update)
                 ? "node -e 'const fs=require(\"fs\"),f=require(\"os\").homedir()+\"/.copilot/mcp-config.json\";let c={};"
@@ -952,7 +952,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         copy.setCompoundDrawablePadding(dp(this, 8));
         copy.setOnClickListener(v -> {
             ClipboardManager cm = getSystemService(ClipboardManager.class);
-            cm.setPrimaryClip(ClipData.newPlainText("Buddy MCP", cmd));
+            cm.setPrimaryClip(ClipData.newPlainText("Orion MCP", cmd));
             Toast.makeText(this, R.string.setup_command_copied, Toast.LENGTH_SHORT).show();
         });
         LinearLayout.LayoutParams cpp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(this, 44));
@@ -1009,7 +1009,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                     copy.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(TEXT));
                     copy.setCompoundDrawablePadding(dp(this, 8));
                     copy.setOnClickListener(v -> {
-                        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy pairing", cmd));
+                        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Orion pairing", cmd));
                         Toast.makeText(this, R.string.setup_command_copied, Toast.LENGTH_SHORT).show();
                     });
                     LinearLayout.LayoutParams cpp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(this, 44));
@@ -1034,7 +1034,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         addCard(tn);
     }
 
-    /** Voice: how Buddy listens and speaks, its languages, the assistant gesture, live voice. */
+    /** Voice: how Orion listens and speaks, its languages, the assistant gesture, live voice. */
     private void voiceSection() {
         LinearLayout vc = card();
         vc.setPaddingRelative(dp(this, 16), dp(this, 14), dp(this, 16), dp(this, 16));
@@ -1142,7 +1142,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             inRow++;
         }
         while (chipRow != null && inRow++ < 3) chipRow.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-        // what long-pressing power does once Buddy is the phone's assistant app (AssistActivity)
+        // what long-pressing power does once Orion is the phone's assistant app (AssistActivity)
         vc.addView(fieldLabel(getString(R.string.setup_assist), null), topGap(16));
         vc.addView(segmented(this, new String[][]{{"talk", getString(R.string.bubble_talk)},
                 {"live", getString(R.string.live_option)}}, Prefs.assistMode(this), false, v -> {
@@ -1251,7 +1251,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                 rcc.addView(pairBtn, pbp);
             }
         }
-        // SSH into Buddy's Linux from Termux (SshServer)
+        // SSH into Orion's Linux from Termux (SshServer)
         rcc.addView(divider(), lineParams());
         rcc.addView(switchRow(this, getString(R.string.setup_ssh), getString(R.string.setup_ssh_info),
                 Prefs.sshServer(this), on -> {
@@ -1284,7 +1284,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                 sshCopy.setCompoundDrawablePadding(dp(this, 8));
                 sshCopy.setOnClickListener(v -> {
                     ClipboardManager cm = getSystemService(ClipboardManager.class);
-                    cm.setPrimaryClip(ClipData.newPlainText("Buddy SSH", sshCommand(SshServer.newCode())));
+                    cm.setPrimaryClip(ClipData.newPlainText("Orion SSH", sshCommand(SshServer.newCode())));
                     Toast.makeText(this, R.string.setup_command_copied, Toast.LENGTH_SHORT).show();
                 });
                 LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(this, 44));
@@ -1333,7 +1333,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             if (svc != null) svc.applyBubbleSetting();
         }), full());
         ex.addView(divider(), lineParams());
-        // not over Buddy's own screens (issue #73); this screen is one of them, so the change shows at once
+        // not over Orion's own screens (issue #73); this screen is one of them, so the change shows at once
         ex.addView(switchRow(this, getString(R.string.setup_bubble_hide_in_app), getString(R.string.setup_bubble_hide_in_app_info),
                 Prefs.bubbleHideInApp(this), on -> {
             Prefs.setBubbleHideInApp(this, on);
@@ -1374,7 +1374,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                 getString(R.string.setup_pause_media_info), speak && Prefs.pauseMediaForSpeech(this),
                 on -> {
                     Prefs.setPauseMediaForSpeech(this, on);
-                    if (on && !NotificationWatcher.enabled(this)) { // that is how Buddy sees what plays
+                    if (on && !NotificationWatcher.enabled(this)) { // that is how Orion sees what plays
                         Toast.makeText(this, R.string.rules_access_off_title, Toast.LENGTH_LONG).show();
                         startActivity(new Intent(this, CheckActivity.class));
                     }
@@ -1387,11 +1387,11 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             r.setEnabled(speak);
             r.setClickable(speak);
         }
-        // while Buddy listens: on its own, whether replies are read aloud or not (#56)
+        // while Orion listens: on its own, whether replies are read aloud or not (#56)
         ex.addView(switchRow(this, getString(R.string.setup_pause_listening), getString(R.string.setup_pause_listening_info),
                 Prefs.pauseMediaForListening(this), on -> {
                     Prefs.setPauseMediaForListening(this, on);
-                    if (on && !NotificationWatcher.enabled(this)) { // that is how Buddy sees what plays
+                    if (on && !NotificationWatcher.enabled(this)) { // that is how Orion sees what plays
                         Toast.makeText(this, R.string.rules_access_off_title, Toast.LENGTH_LONG).show();
                         startActivity(new Intent(this, CheckActivity.class));
                     }
@@ -1410,7 +1410,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         addCard(ex);
     }
 
-    /** Safety and approvals: what agents may do in which app, notification rules, Linux tools, Buddy's own screens. */
+    /** Safety and approvals: what agents may do in which app, notification rules, Linux tools, Orion's own screens. */
     private void safetySection() {
         LinearLayout ex = card();
         LinearLayout rules = listRow(this);
@@ -1449,7 +1449,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             Prefs.setDevMode(this, on);
             render();
         })), full());
-        if (Linux.installed(this)) { // what is in Buddy's Linux, and the way to get files in and out of it
+        if (Linux.installed(this)) { // what is in Orion's Linux, and the way to get files in and out of it
             ex.addView(divider(), lineParams());
             LinearLayout files = listRow(this);
             files.setGravity(Gravity.CENTER_VERTICAL);
@@ -1561,7 +1561,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         help.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
-                        "https://github.com/ghorbelhamdi/buddy-android/blob/main/docs/GUIDE.md")));
+                        "https://github.com/91daltong1910-cyber/Grandpa-Carl/blob/main/docs/GUIDE.md")));
             } catch (Exception ignored) {
             }
         });
@@ -1660,7 +1660,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             c.addView(guide);
         }
         int missing = SetupState.missing(this).size();
-        if (missing > 0) { // each permission Buddy still needs, one screen after another (Check Buddy walks them)
+        if (missing > 0) { // each permission Orion still needs, one screen after another (Check Orion walks them)
             TextView walk = text(this, getString(R.string.walk_button, missing), 14, ACCENT_TEXT);
             walk.setTypeface(sans(this, 600));
             walk.setPaddingRelative(0, dp(this, 12), 0, 0);
@@ -1965,7 +1965,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                     String err = ElevenLabs.signIn(app);
                     runOnUiThread(() -> {
                         // (the key may be on the clipboard, put there by the approval page: taken first, and only
-                        // readable with Buddy in front; away, it all waits until the user is back)
+                        // readable with Orion in front; away, it all waits until the user is back)
                         if (err != null) {
                             elevenPending = err;
                             if (hasWindowFocus()) elevenBack();
@@ -2252,7 +2252,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         return p;
     }
 
-    /** Chats with messages but no conversation folder in Buddy's Linux: they ran in Termux. */
+    /** Chats with messages but no conversation folder in Orion's Linux: they ran in Termux. */
     /** A fresh pairing code for the Codex session, to enter in ChatGPT on a phone or a computer. */
     /** The background browser (Browser): the switch, its state, the user's own tab and the sites it's signed in to. */
     private void browserSection() {

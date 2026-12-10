@@ -18,7 +18,7 @@ final class Prefs {
         return c.getSharedPreferences("drafts", Context.MODE_PRIVATE);
     }
 
-    /** The chat that was on the screen when Buddy was left (Home, another app), and when: Buddy's icon opens it again. */
+    /** The chat that was on the screen when Orion was left (Home, another app), and when: Orion's icon opens it again. */
     static void setLeftChat(Context c, String id) {
         sp(c).edit().putString("left_chat", id).putLong("left_chat_at", System.currentTimeMillis()).apply();
     }
@@ -42,7 +42,7 @@ final class Prefs {
         return t;
     }
 
-    /** Background mode: Buddy's adb is paired with this phone's Wireless debugging (see Background). */
+    /** Background mode: Orion's adb is paired with this phone's Wireless debugging (see Background). */
     static boolean backgroundPaired(Context c) {
         return sp(c).getBoolean("bg_paired", false);
     }
@@ -143,8 +143,8 @@ final class Prefs {
     }
 
     /**
-     * Apps from Buddy's Linux, and Buddy's own updates, are installed by background mode's helper after the user's yes
-     * in Buddy (a card, the Update button): Android's installer doesn't open. Off unless the user turns it on.
+     * Apps from Orion's Linux, and Orion's own updates, are installed by background mode's helper after the user's yes
+     * in Orion (a card, the Update button): Android's installer doesn't open. Off unless the user turns it on.
      */
     static boolean quietInstall(Context c) {
         return sp(c).getBoolean("bg_install", false);
@@ -163,7 +163,7 @@ final class Prefs {
         sp(c).edit().putBoolean("bg_shell_ask", on).apply();
     }
 
-    /** The port Wireless debugging had when Buddy last reached it (tried first next time). */
+    /** The port Wireless debugging had when Orion last reached it (tried first next time). */
     static int backgroundAdbPort(Context c) {
         return sp(c).getInt("bg_adb_port", 0);
     }
@@ -191,7 +191,7 @@ final class Prefs {
     }
 
     /**
-     * Apps an older Buddy left silent (an explicit PLAY_AUDIO "default", issue #121) have been given "allow" back on
+     * Apps an older Orion left silent (an explicit PLAY_AUDIO "default", issue #121) have been given "allow" back on
      * this phone (see HiddenMute.repair). Kept here: every key in HiddenMute's own list is an app.
      */
     static boolean muteRepaired(Context c) {
@@ -202,7 +202,7 @@ final class Prefs {
         sp(c).edit().putBoolean("bg_mute_repaired", true).commit();
     }
 
-    /** Background mode's helper is started again by Buddy itself after a restart of the phone (see Background.afterRestart). */
+    /** Background mode's helper is started again by Orion itself after a restart of the phone (see Background.afterRestart). */
     static boolean backgroundRestart(Context c) {
         return sp(c).getBoolean("bg_restart", false);
     }
@@ -211,7 +211,7 @@ final class Prefs {
         sp(c).edit().putBoolean("bg_restart", on).apply();
     }
 
-    /** The boot (Android's count of them) Buddy last tried that in, and how often: at most a few tries per boot. */
+    /** The boot (Android's count of them) Orion last tried that in, and how often: at most a few tries per boot. */
     static int backgroundRestartBoot(Context c) {
         return sp(c).getInt("bg_restart_boot", -1);
     }
@@ -225,9 +225,9 @@ final class Prefs {
     }
 
     /**
-     * The user has Buddy's accessibility service on: set when it connects, cleared when Android unbinds it in an
-     * orderly way, which is what turning it off in Settings does. A force stop, an update or a crash ends Buddy's
-     * process without that, so this stays set and Buddy may switch the service back on (see BuddyService.restoreAccess).
+     * The user has Orion's accessibility service on: set when it connects, cleared when Android unbinds it in an
+     * orderly way, which is what turning it off in Settings does. A force stop, an update or a crash ends Orion's
+     * process without that, so this stays set and Orion may switch the service back on (see BuddyService.restoreAccess).
      */
     static boolean accessWanted(Context c) {
         return sp(c).getBoolean("a11y_wanted", false);
@@ -237,7 +237,7 @@ final class Prefs {
         if (accessWanted(c) != on) sp(c).edit().putBoolean("a11y_wanted", on).commit(); // (at once: the process may end right after)
     }
 
-    /** When Buddy last switched its accessibility service back on by itself (not again for a while: never in a loop). */
+    /** When Orion last switched its accessibility service back on by itself (not again for a while: never in a loop). */
     static long accessRestoredAt(Context c) {
         return sp(c).getLong("a11y_restored_at", 0);
     }
@@ -250,7 +250,7 @@ final class Prefs {
         return new int[]{sp(c).getInt("bx", -1), sp(c).getInt("by", 400)};
     }
 
-    /** Agents installed in Buddy's Linux from the last helper ping ("claude,codex", "none"), or null if never answered. */
+    /** Agents installed in Orion's Linux from the last helper ping ("claude,codex", "none"), or null if never answered. */
     static String helperStatus(Context c) {
         return sp(c).getString("helper", null);
     }
@@ -273,7 +273,7 @@ final class Prefs {
     }
 
     /**
-     * Agents (any MCP client, e.g. Claude Code testing Buddy) may tap and type in Buddy's own screens, except the
+     * Agents (any MCP client, e.g. Claude Code testing Orion) may tap and type in Orion's own screens, except the
      * bubble, approval cards, App permissions and the developer switches. Off by default.
      */
     static boolean agentsTapBuddy(Context c) {
@@ -311,7 +311,7 @@ final class Prefs {
         sp(c).edit().putBoolean("files_hidden", on).apply();
     }
 
-    /** The part of a file LinuxFiles is copying into Buddy's Linux now ("": none), to remove if Buddy is closed meanwhile. */
+    /** The part of a file LinuxFiles is copying into Orion's Linux now ("": none), to remove if Orion is closed meanwhile. */
     static String linuxPart(Context c) {
         return sp(c).getString("linux_part", "");
     }
@@ -320,7 +320,7 @@ final class Prefs {
         sp(c).edit().putString("linux_part", path).commit(); // (written before the copy starts: it may be cut short)
     }
 
-    /** Sessions outside Buddy (Claude Code in Termux, a PC over Tailscale) work on a hidden screen (see Background). */
+    /** Sessions outside Orion (Claude Code in Termux, a PC over Tailscale) work on a hidden screen (see Background). */
     static boolean outsideBackground(Context c) {
         return sp(c).getBoolean("outside_background", false);
     }
@@ -348,7 +348,7 @@ final class Prefs {
     }
 
     /**
-     * The first time an agent acts in an app the user has set no mode for, Buddy asks which it gets: Trust or Hard
+     * The first time an agent acts in an app the user has set no mode for, Orion asks which it gets: Trust or Hard
      * (see Tools.firstUse). On for a new install, off for one set up before 2.3.11, until the user turns it on.
      */
     static boolean askNewApps(Context c) {
@@ -359,7 +359,7 @@ final class Prefs {
         sp(c).edit().putBoolean("ask_new_apps", on).apply();
     }
 
-    /** Notify when a new Buddy release is out (checked about once a day). */
+    /** Notify when a new Orion release is out (checked about once a day). */
     static boolean updateNotices(Context c) {
         return !Flavor.FDROID && sp(c).getBoolean("update_notices", true);
     }
@@ -407,7 +407,7 @@ final class Prefs {
 
     /**
      * Linux tools in new chats (was developer mode, for every chat): what a new chat starts with (each chat then has
-     * its own, Sessions.Session.dev), and whether the user's own sessions outside Buddy's chats may install apps.
+     * its own, Sessions.Session.dev), and whether the user's own sessions outside Orion's chats may install apps.
      */
     static boolean devMode(Context c) {
         return sp(c).getBoolean("dev", false);
@@ -426,7 +426,7 @@ final class Prefs {
         sp(c).edit().putBoolean("a11y_consent_v3", true).apply();
     }
 
-    /** The version of Buddy whose start last cleaned up the Linux folders of chats Buddy no longer has (ChatHub). */
+    /** The version of Orion whose start last cleaned up the Linux folders of chats Orion no longer has (ChatHub). */
     static int prunedFor(Context c) {
         return sp(c).getInt("pruned_for", 0);
     }
@@ -452,7 +452,7 @@ final class Prefs {
         sp(c).edit().putBoolean("bubble", on).apply();
     }
 
-    /** The bubble keeps out of the way while one of Buddy's own screens is open (issue #73); cards still bring it up. */
+    /** The bubble keeps out of the way while one of Orion's own screens is open (issue #73); cards still bring it up. */
     static boolean bubbleHideInApp(Context c) {
         return sp(c).getBoolean("bubble_hide_in_app", true);
     }
@@ -502,7 +502,7 @@ final class Prefs {
         sp(c).edit().putBoolean("live_continue", on).apply();
     }
 
-    /** Buddy as the phone's assistant (long-press power): "talk" (one request, as Tap to talk) or "live" (live voice). */
+    /** Orion as the phone's assistant (long-press power): "talk" (one request, as Tap to talk) or "live" (live voice). */
     static String assistMode(Context c) {
         return sp(c).getString("assist_mode", "talk");
     }
@@ -520,7 +520,7 @@ final class Prefs {
         sp(c).edit().putBoolean("assist_unlocked_only", on).apply();
     }
 
-    /** Buddy's face on the bubble and in the chats: "buddy" (the drawn one) or "picture" (one the user picked). */
+    /** Orion's face on the bubble and in the chats: "buddy" (the drawn one) or "picture" (one the user picked). */
     static String face(Context c) {
         return sp(c).getString("face", "buddy");
     }
@@ -604,7 +604,7 @@ final class Prefs {
         sp(c).edit().putLong("voice_max_ms", ms).apply();
     }
 
-    /** Pause what's playing while Buddy listens for the user's voice, and start it again afterwards (#56). Off unless switched on. */
+    /** Pause what's playing while Orion listens for the user's voice, and start it again afterwards (#56). Off unless switched on. */
     static boolean pauseMediaForListening(Context c) {
         return sp(c).getBoolean("listen_pause_media", false);
     }
@@ -651,7 +651,7 @@ final class Prefs {
         sp(c).edit().putInt("accent", color | 0xFF000000).putBoolean("accent_wallpaper", false).apply();
     }
 
-    /** The download server for Buddy's Linux (see Mirrors): "" is Alpine's and npm's own. */
+    /** The download server for Orion's Linux (see Mirrors): "" is Alpine's and npm's own. */
     static String mirror(Context c) {
         return sp(c).getString("mirror", "");
     }
@@ -669,7 +669,7 @@ final class Prefs {
         sp(c).edit().putString("mirror_custom", alpine).putString("mirror_custom_npm", npm).apply();
     }
 
-    /** The registry line Mirrors last wrote into Buddy's Linux (~/.npmrc), to take just that one out again. */
+    /** The registry line Mirrors last wrote into Orion's Linux (~/.npmrc), to take just that one out again. */
     static String mirrorNpm(Context c) {
         return sp(c).getString("mirror_npm", "");
     }
@@ -678,7 +678,7 @@ final class Prefs {
         sp(c).edit().putString("mirror_npm", line).apply();
     }
 
-    /** The DNS list Mirrors last wrote into Buddy's Linux, to know it as its own later. */
+    /** The DNS list Mirrors last wrote into Orion's Linux, to know it as its own later. */
     static String mirrorDns(Context c) {
         return sp(c).getString("mirror_dns", "");
     }
@@ -728,7 +728,7 @@ final class Prefs {
         sp(c).edit().putString("claude_models", json).putString("claude_default", defaultId).apply();
     }
 
-    /** Codex's model list from its cache in Buddy's Linux, as JSON [[slug, name, efforts], …]. */
+    /** Codex's model list from its cache in Orion's Linux, as JSON [[slug, name, efforts], …]. */
     static String codexModels(Context c) {
         return sp(c).getString("codex_models", "[]");
     }
@@ -751,7 +751,7 @@ final class Prefs {
         return sp(c).getBoolean("opencode_account", false);
     }
 
-    /** OpenCode has an OpenCode Go key, the user's own or Buddy's (Account.goIn). */
+    /** OpenCode has an OpenCode Go key, the user's own or Orion's (Account.goIn). */
     static boolean opencodeGo(Context c) {
         return sp(c).getBoolean("opencode_go", false);
     }
@@ -866,7 +866,7 @@ final class Prefs {
         sp(c).edit().putString("agents", a).apply();
     }
 
-    /** Unused since Buddy has its own Linux (was: Termux setup watch). */
+    /** Unused since Orion has its own Linux (was: Termux setup watch). */
     static long setupWatchUntil(Context c) {
         return sp(c).getLong("watch_until", 0);
     }
@@ -875,7 +875,7 @@ final class Prefs {
         sp(c).edit().putLong("watch_until", t).apply();
     }
 
-    /** Last known state of an agent in Buddy's Linux: NEED_INSTALL, SIGNED_OUT or SIGNED_IN (null = never checked). */
+    /** Last known state of an agent in Orion's Linux: NEED_INSTALL, SIGNED_OUT or SIGNED_IN (null = never checked). */
     static String agentState(Context c, String agent) {
         return sp(c).getString("agent_" + agent, null);
     }
@@ -884,7 +884,7 @@ final class Prefs {
         sp(c).edit().putString("agent_" + agent, state).apply();
     }
 
-    /** Chats whose agent is working right now: one still here when Buddy starts again was cut off (see ChatHub). */
+    /** Chats whose agent is working right now: one still here when Orion starts again was cut off (see ChatHub). */
     static java.util.Set<String> busyChats(Context c) {
         return new java.util.HashSet<>(sp(c).getStringSet("busy_chats", new java.util.HashSet<>()));
     }
@@ -894,7 +894,7 @@ final class Prefs {
         if (busy ? s.add(chat) : s.remove(chat)) sp(c).edit().putStringSet("busy_chats", s).commit();
     }
 
-    /** The services saved in Buddy (see Providers), as JSON, without their keys. */
+    /** The services saved in Orion (see Providers), as JSON, without their keys. */
     static String providers(Context c) {
         return sp(c).getString("providers", "[]");
     }
@@ -953,7 +953,7 @@ final class Prefs {
         sp(c).edit().putBoolean("agent_plan_" + agent, plan).apply();
     }
 
-    /** Keep a Claude Code session with Remote Control running inside Buddy's Linux. */
+    /** Keep a Claude Code session with Remote Control running inside Orion's Linux. */
     static boolean remoteSession(Context c) {
         return sp(c).getBoolean("remote_session", false);
     }
@@ -964,10 +964,10 @@ final class Prefs {
 
     /** Its name in the Claude app. */
     static String remoteName(Context c) {
-        return sp(c).getString("remote_name", "Buddy");
+        return sp(c).getString("remote_name", "Orion");
     }
 
-    /** Keep a Codex session with remote control running inside Buddy's Linux, for the ChatGPT app (CodexRemote). */
+    /** Keep a Codex session with remote control running inside Orion's Linux, for the ChatGPT app (CodexRemote). */
     static boolean codexRemote(Context c) {
         return sp(c).getBoolean("codex_remote", false);
     }
@@ -976,7 +976,7 @@ final class Prefs {
         sp(c).edit().putBoolean("codex_remote", on).apply();
     }
 
-    /** Keep an SSH server running in Buddy's Linux, for Termux (SshServer). */
+    /** Keep an SSH server running in Orion's Linux, for Termux (SshServer). */
     static boolean sshServer(Context c) {
         return sp(c).getBoolean("ssh_server", false);
     }

@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * A chat's team (issues #81 and #75): the chat's own agent leads, and the members are agents of their own, each on the
- * agent and model the user picked for it. Turned on in Chat options, where Buddy asks how the team works (its
+ * agent and model the user picked for it. Turned on in Chat options, where Orion asks how the team works (its
  * structure, where the members work, how they share the phone's apps) and shows the members in that shape to pick
  * their agents; the leader then asks the user what each member is for, how work is handed on and the team's rules.
  * <p>
@@ -325,7 +325,7 @@ final class Team {
                 + "the leader or from the user, again and again while the team lasts: you remember what you did before.\n"
                 + (m.goal.isEmpty() ? "" : "What you are for: " + m.goal + "\n")
                 + (look ? "- Only look things up. Never send, post, buy, pay, book, delete, install or change settings, and "
-                + "don't sign in anywhere: Buddy refuses those for you. If your part needs one, say what should be done.\n"
+                + "don't sign in anywhere: Orion refuses those for you. If your part needs one, say what should be done.\n"
                 : "- You work like the chat's agent: you may make and change things. What you send, post, buy or delete "
                 + "comes to the user on a card first, in your name.\n")
                 + "- You can't ask the user questions: where something is unclear, decide sensibly and say what you assumed.\n"
@@ -483,7 +483,7 @@ final class Team {
         List<String> files = new ArrayList<>();
         synchronized (h.messages) {
             int from = Math.min(h.toldAt, h.messages.size());
-            if (from < 0) { // (not known, after Buddy restarted: from its last message in)
+            if (from < 0) { // (not known, after Orion restarted: from its last message in)
                 from = h.messages.size() - 1;
                 while (from > 0 && h.messages.get(from).kind != Bubble.Kind.USER) from--;
             }
@@ -522,8 +522,8 @@ final class Team {
 
     /**
      * What a member is told by an on-phone leader: its message, then the user's own words and, for a checker, the doer's
-     * latest answer, as Buddy has them. Small models (Gemma 4 E2B, measured) passed on their own answer instead of the
-     * task, or the task without its rules; carried by Buddy, the member always has the real thing. Others: as said.
+     * latest answer, as Orion has them. Small models (Gemma 4 E2B, measured) passed on their own answer instead of the
+     * task, or the task without its rules; carried by Orion, the member always has the real thing. Others: as said.
      */
     static String carried(ChatHub hub, Sessions.Session parent, Team t, Member m, String message) {
         if (!Lite.on(parent)) return message;
@@ -532,7 +532,7 @@ final class Team {
         synchronized (parent.messages) {
             for (int i = parent.messages.size() - 1; i >= 0; i--) {
                 Sessions.Msg x = parent.messages.get(i);
-                // (not Buddy's own line from starting the team: "The team is on: go ahead.")
+                // (not Orion's own line from starting the team: "The team is on: go ahead.")
                 if (x.kind == Bubble.Kind.USER && x.toLeader && !x.text.trim().isEmpty()
                         && !x.text.trim().equals(BuddyApp.str(R.string.team_started_go))
                         && !x.text.trim().equals(BuddyApp.str(R.string.team_setup_sent))) {
@@ -620,7 +620,7 @@ final class Team {
                     set.countDown();
                 }
             });
-            if (!set.await(30, TimeUnit.SECONDS)) return "Buddy is still adding them. Call team again in a moment, with to and the message.";
+            if (!set.await(30, TimeUnit.SECONDS)) return "Orion is still adding them. Call team again in a moment, with to and the message.";
             if (err[0] != null) return err[0];
             a.put("to", to);
             if (a.optString("message").trim().isEmpty()) return "Added " + names(adding) + ". Tell them what to do (to, message).";
@@ -669,7 +669,7 @@ final class Team {
                 started.countDown();
             }
         });
-        if (!started.await(60, TimeUnit.SECONDS)) return "Buddy is still starting them. Call team without a message in a moment to wait for them.";
+        if (!started.await(60, TimeUnit.SECONDS)) return "Orion is still starting them. Call team without a message in a moment to wait for them.";
         told.removeIf(x -> x == null);
         if (told.isEmpty()) return errors.toString().trim();
         if (!a.optBoolean("wait", true)) {
@@ -743,7 +743,7 @@ final class Team {
         parent.carriedOn++;
         String names = android.text.TextUtils.join(", ", who);
         hub.carryOn(parent, hub.app.getString(R.string.team_carry_on, names),
-                "[Buddy: " + names + " answered the work you gave them (above, under \"Since your last turn\"). Carry on "
+                "[Orion: " + names + " answered the work you gave them (above, under \"Since your last turn\"). Carry on "
                         + "with the team's task: give the next member its part, send work back, or tell the user it is done. "
                         + "Nobody wrote this turn's message: the user didn't.]");
     }
@@ -959,8 +959,8 @@ final class Team {
                 done.countDown();
             }
         });
-        if (!done.await(30, TimeUnit.SECONDS)) return "Buddy is still applying the change: it shows in the team in a moment.";
-        return out[0] == null ? "Buddy didn't answer." : out[0];
+        if (!done.await(30, TimeUnit.SECONDS)) return "Orion is still applying the change: it shows in the team in a moment.";
+        return out[0] == null ? "Orion didn't answer." : out[0];
     }
 
     /** team_change's changes on t; card gets a line for each the user is asked about, gone the members that go. */
@@ -1051,7 +1051,7 @@ final class Team {
     }
 
     /**
-     * The team_start tool: the user asked for a team in the chat. The leader passes only what they said; Buddy's setup
+     * The team_start tool: the user asked for a team in the chat. The leader passes only what they said; Orion's setup
      * opens on their screen with it, asks what they left open, and the team starts when they tap Start the team there.
      * With restore, the chat's last team as it was.
      */
@@ -1084,7 +1084,7 @@ final class Team {
             d.apps = !s.isEmpty();
             if (d.apps) t.apps = Background.setUp(svc) ? s : NONE; // (no hidden screens on this phone: none to share)
             if (d.members) {
-                // an agent the user didn't name for a member: the signed-in ones in turn, as Buddy's own setup starts (they pick there)
+                // an agent the user didn't name for a member: the signed-in ones in turn, as Orion's own setup starts (they pick there)
                 List<String> agents = new ArrayList<>();
                 for (Account acc : Account.ALL) if (!acc.agent.equals(parent.backend) && SetupState.signedIn(svc, acc.agent)) agents.add(acc.agent);
                 agents.add(parent.backend);
@@ -1110,15 +1110,15 @@ final class Team {
         }
         parent.teamDraft = d; // the chat opens the setup with it (main thread: refresh)
         svc.runOnMain(hub::changed);
-        return "Buddy's team setup waits for the user with what they said, and asks them what they left open (they pick "
-                + "each member's agent there): it opens on the phone's chat screen, and Buddy on their computer shows it in "
+        return "Orion's team setup waits for the user with what they said, and asks them what they left open (they pick "
+                + "each member's agent there): it opens on the phone's chat screen, and Orion on their computer shows it in "
                 + "this chat too. The team starts when they tap Start the team, with defaults for what they didn't say "
                 + "(each member's goal, the hand-off, no rules): don't ask them about those, they tell you when they want "
                 + "one changed. Tell them in a line to finish it there, and end your turn.";
     }
 
     /**
-     * A team as Buddy on the user's computer set it up (see WebDevices): structure, workspace, apps and the members
+     * A team as Orion on the user's computer set it up (see WebDevices): structure, workspace, apps and the members
      * with their agents and models, checked as the phone's setup would have them. Null and why in err[0] when it can't be.
      */
     static Team fromPage(Context c, Sessions.Session parent, JSONObject o, String[] err) {

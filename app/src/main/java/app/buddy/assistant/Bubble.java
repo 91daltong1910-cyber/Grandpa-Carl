@@ -45,7 +45,7 @@ import android.window.OnBackInvokedDispatcher;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** The floating Buddy bubble and its mini chat panel, drawn as an accessibility overlay. */
+/** The floating Orion bubble and its mini chat panel, drawn as an accessibility overlay. */
 final class Bubble implements ChatHub.Listener {
     interface ConfirmCallback {
         /**
@@ -104,7 +104,7 @@ final class Bubble implements ChatHub.Listener {
     /** A card that waits its turn behind the one shown (another chat asked meanwhile). */
     private static final class Card {
         final String text, chat;
-        /** For a card from outside Buddy: the session's key (Background.outside) and, from a paired computer, its name. */
+        /** For a card from outside Orion: the session's key (Background.outside) and, from a paired computer, its name. */
         String key, from;
         final java.util.List<String> options;
         final ConfirmCallback cb;
@@ -223,7 +223,7 @@ final class Bubble implements ChatHub.Listener {
         face.setBackground(null);
         face.setElevation(dp(5));
         showFace(R.drawable.bubble_face);
-        face.setContentDescription("Buddy");
+        face.setContentDescription("Orion");
         // room around the face for the working ring
         bubbleFrame.setPaddingRelative(dp(4), dp(4), dp(4), dp(4));
         bubbleFrame.setClipToPadding(false);
@@ -335,7 +335,7 @@ final class Bubble implements ChatHub.Listener {
         titles.setPaddingRelative(dp(4), dp(2), dp(4), dp(2));
         titles.setOnClickListener(v -> toggleSessionList());
         header = new TextView(svc);
-        header.setText("Buddy");
+        header.setText("Orion");
         header.setTextColor(Ui.TEXT);
         header.setTypeface(Ui.sans(svc, 600));
         header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
@@ -609,7 +609,7 @@ final class Bubble implements ChatHub.Listener {
         Ui.caret(field);
         field.onImages(this::pasteImages); // from the keyboard's clipboard, say (issue #6)
         input = field;
-        input.setHint(svc.getString(R.string.bubble_input_hint, "Buddy"));
+        input.setHint(svc.getString(R.string.bubble_input_hint, "Orion"));
         input.setHintTextColor(Ui.MUTED);
         input.setTextColor(Ui.TEXT);
         input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -898,7 +898,7 @@ final class Bubble implements ChatHub.Listener {
     /**
      * Keep the composer above the keyboard: pad the open panel by the keyboard's height. The window's own
      * insets slide it smoothly, but they come late (or not at all) over some apps, so the keyboard's position
-     * on screen counts too (only for Buddy's own text field, not when another app's is focused).
+     * on screen counts too (only for Orion's own text field, not when another app's is focused).
      */
     private void fitKeyboard() {
         if (!expanded || passThrough) return;
@@ -924,7 +924,7 @@ final class Bubble implements ChatHub.Listener {
         }
     }
 
-    /** Buddy's text field or window gained or lost focus: check the composer is above the keyboard. */
+    /** Orion's text field or window gained or lost focus: check the composer is above the keyboard. */
     private void refit() {
         root.removeCallbacks(lateFit);
         root.postDelayed(lateFit, 350);
@@ -942,8 +942,8 @@ final class Bubble implements ChatHub.Listener {
         boolean compact = "compact".equals(Prefs.panelSize(svc));
         int side = compact ? Math.max(Math.max(edges.left, edges.right) + dp(8), usable.width() / 8) : 0;
         lp.width = usable.width() - 2 * side;
-        // full height (in "compact", in portrait, that has Buddy's face above the panel and two buttons below it); the
-        // keyboard is made room for by padding (fitKeyboard), only when it's for Buddy's own text field (not another
+        // full height (in "compact", in portrait, that has Orion's face above the panel and two buttons below it); the
+        // keyboard is made room for by padding (fitKeyboard), only when it's for Orion's own text field (not another
         // app's, e.g. while the agent types in Messenger)
         lp.height = cardOnly ? WindowManager.LayoutParams.WRAP_CONTENT : Math.max(dp(220), usable.height() - dp(8) - dp(8));
         lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
@@ -958,12 +958,12 @@ final class Bubble implements ChatHub.Listener {
                 | (passThrough ? WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE : 0) | dimFlags();
         lp.dimAmount = 0.45f;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) lp.setBlurBehindRadius(dp(16));
-        // Buddy moves the panel itself (followKeyboard), so the system must not resize the window too
+        // Orion moves the panel itself (followKeyboard), so the system must not resize the window too
         lp.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
     }
 
     /**
-     * "compact" in portrait looks like a messenger's chat heads: Buddy's face above the panel, Close and Open in the
+     * "compact" in portrait looks like a messenger's chat heads: Orion's face above the panel, Close and Open in the
      * app below it, and the screen behind dimmed. Only the look: the window stays clear of the screen edges, and a
      * touch outside it still reaches the app behind, so side gestures keep working (issue #3).
      */
@@ -987,7 +987,7 @@ final class Bubble implements ChatHub.Listener {
         return (lp.flags & WindowManager.LayoutParams.FLAG_DIM_BEHIND) != 0;
     }
 
-    /** Puts the panel in the window: on its own, or between Buddy's face and the two buttons (heads()). */
+    /** Puts the panel in the window: on its own, or between Orion's face and the two buttons (heads()). */
     private void placePanel() {
         boolean heads = heads();
         if (panel.getParent() != null) ((android.view.ViewGroup) panel.getParent()).removeView(panel);
@@ -1102,7 +1102,7 @@ final class Bubble implements ChatHub.Listener {
         badge.setVisibility(View.GONE);
         updateThumb();
         placePanel();
-        // with Back/Home/Recents buttons the keyboard would cover them (it's layered above Buddy's overlay, so
+        // with Back/Home/Recents buttons the keyboard would cover them (it's layered above Orion's overlay, so
         // above the navigation bar): open it only when the text field is tapped
         boolean keyboard = pendingConfirm == null && !sessions.current.running && !showingList && !navButtons();
         int room = keyboard ? lastKeyboard[keyboardSlot()] : 0;
@@ -1119,7 +1119,7 @@ final class Bubble implements ChatHub.Listener {
         wm.updateViewLayout(root, lp);
         fitPanelHeight();
         boolean right = Prefs.bubblePos(svc)[0] != 0;
-        panel.setPivotX(headButtons != null ? lp.width / 2f : right ? lp.width : 0); // chat heads: from Buddy's face
+        panel.setPivotX(headButtons != null ? lp.width / 2f : right ? lp.width : 0); // chat heads: from Orion's face
         panel.setPivotY(0);
         panel.setScaleX(0.85f);
         panel.setScaleY(0.85f);
@@ -1200,18 +1200,18 @@ final class Bubble implements ChatHub.Listener {
         if (locked && expanded && pendingConfirm == null) collapse();
         // paused, it stays up (its pill resumes), unless the user dragged it onto ✕ during this pause (issue #72): then
         // the hidden-bubble notification has Resume and brings it back; left alone, the pause times out and the task stops
-        // in Buddy's own screens it keeps out of the way (issue #73, "Hide while Buddy is open"). That takes away only
+        // in Orion's own screens it keeps out of the way (issue #73, "Hide while Orion is open"). That takes away only
         // the two reasons that are about no one waiting: the bubble being switched on, and an agent operating the phone.
-        // The second on purpose: Buddy is in front then, its chat shows each step, the "using your phone" notification
-        // keeps its Stop, and touches inside Buddy never pause a task anyway (BuddyService.onScreenTouched), so nothing
+        // The second on purpose: Orion is in front then, its chat shows each step, the "using your phone" notification
+        // keeps its Stop, and touches inside Orion never pause a task anyway (BuddyService.onScreenTouched), so nothing
         // of the pause flow hangs on the bubble there; the moment the agent opens another app it is back. A card or a
-        // question, the open panel, a pause and listening bring or keep it up in Buddy as anywhere else. Not before
-        // Buddy's first reply either: until then the setup card and the guide tell the user to tap the bubble. And not
+        // question, the open panel, a pause and listening bring or keep it up in Orion as anywhere else. Not before
+        // Orion's first reply either: until then the setup card and the guide tell the user to tap the bubble. And not
         // during a live voice call, which only its own chat's screen can end otherwise.
         liveUp = CodexLive.on();
         boolean inBuddy = Screen.anyOpen() && Prefs.bubbleHideInApp(svc) && Prefs.hadReply(svc) && !noteListening && !liveUp;
-        // a chat's card while Buddy lists it (the chat list's Waiting rows, or its own chat's inline card): it's there,
-        // so no bubble over it (issue #73). A card from outside Buddy has no chat to show it in: the bubble does
+        // a chat's card while Orion lists it (the chat list's Waiting rows, or its own chat's inline card): it's there,
+        // so no bubble over it (issue #73). A card from outside Orion has no chat to show it in: the bubble does
         boolean cardListed = pendingConfirm != null && cardChat != null && inBuddy && (MainActivity.shown || hub.onScreen(cardChat));
         boolean show = !locked && (((Prefs.bubbleEnabled(svc) || controlling) && !inBuddy) || expanded
                 || (pendingConfirm != null && !cardListed)
@@ -1300,7 +1300,7 @@ final class Bubble implements ChatHub.Listener {
         }, 300);
     }
 
-    /** The dismiss target drawn as an electrode: dark core and cyan rim; white-blue when Buddy is on it. */
+    /** The dismiss target drawn as an electrode: dark core and cyan rim; white-blue when Orion is on it. */
     private GradientDrawable electrode(boolean hot) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);
@@ -1493,7 +1493,7 @@ final class Bubble implements ChatHub.Listener {
         }
         backDispatcher = root.findOnBackInvokedDispatcher();
         if (backDispatcher != null)
-            // Overlay priority so Buddy sees every Back (including gesture start) and closes the keyboard itself.
+            // Overlay priority so Orion sees every Back (including gesture start) and closes the keyboard itself.
             backDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, backCallback);
     }
 
@@ -1720,13 +1720,13 @@ final class Bubble implements ChatHub.Listener {
     private boolean talkListening;
     private VoiceWaves waves;
 
-    /** Buddy as the phone's assistant (AssistActivity): listen now, or show what's waiting or running. */
+    /** Orion as the phone's assistant (AssistActivity): listen now, or show what's waiting or running. */
     void assist() {
         if (pendingConfirm != null || hub.runningCount() > 0 || CodexLive.on()) expand();
         else if ("live".equals(Prefs.assistMode(svc)) && liveReady()) goLive();
         else if (expanded || !Prefs.bubbleEnabled(svc)) { // panel open, or the bubble switched off (dragged onto ✕):
             expand();                                       // the chat's own mic listens. (Only hidden because one of
-            // Buddy's screens is open, it listens beside the bubble as anywhere: talk() brings it up for that)
+            // Orion's screens is open, it listens beside the bubble as anywhere: talk() brings it up for that)
             if (!Voice.listening()) toggleMic();
         } else if (!talkListening) talk();
     }
@@ -1813,7 +1813,7 @@ final class Bubble implements ChatHub.Listener {
         }
         talkListening = true;
         noteListening = true; // the pill shows what's heard
-        applyEnabled(); // (kept out of Buddy's own screens until now: it's up while it listens)
+        applyEnabled(); // (kept out of Orion's own screens until now: it's up while it listens)
         noteStatus(svc.getString(R.string.bubble_listening));
         showWaves(true);
     }
@@ -1912,7 +1912,7 @@ final class Bubble implements ChatHub.Listener {
     private void noteDone() {
         noteListening = false;
         refreshStatus();
-        applyEnabled(); // (dictated over one of Buddy's screens: it stayed up for that)
+        applyEnabled(); // (dictated over one of Orion's screens: it stayed up for that)
     }
 
     /** Talk in the bubble: tap, speak, it sends when you stop. Tap again to send right away. */
@@ -2526,7 +2526,7 @@ final class Bubble implements ChatHub.Listener {
         openInApp(attach, null);
     }
 
-    /** files: attachments already in Buddy's storage (pasted images), to go with the draft. */
+    /** files: attachments already in Orion's storage (pasted images), to go with the draft. */
     private void openInApp(boolean attach, java.util.ArrayList<String> files) {
         String draft = input.getText().toString();
         android.content.Intent i = new android.content.Intent(svc, ChatActivity.class)
@@ -2661,7 +2661,7 @@ final class Bubble implements ChatHub.Listener {
         showFrom(c, key, from);
     }
 
-    /** A card's label when it comes from outside Buddy: from the computer it names, or from another session. */
+    /** A card's label when it comes from outside Orion: from the computer it names, or from another session. */
     private String otherLabel(String label) {
         String from = shownCard == null ? null : shownCard.from;
         return from != null ? svc.getString(R.string.card_label_from, label, from.toUpperCase(java.util.Locale.ROOT))
@@ -2775,7 +2775,7 @@ final class Bubble implements ChatHub.Listener {
     /** The waiting card has a step for the user to do on the screen first (see askQuestion). */
     private boolean handsOn;
 
-    /** The Buddy chat the waiting card belongs to, or null when it comes from another session (a terminal…). */
+    /** The Orion chat the waiting card belongs to, or null when it comes from another session (a terminal…). */
     private Sessions.Session cardChat;
 
     /** The chat the waiting card belongs to (null: none, or another session). */
@@ -2874,7 +2874,7 @@ final class Bubble implements ChatHub.Listener {
 
     /**
      * With "Read replies aloud" on, a card is read aloud too (someone using the phone without looking at it would
-     * not know the agent is waiting). With "Answer cards by voice" on as well, Buddy then listens for the answer:
+     * not know the agent is waiting). With "Answer cards by voice" on as well, Orion then listens for the answer:
      * "approve" or "deny" for an approval, an option or the user's own words for a question. Not while the phone is
      * locked: there an approval takes the fingerprint.
      */
@@ -3046,7 +3046,7 @@ final class Bubble implements ChatHub.Listener {
         return pendingConfirm != null;
     }
 
-    /** The chat panel is open (the user is talking to Buddy). */
+    /** The chat panel is open (the user is talking to Orion). */
     boolean expanded() {
         return expanded;
     }
@@ -3165,7 +3165,7 @@ final class Bubble implements ChatHub.Listener {
     private boolean activityBrowser;
     /** The browser tab of that step (see Browser.key), for the thumbnail. */
     private String activityTab;
-    /** The chat whose agent took that step (null: an agent outside Buddy's chats). */
+    /** The chat whose agent took that step (null: an agent outside Orion's chats). */
     private String activityChat;
     private long activityAt;
     private static final long ACTIVITY_MS = 8_000;
@@ -3178,7 +3178,7 @@ final class Bubble implements ChatHub.Listener {
 
     /**
      * A tool's step ("Tapping “Send”"); browserTab: the background browser's tab it's in (it isn't using the phone), or
-     * null; chat: whose agent it is (null: one outside Buddy's chats).
+     * null; chat: whose agent it is (null: one outside Orion's chats).
      */
     void setActivity(String text, String browserTab, String chat) {
         activity = text;
@@ -3231,7 +3231,7 @@ final class Bubble implements ChatHub.Listener {
             if (thumbPick != null) want = thumbPick;
             else if (thumbTab != null && keys.contains(thumbTab) && screenFresh(thumbTab)) want = thumbTab;
             // the latest step's screen, unless its agent is done (its screen shows nothing any more); an agent
-            // outside Buddy's chats has no chat to be done
+            // outside Orion's chats has no chat to be done
             else if (browsing && activityTab != null && (keys.contains(activityTab) || thumbName(activityTab).isEmpty())) want = activityTab;
             else { // the screen that last had a step, if one did lately: an agent that only thinks shows nothing
                 long best = 0;
@@ -3258,7 +3258,7 @@ final class Bubble implements ChatHub.Listener {
             if (background && text != null) {
                 // working off the screen: the phone is the user's, so the pill is small and brief, one line for a few
                 // seconds when there's something new (it stayed on the screen the whole time); the calm ring says the rest
-                // (an agent outside Buddy's chats in the background browser: its own step, no chat's text)
+                // (an agent outside Orion's chats in the background browser: its own step, no chat's text)
                 String now = hub.runningCount() == 0 ? text.toString() : hub.pillText();
                 long t = android.os.SystemClock.elapsedRealtime();
                 // new is a chat starting or ending, another chat taking the latest step, or a reply: not every step
@@ -3334,7 +3334,7 @@ final class Bubble implements ChatHub.Listener {
                 if (thumbTab == null) return;
                 if (thumbTab.startsWith(Background.KEY)) { // a background chat's screen: its chat has the bigger picture
                     String id = thumbTab.substring(Background.KEY.length());
-                    if (Background.outside(id)) { // a session outside Buddy's: the Sessions tab shows it, with Stop
+                    if (Background.outside(id)) { // a session outside Orion's: the Sessions tab shows it, with Stop
                         svc.startActivity(new android.content.Intent(svc, MonitorActivity.class)
                                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
                         return;
@@ -3548,7 +3548,7 @@ final class Bubble implements ChatHub.Listener {
             if (Background.displayOf(s.id) != android.view.Display.DEFAULT_DISPLAY) keys.add(Background.KEY + s.id);
             else if (Browser.running() && Browser.hasTab(Browser.key(s.id))) keys.add(Browser.key(s.id));
         }
-        // sessions from outside Buddy working on a hidden screen of their own (a paired computer, Termux)
+        // sessions from outside Orion working on a hidden screen of their own (a paired computer, Termux)
         java.util.List<String> outside = Background.outsideActive();
         java.util.Collections.sort(outside); // a fixed order, as the chats': taking turns doesn't move the pager
         for (String k : outside) if (Background.outsideHidden(k)) keys.add(Background.KEY + k);
@@ -3723,7 +3723,7 @@ final class Bubble implements ChatHub.Listener {
         }
     }
 
-    /** Buddy's look changed in Settings: the new face now, and in the chat panel's replies. */
+    /** Orion's look changed in Settings: the new face now, and in the chat panel's replies. */
     void applyFace() {
         showFace(faceRes);
         replayFace(); // (a new picture, or how it plays: from its start)
@@ -3807,7 +3807,7 @@ final class Bubble implements ChatHub.Listener {
                 b.getWidth() > 0 ? Math.min(dp(220), side * b.getHeight() / b.getWidth()) : side);
         p.topMargin = dp(6);
         if (user) p.gravity = Gravity.END;
-        else p.setMarginStart(dp(4)); // in line with the reply's text (no avatar since Buddy 3)
+        else p.setMarginStart(dp(4)); // in line with the reply's text (no avatar since Orion 3)
         iv.setOnClickListener(x -> openPicture(id));
         messages.addView(iv, p);
     }
@@ -3889,7 +3889,7 @@ final class Bubble implements ChatHub.Listener {
                 v = tv;
                 break;
             }
-            case BUDDY: { // Buddy 3: replies read as plain text in the panel, as in the app's chat
+            case BUDDY: { // Orion 3: replies read as plain text in the panel, as in the app's chat
                 java.util.List<String[]> parts = Ui.tableParts(text);
                 if (parts.size() == 1 && "text".equals(parts.get(0)[0])) {
                     v = replyText(text);
@@ -3931,7 +3931,7 @@ final class Bubble implements ChatHub.Listener {
                 copy.setPadding(dp(9), dp(9), dp(9), dp(9)); // a 16dp icon in a 34dp target
                 copy.setBackgroundResource(Ui.ripple(svc, true));
                 copy.setOnClickListener(x -> {
-                    svc.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy", text));
+                    svc.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Orion", text));
                     toast(svc.getString(R.string.bubble_copied));
                 });
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(34), dp(34));
@@ -4010,7 +4010,7 @@ final class Bubble implements ChatHub.Listener {
     }
 
     /**
-     * Images pasted here, or picked in the keyboard's clipboard: copied into Buddy's storage, then the chat opens in
+     * Images pasted here, or picked in the keyboard's clipboard: copied into Orion's storage, then the chat opens in
      * the app with them attached and the draft kept, to check or remove them before sending (issue #6).
      */
     private void pasteImages(java.util.List<android.net.Uri> uris, Runnable done) {
@@ -4038,7 +4038,7 @@ final class Bubble implements ChatHub.Listener {
     private void copyOnLongPress(View v, String text) {
         v.setOnLongClickListener(x -> {
             ClipboardManager cm = svc.getSystemService(ClipboardManager.class);
-            cm.setPrimaryClip(ClipData.newPlainText("Buddy", text));
+            cm.setPrimaryClip(ClipData.newPlainText("Orion", text));
             toast(svc.getString(R.string.bubble_copied));
             return true;
         });
@@ -4058,7 +4058,7 @@ final class Bubble implements ChatHub.Listener {
         StepLog() {
             view.setOrientation(LinearLayout.VERTICAL);
             rows.setOrientation(LinearLayout.VERTICAL);
-            view.setBackground(rounded(Ui.CARD, 16, Ui.CARD, 0)); // Buddy 3: a filled card, as in the app
+            view.setBackground(rounded(Ui.CARD, 16, Ui.CARD, 0)); // Orion 3: a filled card, as in the app
             view.setClipToOutline(true);
             LinearLayout head = new LinearLayout(svc);
             head.setGravity(Gravity.CENTER_VERTICAL);
@@ -4084,7 +4084,7 @@ final class Bubble implements ChatHub.Listener {
             n++;
             count.setText(svc.getResources().getQuantityString(R.plurals.bubble_tool_calls, n, n));
             if (lastMark != null) mark(lastMark, false);
-            final boolean refused = raw.startsWith(ChatHub.REFUSED); // (Buddy refused it: a muted cross, as in the chat)
+            final boolean refused = raw.startsWith(ChatHub.REFUSED); // (Orion refused it: a muted cross, as in the chat)
             final String step = refused ? raw.substring(ChatHub.REFUSED.length()) : raw;
             String s = step.trim();
             if (s.startsWith("✓ ")) s = s.substring(2); // the row gets its own check mark

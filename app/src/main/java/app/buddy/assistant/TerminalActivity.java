@@ -21,7 +21,7 @@ import android.widget.Toast;
 import static app.buddy.assistant.Ui.*;
 
 /**
- * Terminals for Buddy's Linux, as tabs. Shells keep running when you leave; come back to them any time.
+ * Terminals for Orion's Linux, as tabs. Shells keep running when you leave; come back to them any time.
  */
 public class TerminalActivity extends Screen implements TermView.Callbacks {
     private TermView term;

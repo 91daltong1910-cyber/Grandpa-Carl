@@ -3,7 +3,7 @@ package app.buddy.assistant;
 import android.app.Activity;
 import android.os.Bundle;
 
-/** Base for Buddy's screens: applies the theme and rebuilds when the appearance settings change. */
+/** Base for Orion's screens: applies the theme and rebuilds when the appearance settings change. */
 abstract class Screen extends Activity {
     private String themeKey;
 
@@ -15,10 +15,10 @@ abstract class Screen extends Activity {
         STACK.add(this);
     }
 
-    /** Buddy's screens that are there, in the order they were made (main thread). */
+    /** Orion's screens that are there, in the order they were made (main thread). */
     private static final java.util.List<Screen> STACK = new java.util.ArrayList<>();
 
-    /** The screen right under this one in its task, if it is one of Buddy's and still there; else null. */
+    /** The screen right under this one in its task, if it is one of Orion's and still there; else null. */
     Screen under() {
         for (int i = STACK.indexOf(this) - 1; i >= 0; i--) {
             Screen u = STACK.get(i);
@@ -31,15 +31,15 @@ abstract class Screen extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        BuddyService.restoreAccess(this); // before the screen says the service is off: Buddy may switch it back on itself
+        BuddyService.restoreAccess(this); // before the screen says the service is off: Orion may switch it back on itself
         Theme.load(this);
         if (!Theme.key().equals(themeKey)) recreate();
     }
 
-    /** How many of Buddy's screens the user sees right now (started ones; main thread). */
+    /** How many of Orion's screens the user sees right now (started ones; main thread). */
     private static int open;
 
-    /** One of Buddy's own screens is open: the bubble can keep out of its way (see Bubble.applyEnabled). */
+    /** One of Orion's own screens is open: the bubble can keep out of its way (see Bubble.applyEnabled). */
     static boolean anyOpen() {
         return open > 0;
     }
@@ -51,7 +51,7 @@ abstract class Screen extends Activity {
     protected void onStart() {
         super.onStart();
         if (counted) return; // (it stayed counted while the phone's screen was off: see onStop)
-        // only a screen that has the user's whole display: not Buddy in half of a split screen or in a small window,
+        // only a screen that has the user's whole display: not Orion in half of a split screen or in a small window,
         // where the bubble belongs to the app beside it, and not a screen an agent opened on its hidden display
         android.view.Display d = getDisplay();
         if ((d != null && d.getDisplayId() != android.view.Display.DEFAULT_DISPLAY) || isInMultiWindowMode()) return;
@@ -62,7 +62,7 @@ abstract class Screen extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        // the phone's screen went off with Buddy in front: it is still the screen the user comes back to, and uncounted
+        // the phone's screen went off with Orion in front: it is still the screen the user comes back to, and uncounted
         // the bubble would pop in over it at the unlock, before onStart counts it again
         android.os.PowerManager pm = getSystemService(android.os.PowerManager.class);
         if (counted && !isFinishing() && !isChangingConfigurations() && pm != null && !pm.isInteractive()) return;
@@ -80,7 +80,7 @@ abstract class Screen extends Activity {
         if (!counted) return;
         counted = false;
         // a moment later: a screen that rebuilds itself (a new theme) is gone for an instant, and the bubble would blink.
-        // Going from one of Buddy's screens to the next needs no wait: the next one starts before this one stops.
+        // Going from one of Orion's screens to the next needs no wait: the next one starts before this one stops.
         if (--open <= 0) {
             open = 0;
             bubbleFollows(300);

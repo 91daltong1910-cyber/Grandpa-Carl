@@ -16,9 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * "Phone tools on Tailscale": Buddy's phone tools for agents on the user's own computers, over Tailscale (issue #48).
+ * "Phone tools on Tailscale": Orion's phone tools for agents on the user's own computers, over Tailscale (issue #48).
  * Off by default. Each computer the user pairs gets a token of its own, which they can remove; only those tokens are
- * heard on the Tailscale address, never Buddy's own or a chat's (see McpServer.handle), and only for /mcp.
+ * heard on the Tailscale address, never Orion's own or a chat's (see McpServer.handle), and only for /mcp.
  */
 final class Tailnet {
     private Tailnet() {

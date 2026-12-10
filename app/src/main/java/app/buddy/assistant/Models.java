@@ -31,7 +31,7 @@ final class Models {
     }
 
     /**
-     * Reads the prices from OpenCode's catalogue in Buddy's Linux (~/.cache/opencode/models.json, several MB) on a thread
+     * Reads the prices from OpenCode's catalogue in Orion's Linux (~/.cache/opencode/models.json, several MB) on a thread
      * of its own, again whenever the file changed; until it is read, freeZen goes by the names.
      */
     static void zenPrices(android.content.Context c) {
@@ -138,7 +138,7 @@ final class Models {
 
     /**
      * Everything a model picker offers for this agent: Default, its plan's models (when it's signed in to a plan, or
-     * OpenCode's own), then each service saved in Buddy that it can use, under the service's name: rows {id, name}, a heading
+     * OpenCode's own), then each service saved in Orion that it can use, under the service's name: rows {id, name}, a heading
      * {null, service name}. Service models are "@service/model".
      */
     static java.util.List<String[]> options(String backend, boolean services) {
@@ -359,7 +359,7 @@ final class Models {
     }
 
     /**
-     * Effort levels the chat's agent accepts ([value, label]; "" is the agent's default), or null if Buddy can't set it.
+     * Effort levels the chat's agent accepts ([value, label]; "" is the agent's default), or null if Orion can't set it.
      * A service model that lists its levels (DeepSeek: low, high, max) keeps only those, besides Auto.
      */
     static String[][] efforts(Sessions.Session s) {
@@ -396,7 +396,7 @@ final class Models {
         return l != null && l.length > 1 ? l[1][0] : "";
     }
 
-    /** Every effort level any of the agent's models reported, in the agent's order (none: Buddy can't set it). */
+    /** Every effort level any of the agent's models reported, in the agent's order (none: Orion can't set it). */
     private static java.util.List<String> agentEfforts(String backend) {
         java.util.List<String> out = new java.util.ArrayList<>();
         String[][] l = live.get(key(backend));
@@ -410,7 +410,7 @@ final class Models {
         return out;
     }
 
-    /** A level's name: translated for the ones Buddy knows, the agent's own word for a new one ("ultra" → "Ultra"). */
+    /** A level's name: translated for the ones Orion knows, the agent's own word for a new one ("ultra" → "Ultra"). */
     private static String effortLabel(String e) {
         switch (e) {
             case "low": return BuddyApp.str(R.string.models_effort_low);
@@ -470,7 +470,7 @@ final class Models {
         return defaultHint(s.backend);
     }
 
-    /** Buddy's default for Muse Code: not Muse's own ("-contributor"), as long as Muse lists it (see run_muse). */
+    /** Orion's default for Muse Code: not Muse's own ("-contributor"), as long as Muse lists it (see run_muse). */
     static final String MUSE_DEFAULT = "muse-spark-1.3";
 
     /** What the agent's own default is, before it has said. */

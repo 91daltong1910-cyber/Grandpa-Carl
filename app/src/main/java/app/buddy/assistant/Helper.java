@@ -12,7 +12,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Runs Buddy's helper script (assets/linux/buddy-run) inside the built-in Linux. The helper streams
+ * Runs Orion's helper script (assets/linux/buddy-run) inside the built-in Linux. The helper streams
  * the agent's progress back to the app over the local server (POST /event), like before.
  */
 final class Helper {
@@ -28,7 +28,7 @@ final class Helper {
             {"linux/asound-cards", "/etc/buddy/asound-cards", "644"},
             {"linux/arecord", "/usr/local/bin/rec", "755"}, // SoX's recorder, same arguments that matter (-r, -c)
             {"linux/system-prompt.md", "/root/.buddy/system-prompt.md", "600"},
-            {"linux/GUIDE.md", "/root/.buddy/GUIDE.md", "644"}, // Buddy's user guide, for questions about Buddy itself
+            {"linux/GUIDE.md", "/root/.buddy/GUIDE.md", "644"}, // Orion's user guide, for questions about Orion itself
             {"linux/browser-prompt.md", "/root/.buddy/browser-prompt.md", "600"},
             {"linux/lite-prompt.md", "/root/.buddy/lite-prompt.md", "600"}, // a lite chat's short prompt (see Lite)
             {"linux/onphone-get", "/root/bin/onphone-get", "700"}, // fetches models on this phone (see OnPhone)
@@ -66,7 +66,7 @@ final class Helper {
 
     /**
      * As run, for a chat's own run: the helper (and through it the agent) gets a token of its own that stands for
-     * that chat and ends with the helper, not Buddy's token (see McpServer.grant).
+     * that chat and ends with the helper, not Orion's token (see McpServer.grant).
      */
     static void runFor(Context c, String chat, final java.util.function.IntConsumer gone, String... args) {
         final Context app = c.getApplicationContext();
@@ -95,13 +95,13 @@ final class Helper {
                         int n;
                         while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                     } catch (IOException e) { // the log can't be written (no room): the helper works on, its output is dropped
-                        android.util.Log.w("Buddy", "helper log", e);
+                        android.util.Log.w("Orion", "helper log", e);
                         while (in.read(buf) > 0) continue;
                     }
                 }
                 p.waitFor();
             } catch (Exception e) {
-                android.util.Log.w("Buddy", "helper failed", e);
+                android.util.Log.w("Orion", "helper failed", e);
             } finally {
                 // only a helper that has really ended (or never started) is reported as gone
                 if (p == null || !p.isAlive()) McpServer.revoke(runToken);
@@ -137,8 +137,8 @@ final class Helper {
                     + "when the task calls for it):\n" + never;
         }
         if (Prefs.agentsTapBuddy(c)) {
-            text += (text.isEmpty() ? "" : "\n") + "The user switched on \"Let agents tap Buddy's screens\" in Buddy's "
-                    + "Settings. So, unlike the rule above, you may open Buddy and use its screens when the user asks: "
+            text += (text.isEmpty() ? "" : "\n") + "The user switched on \"Let agents tap Orion's screens\" in Orion's "
+                    + "Settings. So, unlike the rule above, you may open Orion and use its screens when the user asks: "
                     + "the Chats list, a chat, and the main Settings screen. These parts stay the user's own, and a tap "
                     + "there answers BLOCKED: the bubble and its cards, approval cards, a chat's Linux tools chip and "
                     + "Chat options (with its scheduled task), and the screens for App permissions, Add a connection, a "
@@ -157,7 +157,7 @@ final class Helper {
                 }
             }
         } catch (IOException e) {
-            android.util.Log.w("Buddy", "permissions not written", e);
+            android.util.Log.w("Orion", "permissions not written", e);
         }
     }
 
@@ -169,7 +169,7 @@ final class Helper {
         }
     }
 
-    /** Copies the helper files again now (Check Buddy's fix when Linux still has an older copy). */
+    /** Copies the helper files again now (Check Orion's fix when Linux still has an older copy). */
     static synchronized void resync(Context c) throws IOException {
         syncedFor = -1;
         sync(c);
@@ -202,12 +202,12 @@ final class Helper {
     }
 
     private static final String AGENTS = "/root/.buddy/work/AGENTS.md";
-    static final String AGENTS_START = "<!-- buddy:start (Buddy keeps this part up to date; your own instructions go outside it) -->",
+    static final String AGENTS_START = "<!-- buddy:start (Orion keeps this part up to date; your own instructions go outside it) -->",
             AGENTS_END = "<!-- buddy:end -->";
 
     /**
      * The workspace's AGENTS.md is the agents' shared instructions file, and users add their own to it (#61): only
-     * Buddy's part, between the markers, is rewritten. A file from before the markers gets its copy of the template
+     * Orion's part, between the markers, is rewritten. A file from before the markers gets its copy of the template
      * swapped for the marked part; one without it gets the part on top. Everything else is kept.
      */
     private static void mergeAgents(Context c, File out, String asset, int mode) throws IOException {
@@ -241,14 +241,14 @@ final class Helper {
         }
     }
 
-    /** The file's text with Buddy's part (ours) in place of the old one; now: the file's text, or null if missing. */
+    /** The file's text with Orion's part (ours) in place of the old one; now: the file's text, or null if missing. */
     static String mergeAgents(String now, String template, String ours) {
         if (now == null || now.trim().isEmpty()) return ours + "\n";
         int s = now.indexOf("<!-- buddy:start"), e = s < 0 ? -1 : now.indexOf(AGENTS_END, s);
         if (s >= 0 && e >= 0) return now.substring(0, s) + ours + now.substring(e + AGENTS_END.length());
         int t = now.indexOf(template);
         if (t >= 0) return now.substring(0, t) + ours + now.substring(t + template.length());
-        // Buddy's old copy changed by hand: kept as it is (the user's lines may be in it), Buddy's part goes on top
+        // Orion's old copy changed by hand: kept as it is (the user's lines may be in it), Orion's part goes on top
         return ours + "\n\n" + now;
     }
 

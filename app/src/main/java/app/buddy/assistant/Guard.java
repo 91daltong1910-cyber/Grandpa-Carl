@@ -9,16 +9,16 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * The hard limit behind "Buddy asks before anything risky", for the apps the user puts on it (Settings →
- * App permissions; trusted apps leave asking to the agent). Enforced here, in Buddy: before a tap lands on a
+ * The hard limit behind "Orion asks before anything risky", for the apps the user puts on it (Settings →
+ * App permissions; trusted apps leave asking to the agent). Enforced here, in Orion: before a tap lands on a
  * send / pay / delete / … button (by its text, icon description or id), or text is typed with "submit", the
  * user must have approved it: either through the agent's own confirm call just
- * before (one approval covers one action), or on a card Buddy shows right then. The agent can't tap Buddy's
+ * before (one approval covers one action), or on a card Orion shows right then. The agent can't tap Orion's
  * own bubble or approval card, so it can't approve for the user.
  */
 final class Guard {
     /** Words on buttons that send, pay, delete or otherwise can't be taken back, and add-to-cart buttons, so every
-     * agent asks the same way before shopping, in each of Buddy's languages. */
+     * agent asks the same way before shopping, in each of Orion's languages. */
     private static final Pattern RISKY = Pattern.compile("(?iu)^[^\\p{L}]*(?:(?:proceed|continue|go) to |passer (?:à la|au) |weiter zur |zur )?("
             + "send|post|publish|share now|tweet|reply all|submit|confirm|pay|pay now|buy|buy now|purchase|"
             + "order|place order|checkout|check out|payment|add to cart|add to basket|add to bag|add to trolley|subscribe|transfer|donate|delete|remove|erase|uninstall|"
@@ -64,7 +64,7 @@ final class Guard {
             + "thêm vào giỏ|thêm vào giỏ hàng|xóa|xoá|gỡ|gỡ bỏ|gỡ cài đặt|xác nhận|chuyển tiền|chuyển khoản|đăng ký|"
             + "hủy đăng ký|huỷ đăng ký|chặn|báo cáo|đăng xuất|gọi|gọi điện"
             + ")(?![\\p{L}])");
-    /** Of those, the ones that send or post a message, in each of Buddy's languages: a notification rule's countdown
+    /** Of those, the ones that send or post a message, in each of Orion's languages: a notification rule's countdown
      * may approve these (see Triggers), never paying, buying, deleting and the rest. */
     private static final Pattern SEND = Pattern.compile("(?iu)^[^\\p{L}]*("
             + "send|send now|post|publish|share now|tweet|reply|reply all|"
@@ -90,7 +90,7 @@ final class Guard {
     /** The last approved confirm's text: the plan the user OK'd, for the smart reviewer. */
     private static String plan;
     /**
-     * The chat whose confirm the approval and the plan were (null: a session outside Buddy): they cover that chat's
+     * The chat whose confirm the approval and the plan were (null: a session outside Orion): they cover that chat's
      * actions only, never another agent's, least of all a notification rule's run for someone else's message.
      */
     private static String approvedFor, planFor;
@@ -268,7 +268,7 @@ final class Guard {
         return null;
     }
 
-    /** "hard": Buddy enforces approval in this app; "smart": the lists, then a reviewer AI for every tap;
+    /** "hard": Orion enforces approval in this app; "smart": the lists, then a reviewer AI for every tap;
      *  "trust": the agent works on its own, without asking. */
     static String mode(android.content.Context c, String pkg, CharSequence label) {
         return modeWhy(c, pkg, label)[0];
@@ -302,7 +302,7 @@ final class Guard {
     private Guard() {
     }
 
-    /** "Search" at the start of a field's hint or name, in Buddy's languages (CJK puts it at either end). */
+    /** "Search" at the start of a field's hint or name, in Orion's languages (CJK puts it at either end). */
     private static final java.util.regex.Pattern SEARCH_WORD = java.util.regex.Pattern.compile(
             "^(search|suche|suchen|recherche|rechercher|buscar|pesquisar|cerca|zoeken|szukaj|поиск|найти|пошук|"
                     + "arama|telusuri|tìm kiếm|खोजें|بحث)\\b|^(検索|搜索|搜尋|검색)|(検索|搜索|搜尋|검색)$",
@@ -421,7 +421,7 @@ final class Guard {
     }
 
     /**
-     * Whose approval it is: the calling chat's, or, for a session outside Buddy, that session's (the phone's own
+     * Whose approval it is: the calling chat's, or, for a session outside Orion, that session's (the phone's own
      * terminal, or one paired computer each), so one never uses an OK the user gave another.
      */
     private static String who() {
@@ -449,7 +449,7 @@ final class Guard {
     }
 
     /**
-     * As above, for an action whose content Buddy knows (a reply's text, a link): the approval covers it only if
+     * As above, for an action whose content Orion knows (a reply's text, a link): the approval covers it only if
      * the approved confirm named exactly that, so an OK for one message never sends another. Used up either way.
      */
     static synchronized boolean takeApproval(boolean send, String content) {
@@ -494,7 +494,7 @@ final class Guard {
         return l != null && !SEND.matcher(l.trim()).find() && !SEND_ID.matcher(l.trim()).find();
     }
 
-    /** A payment, banking or crypto app by its name (or one Buddy can't tell). */
+    /** A payment, banking or crypto app by its name (or one Orion can't tell). */
     static boolean moneyApp(android.content.Context c, CharSequence pkg) {
         if (pkg == null) return true;
         String p = pkg.toString();
@@ -535,7 +535,7 @@ final class Guard {
             if (row.isScrollable()) return false; // reached the list: a heading, plain text
         }
         // a row with a switch inside. That also asks for a row that opens a page and has its switch beside it
-        // (Wi-Fi): Buddy can't tell from outside which of the two a tap on the row does, and asking is the safe side
+        // (Wi-Fi): Orion can't tell from outside which of the two a tap on the row does, and asking is the safe side
         return row != null && row.isClickable() && hasCheckable(row, 4);
     }
 
@@ -572,7 +572,7 @@ final class Guard {
 
     /**
      * As above; listedOnly: only an app the user put on the chat's own list counts, not "Routine allowed". For Enter
-     * on a web page or in a browser, where Buddy can't tell a message box from a checkout form.
+     * on a web page or in a browser, where Orion can't tell a message box from a checkout form.
      */
     static boolean runRule(android.content.Context c, String pkg, boolean listedOnly) {
         String chat = McpServer.CALLER_CHAT.get();
@@ -619,7 +619,7 @@ final class Guard {
         AccessibilityWindowInfo top = null;
         Rect r = new Rect();
         for (AccessibilityWindowInfo w : windows) {
-            // Buddy's floating bubble and panel let taps through while a gesture runs (see
+            // Orion's floating bubble and panel let taps through while a gesture runs (see
             // BuddyService.setBubblePassThrough), so what counts is the app underneath
             if (w.getType() == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) continue;
             w.getBoundsInScreen(r);
@@ -646,14 +646,14 @@ final class Guard {
         return n;
     }
 
-    /** Is this Buddy's own UI (its screens, the bubble, its approval card)? */
+    /** Is this Orion's own UI (its screens, the bubble, its approval card)? */
     static boolean isBuddy(AccessibilityNodeInfo n) {
         return n != null && n.getPackageName() != null
                 && BuildInfo.class.getPackage().getName().contentEquals(n.getPackageName());
     }
 
     /**
-     * Must the agent keep out of this node? All of Buddy's UI, unless the user turned on "Let agents tap Buddy's
+     * Must the agent keep out of this node? All of Orion's UI, unless the user turned on "Let agents tap Orion's
      * screens"; even then the protected parts (Ui.protect: approval cards, App permissions, the developer
      * switches) stay off-limits. The bubble and its card are overlays that taps never land on (see nodeAt).
      */

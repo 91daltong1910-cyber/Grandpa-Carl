@@ -34,7 +34,7 @@ import java.util.concurrent.Executors;
 import static app.buddy.assistant.Ui.*;
 
 /**
- * Settings → Backup and about → Storage (issue #85): what Buddy keeps on this phone, chat by chat and shared, and what
+ * Settings → Backup and about → Storage (issue #85): what Orion keeps on this phone, chat by chat and shared, and what
  * can be freed. Sizes fill in as they are measured (Storage). Every delete asks first, nothing runs while something
  * could be using what it removes, and the screen and its sheets are off-limits to agents (protect): only the user frees
  * space. A chat's sheet (chatSheet) and the delete sheet (deleteChatSheet) open from the chat list's long press too.
@@ -74,7 +74,7 @@ public class StorageActivity extends Screen {
         }
     }
 
-    /** A backup this install made, in Downloads/Buddy (Android shows an app only its own files there). */
+    /** A backup this install made, in Downloads/Orion (Android shows an app only its own files there). */
     static final class BackupFile {
         Uri uri;
         String name;
@@ -408,7 +408,7 @@ public class StorageActivity extends Screen {
                 MediaStore.MediaColumns.DATE_MODIFIED};
         try (Cursor cur = c.getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cols,
                 MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
-                new String[]{"Download/Buddy/%", "buddy-backup-%.zip"}, MediaStore.MediaColumns.DATE_MODIFIED + " DESC")) {
+                new String[]{"Download/Orion/%", "buddy-backup-%.zip"}, MediaStore.MediaColumns.DATE_MODIFIED + " DESC")) {
             while (cur != null && cur.moveToNext()) {
                 BackupFile f = new BackupFile();
                 f.uri = android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cur.getLong(0));

@@ -35,12 +35,12 @@ public class BackgroundActivity extends Screen {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         // from the lock's "allow it on this Wi-Fi" notification: once more, so Android's question shows now
-        // Android asks about an access point only when the user switches it on in Settings (switched on by Buddy, it
+        // Android asks about an access point only when the user switches it on in Settings (switched on by Orion, it
         // just goes off again, measured): Settings opens on the switch
         // (once: not again when the screen is made anew, by its own recreate, a theme change or a rotation)
         if (state == null && getIntent().getBooleanExtra("debug_lock_again", false)) {
             getIntent().removeExtra("debug_lock_again");
-            // Buddy flips the switch there itself (and answers Android's question), as Start now does; by hand only
+            // Orion flips the switch there itself (and answers Android's question), as Start now does; by hand only
             // where it can't (its accessibility service is off, or the switch wasn't found: Settings stays open on it)
             final BuddyService walker = BuddyService.get();
             if (walker == null) openWirelessDebugging();
@@ -174,7 +174,7 @@ public class BackgroundActivity extends Screen {
                 body.addView(cancel, big(8));
             }
         } else {
-            // (also from before Buddy's process started anew: the step is then forgotten, the reason is kept)
+            // (also from before Orion's process started anew: the step is then forgotten, the reason is kept)
             String kept = s == Background.Step.FAILED ? Background.detail() : Background.keptWhy(this);
             if (kept != null && !kept.isEmpty()) {
                 TextView why = text(this, getString(R.string.background_failed, kept), 14, ERR);
@@ -253,7 +253,7 @@ public class BackgroundActivity extends Screen {
                 else if (last != null) {
                     info.setText((older ? getString(R.string.background_older) + "\n\n" : "")
                             + getString(R.string.background_failed, last));
-                    if (again) pair.setVisibility(View.VISIBLE); // Wireless debugging forgot Buddy, or pairing failed
+                    if (again) pair.setVisibility(View.VISIBLE); // Wireless debugging forgot Orion, or pairing failed
                 } else if (restart != null) info.setText(getString(R.string.background_failed, restart));
                 else info.setText(alive ? R.string.background_ready_info
                         : older ? R.string.background_older : R.string.background_asleep);
@@ -266,7 +266,7 @@ public class BackgroundActivity extends Screen {
             info.setText(R.string.background_starting);
             new Thread(() -> {
                 String why = Background.start(this, true);
-                BuddyService svc = BuddyService.get(); // Buddy may have walked Settings for it: back here
+                BuddyService svc = BuddyService.get(); // Orion may have walked Settings for it: back here
                 if (svc != null && !focused) svc.runOnMain(() -> svc.startActivity(new Intent(svc, BackgroundActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP)));
                 runOnUiThread(() -> {
@@ -274,7 +274,7 @@ public class BackgroundActivity extends Screen {
                     if (why != null) {
                         info.setText(getString(R.string.background_failed, why));
                         start.setEnabled(true);
-                        if (why.contains("paired")) pair.setVisibility(View.VISIBLE); // Wireless debugging forgot Buddy
+                        if (why.contains("paired")) pair.setVisibility(View.VISIBLE); // Wireless debugging forgot Orion
                     } else {
                         status.setText(R.string.background_ready);
                         info.setText(R.string.background_ready_info);
@@ -289,7 +289,7 @@ public class BackgroundActivity extends Screen {
                 Prefs.backgroundDefault(this), on -> Prefs.setBackgroundDefault(this, on));
         sw.setPaddingRelative(dp(this, 4), dp(this, 12), dp(this, 4), dp(this, 12));
         body.addView(sw, gap(14));
-        // after a restart of the phone Buddy starts the helper again itself, where the phone lets it switch Wireless
+        // after a restart of the phone Orion starts the helper again itself, where the phone lets it switch Wireless
         // debugging on (it says so where it doesn't: the switch can't do anything there)
         LinearLayout again = switchRow(this, getString(R.string.background_restart),
                 getString(Background.canSwitchWireless(this) ? R.string.background_restart_info : R.string.background_restart_cant),
@@ -318,7 +318,7 @@ public class BackgroundActivity extends Screen {
             on.setOnClickListener(v -> {
                 v.setEnabled(false);
                 new Thread(() -> {
-                    // Buddy switches it on itself where the phone gave it the right, or through the helper while that
+                    // Orion switches it on itself where the phone gave it the right, or through the helper while that
                     // runs. Else (the helper went with it) it does what Start now does: it opens Developer options,
                     // flips the switch there and starts the helper. Before, the button only opened Settings on the
                     // switch and left the tap to the user, which read as "nothing happened"
@@ -326,7 +326,7 @@ public class BackgroundActivity extends Screen {
                     BuddyService walker = can ? null : BuddyService.get();
                     if (walker != null) {
                         Background.start(this, true); // (why it didn't work, if it didn't, is kept and shown below)
-                        BuddyService svc = BuddyService.get(); // Buddy walked Settings for it: back here
+                        BuddyService svc = BuddyService.get(); // Orion walked Settings for it: back here
                         if (svc != null && !focused) svc.runOnMain(() -> svc.startActivity(new Intent(svc, BackgroundActivity.class)
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP)));
                         runOnUiThread(() -> {

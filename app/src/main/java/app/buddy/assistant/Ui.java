@@ -134,8 +134,8 @@ final class Ui {
     }
 
     /**
-     * The text cursor and the selection handles of a field in Buddy's accent. Without this they come from the phone's
-     * own theme, whatever Buddy's appearance is set to: near-black on Buddy's dark surfaces on some phones (issue #117).
+     * The text cursor and the selection handles of a field in Orion's accent. Without this they come from the phone's
+     * own theme, whatever Orion's appearance is set to: near-black on Orion's dark surfaces on some phones (issue #117).
      * Every text field calls this where it's built.
      */
     static void caret(android.widget.EditText et) {
@@ -559,7 +559,7 @@ final class Ui {
     static final String PROTECTED = "app.buddy.protected";
 
     /**
-     * Agents may never tap or type in this view, even when "Let agents tap Buddy's screens" is on (see Guard).
+     * Agents may never tap or type in this view, even when "Let agents tap Orion's screens" is on (see Guard).
      * Invisible to the user and to screen readers: it's only an extra on the accessibility node.
      */
     static <T extends View> T protect(T v) {
@@ -848,7 +848,7 @@ final class Ui {
         modelSheet(a, backend, current, defaultHint, true, l);
     }
 
-    /** services: also the models of the services saved in Buddy (not for runs outside a chat, like the reviewer's). */
+    /** services: also the models of the services saved in Orion (not for runs outside a chat, like the reviewer's). */
     static void modelSheet(Activity a, String backend, String current, String defaultHint, boolean services, Pick l) {
         final Dialog[] d = new Dialog[1];
         Models.refresh(a, () -> { // a service's list changed meanwhile: the sheet again, with it
@@ -960,7 +960,7 @@ final class Ui {
 
     /**
      * A markdown link, [text](https://…); one level of parentheses in the address too (Wikipedia's have them). Or to a
-     * file in Buddy's Linux, [answers](/root/.buddy/work/…/answers.md): its text, which opens Files where it is.
+     * file in Orion's Linux, [answers](/root/.buddy/work/…/answers.md): its text, which opens Files where it is.
      * Antigravity writes those as file:///root/…: the same (before, the whole link showed as typed).
      */
     private static final java.util.regex.Pattern MD_LINK = java.util.regex.Pattern.compile(
@@ -995,7 +995,7 @@ final class Ui {
     }
 
     /**
-     * What Buddy downloads, with F-Droid's notice in its build: downloaded programs (Buddy's Linux, the agents, the
+     * What Orion downloads, with F-Droid's notice in its build: downloaded programs (Orion's Linux, the agents, the
      * browser) come from their makers, not from F-Droid, and F-Droid asks that users know this before they agree.
      */
     static String downloadNote(Context c, String s) {
@@ -1178,7 +1178,7 @@ final class Ui {
         copy.setBackgroundResource(ripple(c, true));
         copy.setOnClickListener(v -> {
             c.getSystemService(android.content.ClipboardManager.class)
-                    .setPrimaryClip(android.content.ClipData.newPlainText("Buddy", copyText(quote)));
+                    .setPrimaryClip(android.content.ClipData.newPlainText("Orion", copyText(quote)));
             if (copied != null) copied.run();
         });
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(c, 36), dp(c, 36));
@@ -1428,7 +1428,7 @@ final class Ui {
     }
 
     /**
-     * Buddy's own monospaced font at a weight. Not the system's "monospace" family: a phone's font setting can map
+     * Orion's own monospaced font at a weight. Not the system's "monospace" family: a phone's font setting can map
      * that to a proportional font, and then a table's columns don't line up.
      */
     private static android.text.style.TypefaceSpan monoSpan(int weight) {
@@ -1443,7 +1443,7 @@ final class Ui {
 
     /**
      * For copying part of a reply as shown (start to end): a link whose text hides its address gets it after it,
-     * "text (address)", so the address isn't lost outside Buddy.
+     * "text (address)", so the address isn't lost outside Orion.
      */
     static String linkCopy(CharSequence shown, int start, int end) {
         if (!(shown instanceof android.text.Spanned)) return shown.subSequence(start, end).toString();
@@ -1481,7 +1481,7 @@ final class Ui {
                 int a = Math.min(t.getSelectionStart(), t.getSelectionEnd()), b = Math.max(t.getSelectionStart(), t.getSelectionEnd());
                 if (a < 0 || b <= a) return false;
                 t.getContext().getSystemService(android.content.ClipboardManager.class)
-                        .setPrimaryClip(android.content.ClipData.newPlainText("Buddy", linkCopy(t.getText(), a, b)));
+                        .setPrimaryClip(android.content.ClipData.newPlainText("Orion", linkCopy(t.getText(), a, b)));
                 mode.finish();
                 return true;
             }
@@ -1508,7 +1508,7 @@ final class Ui {
         @Override
         public void onClick(android.view.View v) {
             if (then != null) then.run();
-            if (url.startsWith("/") || url.startsWith("~/")) { // in Buddy's Linux: Files, at it (a file: at its folder)
+            if (url.startsWith("/") || url.startsWith("~/")) { // in Orion's Linux: Files, at it (a file: at its folder)
                 String p = url.startsWith("~/") ? "/root" + url.substring(1) : url;
                 v.getContext().startActivity(new android.content.Intent(v.getContext(), FilesActivity.class)
                         .putExtra(FilesActivity.EXTRA_PATH, p).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -1730,10 +1730,10 @@ final class Ui {
         return d;
     }
 
-    static final String PRIVACY_URL = "https://github.com/ghorbelhamdi/buddy-android/blob/main/docs/PRIVACY.md";
+    static final String PRIVACY_URL = "https://github.com/91daltong1910-cyber/Grandpa-Carl/blob/main/docs/PRIVACY.md";
 
     /**
-     * Opens Android's accessibility settings, after the user has agreed to what Buddy's accessibility service does
+     * Opens Android's accessibility settings, after the user has agreed to what Orion's accessibility service does
      * (Google Play's prominent disclosure: shown in the app, before the permission, with an explicit choice).
      */
     static void openAccessibilitySettings(Activity a) {

@@ -162,7 +162,7 @@ final class FreeUsage {
 
     /**
      * GitHub's quota for the account Copilot uses (its own login, else the GitHub CLI's): chat requests, and premium
-     * requests when the plan has any. The token stays inside Buddy's Linux.
+     * requests when the plan has any. The token stays inside Orion's Linux.
      */
     private static JSONArray copilot(Context c) {
         try {
@@ -214,7 +214,7 @@ final class FreeUsage {
     /**
      * Mistral's monthly Vibe allowance (GET /v1/billing/budget with the saved key, as Vibe itself asks): usage_percentage
      * is a percent (Vibe rounds it as one; measured 0.02 on a nearly unused plan). A key without the permission gets
-     * 403: nothing then. The key stays inside Buddy's Linux.
+     * 403: nothing then. The key stays inside Orion's Linux.
      */
     private static JSONArray vibe(Context c) {
         try {

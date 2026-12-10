@@ -33,16 +33,16 @@ import java.net.URL;
 import static app.buddy.assistant.Ui.*;
 
 /**
- * Buddy's own updates, only ever from its official GitHub release (Android also refuses an APK that isn't signed
+ * Orion's own updates, only ever from its official GitHub release (Android also refuses an APK that isn't signed
  * like the installed one). Used by the update_buddy tool, the daily check behind the "update available"
  * notification (Settings → Update notices), and the sheet that notification opens.
  */
 public final class Updates extends BroadcastReceiver {
-    static final String REPO = "https://github.com/ghorbelhamdi/buddy-android";
+    static final String REPO = "https://github.com/91daltong1910-cyber/Grandpa-Carl";
     /** For the agent (update_buddy), so English; the sheet shows R.string.update_failed_manual instead. */
     static final String MANUAL = "You can also get it at " + REPO + "/releases/latest (buddy.apk), or with Obtainium "
             + "for automatic updates (see " + REPO + "#updating).";
-    private static final String API = "https://api.github.com/repos/ghorbelhamdi/buddy-android/releases/latest";
+    private static final String API = "https://api.github.com/repos/91daltong1910-cyber/Grandpa-Carl/releases/latest";
     private static final String CHANNEL = "updates", ACTION_MUTE = "app.buddy.assistant.MUTE_UPDATES";
     private static final int ID = 3;
     private static final long DAY = 24 * 3600_000L;
@@ -81,7 +81,7 @@ public final class Updates extends BroadcastReceiver {
     static final String OPENED = "opened", NEEDS_PERMISSION = "permission";
 
     /**
-     * Downloads the release's buddy.apk, checks it's a newer Buddy, and opens Android's installer (network: off the
+     * Downloads the release's buddy.apk, checks it's a newer Orion, and opens Android's installer (network: off the
      * main thread). Returns OPENED, NEEDS_PERMISSION, or what went wrong (in English, for the agent).
      */
     static String install(Context c, Release r) {
@@ -111,14 +111,14 @@ public final class Updates extends BroadcastReceiver {
         android.content.pm.PackageInfo pi = c.getPackageManager().getPackageArchiveInfo(out.getPath(), 0);
         if (pi == null || !c.getPackageName().equals(pi.packageName) || pi.getLongVersionCode() <= BuildInfo.VERSION_CODE) {
             return user ? c.getString(R.string.update_error_not_newer)
-                    : "The downloaded file isn't a newer Buddy, so it wasn't opened.";
+                    : "The downloaded file isn't a newer Orion, so it wasn't opened.";
         }
         // the user's own tap on Update, and they chose installs without Android's dialog: the helper installs it and
-        // opens Buddy again. That only comes back when it didn't install; Android's installer is then the way, as ever.
+        // opens Orion again. That only comes back when it didn't install; Android's installer is then the way, as ever.
         // (an agent's update_buddy still opens the installer: its word that the user said yes isn't the user's tap)
         quietSaid = null;
         if (user && Prefs.quietInstall(c) && Background.alive(c)) {
-            cancel(c); // (the "update available" notice: Buddy is replaced before it could take it down)
+            cancel(c); // (the "update available" notice: Orion is replaced before it could take it down)
             quietSaid = Background.installSelf(c, out);
         }
         if (!c.getPackageManager().canRequestPackageInstalls()) {
@@ -198,7 +198,7 @@ public final class Updates extends BroadcastReceiver {
 
     // ------------------------------------------------------------ the sheet
 
-    /** "Buddy X is available": what's new, and Update. Checks GitHub first; says so if Buddy is up to date. */
+    /** "Orion X is available": what's new, and Update. Checks GitHub first; says so if Orion is up to date. */
     static void showSheet(Activity a) {
         Handler main = new Handler(Looper.getMainLooper());
         Toast checking = Toast.makeText(a, R.string.update_checking, Toast.LENGTH_SHORT);

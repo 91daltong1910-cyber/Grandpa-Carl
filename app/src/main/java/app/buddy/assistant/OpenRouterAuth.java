@@ -21,7 +21,7 @@ import java.util.Base64;
 /**
  * Sign in with OpenRouter, no key to copy: OpenRouter's OAuth with PKCE (openrouter.ai/docs, "OAuth PKCE"). The
  * browser opens OpenRouter's page; once the user allows it, OpenRouter sends the browser back to
- * http://localhost:8765/openrouter-callback, which Buddy's own server on this phone answers (McpServer), and Buddy
+ * http://localhost:8765/openrouter-callback, which Orion's own server on this phone answers (McpServer), and Orion
  * trades the code for a key of its own. The key is saved where a pasted OpenRouter key goes (Providers, Secrets).
  * OpenRouter's docs allow localhost callbacks on any port.
  */
@@ -45,8 +45,8 @@ final class OpenRouterAuth {
     }
 
     /**
-     * The address to open in the browser for a new sign-in, or null when Buddy's server isn't running (it runs with
-     * Buddy's accessibility service): nothing would answer the callback.
+     * The address to open in the browser for a new sign-in, or null when Orion's server isn't running (it runs with
+     * Orion's accessibility service): nothing would answer the callback.
      */
     static synchronized String start(boolean free) {
         if (BuddyService.get() == null) return null;
@@ -56,7 +56,7 @@ final class OpenRouterAuth {
         freeOnly = free;
         // the state rides in the callback address itself: OpenRouter's documented redirect carries only the code
         return "https://openrouter.ai/auth?callback_url=" + enc(CALLBACK + "?state=" + state) + "&code_challenge="
-                + challenge(verifier) + "&code_challenge_method=S256&key_label=Buddy";
+                + challenge(verifier) + "&code_challenge_method=S256&key_label=Orion";
     }
 
     /** 32 random bytes → 43 characters, as RFC 7636 asks of a verifier. */
@@ -86,7 +86,7 @@ final class OpenRouterAuth {
 
     /**
      * The browser came back (McpServer, no token: it's the browser): only the pending sign-in's own state is taken,
-     * once, within its 10 minutes. The page says nothing of what came in; Buddy says how it went.
+     * once, within its 10 minutes. The page says nothing of what came in; Orion says how it went.
      */
     static String callback(Context c, String query) {
         String code = null, got = null;
@@ -122,7 +122,7 @@ final class OpenRouterAuth {
 
     private static String page(String text) {
         return "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,"
-                + "initial-scale=1\"><title>Buddy</title></head><body style=\"font-family:sans-serif;margin:32px;font-size:18px\">"
+                + "initial-scale=1\"><title>Orion</title></head><body style=\"font-family:sans-serif;margin:32px;font-size:18px\">"
                 + "<p>" + android.text.TextUtils.htmlEncode(text) + "</p></body></html>";
     }
 
@@ -137,7 +137,7 @@ final class OpenRouterAuth {
                 busy = false;
                 Connections.saved(c, p, true);
                 if (noFree) Toast.makeText(c, R.string.conn_or_no_free, Toast.LENGTH_LONG).show();
-                // back to Buddy from the browser (Buddy's accessibility service may start a screen from the background)
+                // back to Orion from the browser (Orion's accessibility service may start a screen from the background)
                 c.startActivity(new Intent(c, ConnectionActivity.class).putExtra("id", p.id)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             });
@@ -206,7 +206,7 @@ final class OpenRouterAuth {
             p.shown.clear();
             for (String m : Providers.chatModels(models)) if (m.endsWith(":free")) p.shown.add(m);
             if (!p.shown.isEmpty()) p.model = p.shown.iterator().next();
-            // none listed (none today, or past the 300 Buddy keeps): a normal connection, and the user is told so
+            // none listed (none today, or past the 300 Orion keeps): a normal connection, and the user is told so
             else noFree = true;
         }
         Providers.save(c, p, key);

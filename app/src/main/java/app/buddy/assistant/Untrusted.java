@@ -6,7 +6,7 @@ import java.security.SecureRandom;
 
 /**
  * Text written by others (a web page, a notification, a calendar invite, a command's output) on its way to an agent:
- * kept from passing for Buddy's own words. Buddy marks what comes from the user or from itself with lines such as
+ * kept from passing for Orion's own words. Orion marks what comes from the user or from itself with lines such as
  * [BUDDY_USER_UPDATE …]; outside text that carries such a marker has it taken apart, a block of it sits between two
  * lines with a code made for that one prompt, and the user's mid-task messages carry a code only the run was told.
  */
@@ -16,14 +16,14 @@ final class Untrusted {
 
     /**
      * In a tool's answer, where a real update of the user's goes (Tools.call puts the chat's mark there). Made anew
-     * each time Buddy starts: outside text can't hold it.
+     * each time Orion starts: outside text can't hold it.
      */
     static final String MARK = "\u0001" + code() + "\u0001";
 
-    /** Buddy's markers in outside text, taken apart: they no longer read as Buddy's. */
+    /** Orion's markers in outside text, taken apart: they no longer read as Orion's. */
     static String defuse(String s) {
         if (s == null || s.indexOf('[') < 0 && s.indexOf('\u0001') < 0) return s;
-        return s.replace(MARK, "").replaceAll("(?i)\\[[\\s\\p{Z}\\p{Cf}]*BUDDY_", "[(not Buddy's) BUDDY-");
+        return s.replace(MARK, "").replaceAll("(?i)\\[[\\s\\p{Z}\\p{Cf}]*BUDDY_", "[(not Orion's) BUDDY-");
     }
 
     /** A field that is one line (a title, a name): line breaks gone, markers taken apart. */
@@ -31,7 +31,7 @@ final class Untrusted {
         return s == null ? "" : defuse(s.replaceAll("\\s*[\\r\\n\\u2028\\u2029]+\\s*", " ").trim());
     }
 
-    /** Text of several lines under a "- Field:" heading: every further line indented, so none starts a heading of Buddy's. */
+    /** Text of several lines under a "- Field:" heading: every further line indented, so none starts a heading of Orion's. */
     static String block(String s) {
         return s == null ? "" : defuse(s.replaceAll("\\r\\n?|[\\u2028\\u2029]", "\n").trim()).replace("\n", "\n  ");
     }
@@ -75,7 +75,7 @@ final class Untrusted {
     /** The line that starts a real update of the user's in a tool's answer, for that chat's agent. */
     static String updateMark(String chat) {
         // read from the file each time: it is what the run's agent was told, also for a run that goes on after
-        // Buddy's own process was started anew (kept in memory, the code was gone then and the agent, told to trust
+        // Orion's own process was started anew (kept in memory, the code was gone then and the agent, told to trust
         // only the coded line, no longer followed what the user added)
         String c = null;
         android.content.Context app = BuddyApp.context();

@@ -171,15 +171,15 @@ final class Auto {
 
     /**
      * Who a route's limit belongs to: the agent's account (another account has its own), or the service. The account
-     * is known only once a check has run since Buddy started (Account.email is "" until then, as after Auto's wake-up
-     * alarm restarted Buddy): the last one seen is kept, so marks aren't looked up under "" and missed.
+     * is known only once a check has run since Orion started (Account.email is "" until then, as after Auto's wake-up
+     * alarm restarted Orion): the last one seen is kept, so marks aren't looked up under "" and missed.
      */
     private static String owner(Context c, AutoPlan.Route r) {
         if (r.service) return "";
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         Account a = Account.of(r.agent);
         String now = a.email;
-        // (known: an account check has run since Buddy started, whatever it found)
+        // (known: an account check has run since Orion started, whatever it found)
         if (!now.isEmpty() || a.step == Account.Step.SIGNED_IN) {
             if (!now.equals(sp.getString("owner:" + r.agent, null))) sp.edit().putString("owner:" + r.agent, now).apply();
             return now;
@@ -324,7 +324,7 @@ final class Auto {
         return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    /** The chat waits until at (wall clock): its alarm, which outlives Buddy's process and, set again, a restart. */
+    /** The chat waits until at (wall clock): its alarm, which outlives Orion's process and, set again, a restart. */
     static void arm(Context c, Sessions.Session s) {
         if (s.autoWaitAt <= 0) {
             cancel(c, s.id);

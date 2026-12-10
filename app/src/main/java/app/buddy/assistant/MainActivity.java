@@ -36,7 +36,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
     }
 
     /**
-     * Buddy's icon tapped after leaving a chat for another app: that chat again (#133). This screen is the task's
+     * Orion's icon tapped after leaving a chat for another app: that chat again (#133). This screen is the task's
      * root, so Android closes the chat above it on that tap; its unsent text is kept (ChatActivity's KEPT).
      */
     private void reopenLeftChat(Intent intent) {
@@ -62,7 +62,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
             if (new SetupState(this).count() >= 3) Prefs.setOnboarded(this, true);
             else startActivity(new Intent(this, OnboardingActivity.class));
         }
-        // Needed for the "Buddy is hidden" notification after dragging the bubble away.
+        // Needed for the "Orion is hidden" notification after dragging the bubble away.
         // from the "update available" notification
         if (state == null && getIntent().getBooleanExtra("update", false)) Updates.showSheet(this);
         if (state == null && Prefs.onboarded(this)) reopenLeftChat(getIntent()); // (also when Android had closed the app)
@@ -121,7 +121,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
     protected void onResume() {
         super.onResume();
         if (isFinishing()) return;
-        Prefs.setLeftChat(this, null); // the list is what the user sees now: Buddy's icon opens it next time (#133)
+        Prefs.setLeftChat(this, null); // the list is what the user sees now: Orion's icon opens it next time (#133)
         shown = true;
         bubbleFollows();
         hub.addListener(this);
@@ -226,7 +226,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         top.addView(tile, new LinearLayout.LayoutParams(dp(this, 36), dp(this, 36)));
         LinearLayout name = column(this);
         name.setPaddingRelative(dp(this, 12), 0, 0, 0);
-        name.addView(title(this, "Buddy", 15));
+        name.addView(title(this, "Orion", 15));
         LinearLayout status = row(this);
         status.addView(dot(this, ready ? OK : ACCENT, 7));
         TextView st = monoText(this, ready ? getString(R.string.main_status_ready, "127.0.0.1:" + McpServer.PORT)

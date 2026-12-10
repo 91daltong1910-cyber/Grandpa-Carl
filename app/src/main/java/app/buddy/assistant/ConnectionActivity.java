@@ -22,7 +22,7 @@ import static app.buddy.assistant.Ui.*;
 
 /**
  * Settings → Agents and models → one service (see Providers), the same screen whatever it is (a key at a service
- * online, a server of the user's own): its state and, where the service reports one, its balance; what Buddy found
+ * online, a server of the user's own): its state and, where the service reports one, its balance; what Orion found
  * when it checked it; the agents that run it; its model for chats and the models the pickers show; its addresses and
  * key (the sheets of ServiceEditor); switching it off; making it what new chats use; removing it.
  */
@@ -210,7 +210,7 @@ public class ConnectionActivity extends Screen implements Connections.Listener, 
             if (f != null) {
                 boolean ok = f.optBoolean("ok");
                 String need = Models.tokens(f.optLong("need")), window = Models.tokens(f.optLong("window"));
-                // a fit is only Buddy's part: the agent's own prompt comes on top, so it gets no tick
+                // a fit is only Orion's part: the agent's own prompt comes on top, so it gets no tick
                 g.addView(ok ? note(getString(R.string.conn_check_fits, need, window))
                         : result(false, getString(R.string.conn_check_fits_not, need, window), ""), full());
             }

@@ -15,7 +15,7 @@ import org.json.JSONObject;
 
 /**
  * "View steps" for a chat's runs: each phone action an agent took (the chat's step line, its result) with a small
- * screenshot just after it, and the run's time and outcome. Kept in Buddy's own storage for the chat's last 3 runs,
+ * screenshot just after it, and the run's time and outcome. Kept in Orion's own storage for the chat's last 3 runs,
  * deleted with the chat, never for an incognito chat. Screens an app protects come out black.
  */
 final class StepLog {

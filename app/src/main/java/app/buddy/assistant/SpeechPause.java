@@ -11,8 +11,8 @@ import android.os.Looper;
 import java.util.ArrayList;
 
 /**
- * While Buddy reads a reply aloud, and (a setting of its own, issue #56) while it listens for the user's voice, pause
- * what is playing and start it again afterwards (both off unless switched on). Only what Buddy paused is started
+ * While Orion reads a reply aloud, and (a setting of its own, issue #56) while it listens for the user's voice, pause
+ * what is playing and start it again afterwards (both off unless switched on). Only what Orion paused is started
  * again, and not when the user changed its playback in the meantime. A message sent by voice whose reply will be read
  * aloud keeps it paused until that reply has been read.
  */
@@ -24,7 +24,7 @@ final class SpeechPause {
     private static final long AWAIT_REPLY_MS = 5 * 60_000L;
     private static final Handler main = new Handler(Looper.getMainLooper());
 
-    /** One app's playback that Buddy paused. */
+    /** One app's playback that Orion paused. */
     private static final class Held extends MediaController.Callback {
         final MediaController mc;
         boolean sawPause, touched;
@@ -56,8 +56,8 @@ final class SpeechPause {
     }
 
     /**
-     * Buddy is about to speak (again: also when one voice failed and another takes over, so the wait for the first
-     * word starts anew). Needs notification access: that is how Buddy sees which app plays, pauses that one, and knows
+     * Orion is about to speak (again: also when one voice failed and another takes over, so the wait for the first
+     * word starts anew). Needs notification access: that is how Orion sees which app plays, pauses that one, and knows
      * afterwards whether the user touched it. A media key can't tell any of that, so without access nothing is paused.
      */
     static void begin(Context c) {
@@ -78,7 +78,7 @@ final class SpeechPause {
     }
 
     /**
-     * Buddy is about to listen for the user's voice (dictation, Talk, a card answered by voice, a live voice call).
+     * Orion is about to listen for the user's voice (dictation, Talk, a card answered by voice, a live voice call).
      * Called before the microphone starts; on the main thread the pause is sent at once.
      */
     static void listen(Context c) {

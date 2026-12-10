@@ -87,9 +87,9 @@ final class SetupState {
     }
 
     /**
-     * Is Buddy's accessibility service on? The service being connected says so by itself; before it has connected,
+     * Is Orion's accessibility service on? The service being connected says so by itself; before it has connected,
      * the setting that names the enabled services does. Some systems (seen on a custom Android 17 ROM, issue #41)
-     * don't let an app read that setting, and Buddy then kept asking for a switch that was on already.
+     * don't let an app read that setting, and Orion then kept asking for a switch that was on already.
      */
     static boolean accessibilityEnabled(Context c) {
         if (BuddyService.get() != null) return true;
@@ -104,7 +104,7 @@ final class SetupState {
         return false;
     }
 
-    /** Buddy may keep working in the background: Android doesn't hold it back to save battery. */
+    /** Orion may keep working in the background: Android doesn't hold it back to save battery. */
     static boolean batteryOk(Context c) {
         return c.getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(c.getPackageName());
     }
@@ -112,7 +112,7 @@ final class SetupState {
     // ------------------------------------------------------------------ permissions
 
     /**
-     * The permissions Buddy can be missing, in the order "Set up what's missing" goes through them (Check Buddy): the
+     * The permissions Orion can be missing, in the order "Set up what's missing" goes through them (Check Orion): the
      * accessibility service, notifications, battery, then the ones only some choices need.
      */
     static final String A11Y = "a11y", NOTIFY = "notify", BATTERY = "battery", LISTENER = "listener", EXACT = "exact",
@@ -150,7 +150,7 @@ final class SetupState {
         }
     }
 
-    /** A permission Buddy asks Android for itself, in Android's own dialog: its names; null for the others. */
+    /** A permission Orion asks Android for itself, in Android's own dialog: its names; null for the others. */
     static String[] asked(String id) {
         switch (id) {
             case NOTIFY: return new String[]{android.Manifest.permission.POST_NOTIFICATIONS};
@@ -161,7 +161,7 @@ final class SetupState {
         }
     }
 
-    /** The system screen where the user grants it; null for a permission Buddy asks for itself (see asked). */
+    /** The system screen where the user grants it; null for a permission Orion asks for itself (see asked). */
     static Intent screen(Context c, String id) {
         Uri me = Uri.parse("package:" + c.getPackageName());
         switch (id) {
